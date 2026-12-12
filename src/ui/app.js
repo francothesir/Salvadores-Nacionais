@@ -30,10 +30,11 @@ import { text, slab, halftone } from '../render/draw.js';
 import { readInput, takePressed, pollPad, glyphs, rumble, remapPad, resetPad, PS_NAMES, readInputFrom, takePressedFrom, clearPressed, rumbleOn, padLabel } from './devices.js';
 import { COMBOS } from '../data/combos.js';
 import { createTracker, trackCombo, createRunner, runnerInput, runnerDone, stepLabel } from '../core/combos.js';
-import { audioEvents, sfx, setStageAudioActive, selectStageAudio, warmAudio } from './audio.js';
+import { audioEvents, audioVolume, adjustAudioVolume, sfx, setMenuAudioActive, setStageAudioActive, selectStageAudio, warmAudio } from './audio.js';
 import { banterEvents } from './banter.js';
 import {drawComicScreen,drawComicPause,FOE_COLS} from './comic-screens.js';
 import {comicBackground} from '../render/comic-ui.js';
+import { AUDIO_CHANNELS } from './audio-settings.js';
 import { titleItem, optionItem, heroCards, foeCards, chapterBox } from './retro-screens.js';
 import { RETRO as R, ptext, ptextWidth, pwrap, pixelBox, navyBackground, headerBar } from '../render/retro-ui.js';
 import { createRun, createRunAt, moveChapter, nextChapter, currentFight, fightLevel, winFight, continueFight, openingPages, closingPages, talkLines, loadProgress, saveCleared, saveCheckpoint, resumeRun, readSeenScenes, saveSeenScene, sceneKey, STORY_SCENE_LABELS } from './story.js';
@@ -42,7 +43,10 @@ const W = SYS.VIEW_W;
 const H = SYS.VIEW_H;
 const MENU = [['story', 'MODO HISTÓRIA'], ['versus', 'VS'], ['training', 'TREINO'], ['settings', 'OPÇÕES']];
 // Dentro de OPÇÕES: dificuldade, acessibilidade e o que saiu do menu principal.
-const OPTIONS = [['diff', 'DIFICULDADE'], ['reducedEffects', 'REDUZIR TREMOR E CLARÕES'], ['leftHanded', 'CONTROLES PARA CANHOTOS'], ['largeButtons', 'BOTÕES MAIORES'], ['controls', 'CONTROLES'], ['gallery', 'FINAIS E CENAS']];
+const OPTIONS = [['diff', 'DIFICULDADE'], ['reducedEffects', 'REDUZIR TREMOR E CLARÕES'], ['leftHanded', 'CONTROLES PARA CANHOTOS'], ['largeButtons', 'BOTÕES MAIORES'], ['controls', 'CONTROLES'], ['audio', 'SOM'], ['gallery', 'FINAIS E CENAS']];
+const menuMusicScreens = new Set(['title', 'settings', 'audioSettings', 'controls', 'select', 'select2', 'selectFoe', 'selectStage', 'gallery', 'sceneGallery']);
+const audioOptionIndex = OPTIONS.findIndex(([id]) => id === 'audio');
+const audioRow = i => ({ x: 360, y: 300 + i * 120, w: 1200, h: 98 });
 const comboCard = i => ({ y: 144 + i * 169, h: 157 });
 const STORY_SCENES = Object.keys(STORY_SCENE_LABELS);
 const DEFAULT_DIFF = 1; // MÉDIO
@@ -443,8 +447,17 @@ export function createApp(canvas, devices, opts = {}) {
       if (back) { app.screen = 'title'; app.cur = MENU.findIndex(([m]) => m === 'settings'); }
       else if (id === 'diff' && (ok || pr.left || pr.right)) setDiff(app.diff + (pr.left ? -1 : 1));
       else if (ok && id === 'controls') { app.screen = 'controls'; app.kcur = 0; app.remap = 0; }
+      else if (ok && id === 'audio') { app.screen = 'audioSettings'; app.kcur = 0; }
       else if (ok && id === 'gallery') { app.hero = Math.max(0, HEROES.findIndex(hero => app.progress[hero.id] > 0)); app.screen = 'gallery'; }
       else if (ok) { preferences[id] = !preferences[id]; savePreferences(preferences); }
+    } else if (app.screen === 'audioSettings') {
+      if (back) { app.screen = 'settings'; app.kcur = audioOptionIndex; }
+      else {
+        if (pr.up || pr.down) app.kcur = (app.kcur + AUDIO_CHANNELS.length + (pr.down ? 1 : -1)) % AUDIO_CHANNELS.length;
+        if (Boolean(pr.left) !== Boolean(pr.right)) {
+          adjustAudioVolume(AUDIO_CHANNELS[app.kcur][0], pr.left ? -10 : 10);
+        }
+      }
     } else if (app.screen === 'gallery') {
       app.hero = (app.hero + HEROES.length + (pr.right ? 1 : 0) - (pr.left ? 1 : 0)) % HEROES.length;
       if ((pr.T || pr.openScenes) && app.progress[HEROES[app.hero].id]) {
@@ -624,7 +637,7 @@ export function createApp(canvas, devices, opts = {}) {
         return;
       }
       if (app.mode === 'tutorial' && (pr.skip || pr.level)) skipLesson(app.lesson);
-      if (pr.reset && st.training) { resetTraining(st); app.playtest.note(st, { t: 'trainingReset', source: 'manual' }); app.demo = null; app.trial = null; app.brain = createBrain(app.level); }
+      if (pr.reset && st.training) { resetTraining(st); audioEvents(st, app.mode); app.playtest.note(st, { t: 'trainingReset', source: 'manual' }); app.demo = null; app.trial = null; app.brain = createBrain(app.level); }
       // câmera lenta no nocaute
       if (st.phase === 'ko' && st.pf < 60 && app.frame % 2) return;
       let in0 = app.p1brain ? aiInput(st, 0, app.p1brain) : app.mode === 'vs2' ? readInputFrom(devices, app.slots[0]) : readInput(devices);
@@ -652,7 +665,7 @@ export function createApp(canvas, devices, opts = {}) {
         else if (e.t === 'super' && e.side === 0) rumble(devices, 0.5, 0.8, 220);
       }
       fxEvents(app.fx, st);
-      audioEvents(st.events);
+      audioEvents(st, app.mode);
       fxUpdate(app.fx);
       for (const e of st.events) {
         if (e.t === 'hit' && e.side === 0) {
@@ -880,6 +893,20 @@ export function createApp(canvas, devices, opts = {}) {
     ptext(c, hint, W / 2, 1040, 4, 'blue', 'center', 1840);
   }
 
+  function drawAudioSettings() {
+    navyBackground(c);
+    headerBar(c, 'SOM', 'OPÇÕES');
+    AUDIO_CHANNELS.forEach(([id, label], i) => {
+      const r = audioRow(i), selected = app.kcur === i;
+      pixelBox(c, r.x, r.y, r.w, r.h, selected ? '#14082c' : '#000428', selected ? R.yellow : '#5878ff', 4);
+      ptext(c, label, r.x + 45, r.y + r.h / 2, 5, selected ? 'gold' : 'creamOut', 'left');
+      ptext(c, `${audioVolume(id)}%`, r.x + 970, r.y + r.h / 2, 6, 'cyan', 'center');
+      ptext(c, '−', r.x + 835, r.y + r.h / 2, 5, 'creamOut', 'center');
+      ptext(c, '+', r.x + 1103, r.y + r.h / 2, 5, 'creamOut', 'center');
+    });
+    ptext(c, '← →  AJUSTAR VOLUME    •    VOLTAR', W / 2, 1040, 4, 'blue', 'center', 1840);
+  }
+
   /** Controles: mapeamento do controle à esquerda, teste de botões à direita. */
   function drawControls() {
     const g = devices.padName;
@@ -1026,6 +1053,17 @@ export function createApp(canvas, devices, opts = {}) {
     } else if (app.screen === 'settings') {
       title = 'Opções';
       OPTIONS.forEach(([id, label], i) => { const r = optionItem(i); add(id, optionLabel(id, label), r.x, r.y, r.w, r.h, () => choose('kcur', i), app.kcur === i, () => { app.kcur = i; }); });
+    } else if (app.screen === 'audioSettings') {
+      title = 'Som';
+      AUDIO_CHANNELS.forEach(([id, label], i) => {
+        const r = audioRow(i), volume = audioVolume(id);
+        const select = () => { app.kcur = i; };
+        const adjust = delta => { select(); adjustAudioVolume(id, delta); sfx.menu(); };
+        add(`volume-${id}-down`, `Diminuir ${label.toLowerCase()} · ${volume}%`, r.x + 760, r.y, 150, r.h, () => adjust(-10), false, select);
+        add(`volume-${id}-up`, `Aumentar ${label.toLowerCase()} · ${volume}%`, r.x + 1028, r.y, 150, r.h, () => adjust(10), false, select);
+        items.at(-2).disabled = volume === 0;
+        items.at(-1).disabled = volume === 100;
+      });
     } else if (app.screen === 'gallery') {
       title = `Finais · ${HEROES[app.hero].name}`; description = (loadProgress()[HEROES[app.hero].id] || 0) >= CHAPTERS.length ? `${HERO_ENDINGS[HEROES[app.hero].id]} ${ENDING_PANELS[HEROES[app.hero].id].detail}` : 'Complete a História com este Salvador para liberar seu final.';
       if (app.progress[HEROES[app.hero].id]) add('open-scenes', 'Rever cenas', 1050, 865, 480, 80, () => press('openScenes'));
@@ -1099,6 +1137,7 @@ export function createApp(canvas, devices, opts = {}) {
     if(document.body.dataset.screen!==app.screen)document.body.dataset.screen=app.screen;
     if (app.screen !== 'selectStage') selectStageAudio(encounterStage(app));
     setStageAudioActive(app.screen === 'fight' && !app.paused && !document.hidden);
+    setMenuAudioActive(menuMusicScreens.has(app.screen));
     app.onRender?.();
     c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     if (app.screen === 'vs') warmArena();
@@ -1112,6 +1151,7 @@ export function createApp(canvas, devices, opts = {}) {
     if(drawComicScreen(c,app,{menu:MENU,options:OPTIONS.map(([id,label])=>[id,optionLabel(id,label)]),srcName,keys:{pad:devices.kind==='controle', glyphs:glyphs(devices)}})){drawNotice();return;}
     if (app.screen === 'fight') drawFight();
     else if (app.screen === 'controls') drawControls();
+    else if (app.screen === 'audioSettings') drawAudioSettings();
     else backdrop();
     drawNotice();
   }

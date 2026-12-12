@@ -4,6 +4,8 @@ import { registerSprites, spriteLoadStatus } from './render/sprites.js';
 import { loadStagePosters, stagePosterStatus } from './render/stage-posters.js';
 import { loadBelemStage, belemStageStatus, expectBelemStage } from './render/belem-stage.js';
 import { configureStageAudio, stageAudioStatus, sfx } from './ui/audio.js';
+import { configureFighterAudio, fighterAudioStatus } from './ui/fighter-audio-player.js';
+import { CLIPS } from './ui/fighter-audio-library.js';
 import { createTouch } from './ui/touch.js';
 import { createPlayOptions } from './ui/play-options.js';
 import {HEROES, BOSSES} from './data/characters/index.js';
@@ -14,6 +16,7 @@ import {loadComicUi,comicUiStatus,comicUiLoaded} from './render/comic-ui.js';
 import {prewarmPixelArt} from './render/retro-ui.js';
 import {spriteWorkerStatus} from './render/sprite-worker.js';
 
+configureFighterAudio(CLIPS);
 const canvas = document.getElementById('game');
 const devices = createDevices(window);
 const q = new URLSearchParams(location.search);
@@ -62,6 +65,7 @@ const belemPack = (window.__STAGEPACKS || {}).belem;
 window.__stageStatus = belemStageStatus;
 window.__stageArtStatus = stageArtStatus;
 window.__stageAudioStatus = stageAudioStatus;
+if (q.has('audioLab')) window.__fighterAudioStatus = fighterAudioStatus;
 // Cenários só começam a baixar depois do essencial do título, para não atrasar a abertura.
 if (belemPack && q.get('stage') !== 'off') {
   expectBelemStage(uiReady.then(() => loadBelemStage(belemPack)));
@@ -76,5 +80,14 @@ Promise.all(Object.entries(packs).map(([id, sheets]) => {
   return registerSprites(id, sheets, { ...spriteOptions(id, [...HEROES, ...BOSSES]), posters: (window.__SPRITEPOSTERS || {})[id] });
 })).then(()=>Promise.all([uiReady, stagePostersReady])).then(() => {
   document.getElementById('loading')?.remove();
+  const labHero = q.get('audioLab');
+  if (HEROES.some(ch => ch.id === labHero)) {
+    const rival = labHero === 'majis' ? 'belga' : 'majis';
+    app.mode = 'training';
+    app.hero = HEROES.findIndex(ch => ch.id === labHero);
+    app.foe = HEROES.find(ch => ch.id === rival);
+    app.stageId = 'belem';
+    app.enterVs();
+  }
   app.run();
 });

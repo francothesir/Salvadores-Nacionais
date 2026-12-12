@@ -92,7 +92,7 @@ for (const [id, pack] of Object.entries(stagePacks)) {
   stagePosters[id] = 'data:image/webp;base64,' + bytes.toString('base64');
 }
 
-const out = await build({ entryPoints: ['src/main.js'], bundle: true, format: 'iife', minify: process.argv.includes('--min'), write: false, target: 'es2020' });
+const out = await build({ entryPoints: ['src/main.js'], bundle: true, format: 'iife', loader: { '.wav': 'dataurl' }, minify: process.argv.includes('--min'), write: false, target: 'es2020' });
 const js = `window.__SPRITES=${JSON.stringify(sprites)};window.__SPRITEPOSTERS=${JSON.stringify(spritePosters)};window.__STAGEPOSTERS=${JSON.stringify(stagePosters)};window.__STAGEPACKS=${JSON.stringify(stagePacks)};window.__COMIC_UI=${JSON.stringify(uiPack)};\n${out.outputFiles[0].text}`.replace(/<\/script>/g, '<\\/script>');
 // Dev serves both / and /dist/*.html; absolute authoring paths work from either URL.
 // Published sites retain relative paths so GitHub project subdirectories work.

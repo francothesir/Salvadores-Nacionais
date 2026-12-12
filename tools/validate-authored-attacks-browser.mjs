@@ -133,7 +133,7 @@ export function coreAttackOracle({id,key,face=1,turbo=false,gap=180,block=false,
     if(op.until==='air'){for(let n=0;n<op.maxTicks&&st.f[0].state!=='air';n++)advance(op.input);assert.equal(st.f[0].state,'air');}
     else for(let n=0;n<op.ticks;n++)advance(op.input);
   }
-  const expectedKey=id==='dney'&&presets.ammo===0&&['5S','6S','4S','jS'].includes(key)?'click':key;
+  const expectedKey=id==='dney'&&presets.ammo===0&&key==='SA1'?null:id==='dney'&&presets.ammo===0&&['5S','6S','4S','jS'].includes(key)?'click':key;
   assert.equal(st.f[0].moveKey,expectedKey);
   for(let n=0;n<holdTicks;n++)advance(recipe.holdInput||logicalInput());
   for(let n=0;n<followTicks;n++)advance(backThrow&&st.f[0].state==='attack'&&st.f[0].moveKey==='throw'?recipe.holdUntilGrab:familyContinuationInput(controlScene,st.f[0],n));
@@ -569,7 +569,7 @@ async function enterAttackRecipe(page, recipe, mobile, releasedInput = logicalIn
     } else for(let n=0;n<op.ticks;n++)trace.push(await page.evaluate(()=>__snTick()));
   }
   await applyBrowserInput(page,releasedInput,mobile);
-  const expectedKey=recipe.expectedKey||recipe.key;
+  const expectedKey=Object.hasOwn(recipe,'expectedKey')?recipe.expectedKey:recipe.key;
   assert.equal(trace.at(-1).moveKey,expectedKey,'normal UI input must select the intended move');
   if(expectedKey===recipe.key){const start=trace.flatMap(row=>row.events).find(e=>e.t==='move'&&e.side===0&&e.key===expectedKey);assert.ok(start,'UI recipe must emit its real move event');assert.equal(start.turbo,!!recipe.turbo,'UI recipe must preserve the requested turbo variant');}
   return trace;
@@ -841,7 +841,7 @@ export async function runAuthoredFamiliesBrowser() {
           for(const [sceneNumber,scene] of scenes.entries()){
             const sceneRecipe=attackRecipe(item.id,item.key,item.face,item.turbo,{backThrow:!!scene.backThrow});
             const scenePresets={...presets,...scene.setup};
-            const expectedKey=item.id==='dney'&&scenePresets.ammo===0&&['5S','6S','4S','jS'].includes(item.key)?'click':item.key;sceneRecipe.expectedKey=expectedKey;
+            const expectedKey=item.id==='dney'&&scenePresets.ammo===0&&item.key==='SA1'?null:item.id==='dney'&&scenePresets.ammo===0&&['5S','6S','4S','jS'].includes(item.key)?'click':item.key;sceneRecipe.expectedKey=expectedKey;
             const label=`${view}-${item.id}-${item.action}-${item.direction}-${scene.kind}`,followTicks=m.total+180;
             const oracle=coreAttackOracle({id:item.id,key:item.key,face:item.face,turbo:item.turbo,...scene,setup:scenePresets,followTicks});
             await applyBrowserInput(page,logicalInput(),mobile);await startAttackFixture(page,item.id,item.face,scene.gap,scene.block,scenePresets);

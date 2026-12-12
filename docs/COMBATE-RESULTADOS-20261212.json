@@ -1,0 +1,1099 @@
+{
+  "schema": "sn-combat-fixes-20261212",
+  "baseHead": "c68e06e0d33980076da858e03486ec9f27c76d40",
+  "unitTests": 1204,
+  "unitFailures": 0,
+  "matches": 2816,
+  "incompleteHeroMatches": 0,
+  "invalidHeroMatches": 0,
+  "cohortsBefore": [
+    {
+      "policy": "cpu",
+      "level": 0,
+      "matches": 448,
+      "characters": [
+        {
+          "id": "franco",
+          "games": 112,
+          "wins": 52
+        },
+        {
+          "id": "belga",
+          "games": 112,
+          "wins": 72
+        },
+        {
+          "id": "majis",
+          "games": 112,
+          "wins": 53
+        },
+        {
+          "id": "trunks",
+          "games": 112,
+          "wins": 52
+        },
+        {
+          "id": "ryuchi",
+          "games": 112,
+          "wins": 54
+        },
+        {
+          "id": "mdep",
+          "games": 112,
+          "wins": 56
+        },
+        {
+          "id": "chapuh",
+          "games": 112,
+          "wins": 70
+        },
+        {
+          "id": "dney",
+          "games": 112,
+          "wins": 39
+        }
+      ]
+    },
+    {
+      "policy": "cpu",
+      "level": 1,
+      "matches": 448,
+      "characters": [
+        {
+          "id": "franco",
+          "games": 112,
+          "wins": 42
+        },
+        {
+          "id": "belga",
+          "games": 112,
+          "wins": 58
+        },
+        {
+          "id": "majis",
+          "games": 112,
+          "wins": 69
+        },
+        {
+          "id": "trunks",
+          "games": 112,
+          "wins": 51
+        },
+        {
+          "id": "ryuchi",
+          "games": 112,
+          "wins": 59
+        },
+        {
+          "id": "mdep",
+          "games": 112,
+          "wins": 41
+        },
+        {
+          "id": "chapuh",
+          "games": 112,
+          "wins": 66
+        },
+        {
+          "id": "dney",
+          "games": 112,
+          "wins": 61
+        }
+      ]
+    },
+    {
+      "policy": "cpu",
+      "level": 2,
+      "matches": 448,
+      "characters": [
+        {
+          "id": "franco",
+          "games": 112,
+          "wins": 37
+        },
+        {
+          "id": "belga",
+          "games": 112,
+          "wins": 57
+        },
+        {
+          "id": "majis",
+          "games": 112,
+          "wins": 72
+        },
+        {
+          "id": "trunks",
+          "games": 112,
+          "wins": 40
+        },
+        {
+          "id": "ryuchi",
+          "games": 112,
+          "wins": 76
+        },
+        {
+          "id": "mdep",
+          "games": 112,
+          "wins": 38
+        },
+        {
+          "id": "chapuh",
+          "games": 112,
+          "wins": 63
+        },
+        {
+          "id": "dney",
+          "games": 112,
+          "wins": 65
+        }
+      ]
+    },
+    {
+      "policy": "pressure",
+      "level": null,
+      "matches": 224,
+      "characters": [
+        {
+          "id": "franco",
+          "games": 56,
+          "wins": 44
+        },
+        {
+          "id": "belga",
+          "games": 56,
+          "wins": 30
+        },
+        {
+          "id": "majis",
+          "games": 56,
+          "wins": 30
+        },
+        {
+          "id": "trunks",
+          "games": 56,
+          "wins": 39
+        },
+        {
+          "id": "ryuchi",
+          "games": 56,
+          "wins": 26
+        },
+        {
+          "id": "mdep",
+          "games": 56,
+          "wins": 37
+        },
+        {
+          "id": "chapuh",
+          "games": 56,
+          "wins": 14
+        },
+        {
+          "id": "dney",
+          "games": 56,
+          "wins": 4
+        }
+      ]
+    },
+    {
+      "policy": "zone",
+      "level": null,
+      "matches": 224,
+      "characters": [
+        {
+          "id": "franco",
+          "games": 56,
+          "wins": 10
+        },
+        {
+          "id": "belga",
+          "games": 56,
+          "wins": 47
+        },
+        {
+          "id": "majis",
+          "games": 56,
+          "wins": 40
+        },
+        {
+          "id": "trunks",
+          "games": 56,
+          "wins": 10
+        },
+        {
+          "id": "ryuchi",
+          "games": 56,
+          "wins": 41
+        },
+        {
+          "id": "mdep",
+          "games": 56,
+          "wins": 3
+        },
+        {
+          "id": "chapuh",
+          "games": 56,
+          "wins": 32
+        },
+        {
+          "id": "dney",
+          "games": 56,
+          "wins": 40
+        }
+      ]
+    },
+    {
+      "policy": "defense",
+      "level": null,
+      "matches": 224,
+      "characters": [
+        {
+          "id": "franco",
+          "games": 56,
+          "wins": 45
+        },
+        {
+          "id": "belga",
+          "games": 56,
+          "wins": 22
+        },
+        {
+          "id": "majis",
+          "games": 56,
+          "wins": 28
+        },
+        {
+          "id": "trunks",
+          "games": 56,
+          "wins": 39
+        },
+        {
+          "id": "ryuchi",
+          "games": 56,
+          "wins": 30
+        },
+        {
+          "id": "mdep",
+          "games": 56,
+          "wins": 35
+        },
+        {
+          "id": "chapuh",
+          "games": 56,
+          "wins": 18
+        },
+        {
+          "id": "dney",
+          "games": 56,
+          "wins": 6
+        }
+      ]
+    }
+  ],
+  "cohortsAfter": [
+    {
+      "policy": "cpu",
+      "level": 0,
+      "matches": 448,
+      "characters": [
+        {
+          "id": "franco",
+          "games": 112,
+          "wins": 64
+        },
+        {
+          "id": "belga",
+          "games": 112,
+          "wins": 68
+        },
+        {
+          "id": "majis",
+          "games": 112,
+          "wins": 54
+        },
+        {
+          "id": "trunks",
+          "games": 112,
+          "wins": 52
+        },
+        {
+          "id": "ryuchi",
+          "games": 112,
+          "wins": 53
+        },
+        {
+          "id": "mdep",
+          "games": 112,
+          "wins": 54
+        },
+        {
+          "id": "chapuh",
+          "games": 112,
+          "wins": 67
+        },
+        {
+          "id": "dney",
+          "games": 112,
+          "wins": 36
+        }
+      ]
+    },
+    {
+      "policy": "cpu",
+      "level": 1,
+      "matches": 448,
+      "characters": [
+        {
+          "id": "franco",
+          "games": 112,
+          "wins": 46
+        },
+        {
+          "id": "belga",
+          "games": 112,
+          "wins": 54
+        },
+        {
+          "id": "majis",
+          "games": 112,
+          "wins": 69
+        },
+        {
+          "id": "trunks",
+          "games": 112,
+          "wins": 54
+        },
+        {
+          "id": "ryuchi",
+          "games": 112,
+          "wins": 63
+        },
+        {
+          "id": "mdep",
+          "games": 112,
+          "wins": 38
+        },
+        {
+          "id": "chapuh",
+          "games": 112,
+          "wins": 64
+        },
+        {
+          "id": "dney",
+          "games": 112,
+          "wins": 59
+        }
+      ]
+    },
+    {
+      "policy": "cpu",
+      "level": 2,
+      "matches": 448,
+      "characters": [
+        {
+          "id": "franco",
+          "games": 112,
+          "wins": 45
+        },
+        {
+          "id": "belga",
+          "games": 112,
+          "wins": 50
+        },
+        {
+          "id": "majis",
+          "games": 112,
+          "wins": 74
+        },
+        {
+          "id": "trunks",
+          "games": 112,
+          "wins": 39
+        },
+        {
+          "id": "ryuchi",
+          "games": 112,
+          "wins": 72
+        },
+        {
+          "id": "mdep",
+          "games": 112,
+          "wins": 48
+        },
+        {
+          "id": "chapuh",
+          "games": 112,
+          "wins": 63
+        },
+        {
+          "id": "dney",
+          "games": 112,
+          "wins": 57
+        }
+      ]
+    },
+    {
+      "policy": "pressure",
+      "level": null,
+      "matches": 224,
+      "characters": [
+        {
+          "id": "franco",
+          "games": 56,
+          "wins": 44
+        },
+        {
+          "id": "belga",
+          "games": 56,
+          "wins": 29
+        },
+        {
+          "id": "majis",
+          "games": 56,
+          "wins": 31
+        },
+        {
+          "id": "trunks",
+          "games": 56,
+          "wins": 40
+        },
+        {
+          "id": "ryuchi",
+          "games": 56,
+          "wins": 25
+        },
+        {
+          "id": "mdep",
+          "games": 56,
+          "wins": 39
+        },
+        {
+          "id": "chapuh",
+          "games": 56,
+          "wins": 12
+        },
+        {
+          "id": "dney",
+          "games": 56,
+          "wins": 4
+        }
+      ]
+    },
+    {
+      "policy": "zone",
+      "level": null,
+      "matches": 224,
+      "characters": [
+        {
+          "id": "franco",
+          "games": 56,
+          "wins": 10
+        },
+        {
+          "id": "belga",
+          "games": 56,
+          "wins": 47
+        },
+        {
+          "id": "majis",
+          "games": 56,
+          "wins": 40
+        },
+        {
+          "id": "trunks",
+          "games": 56,
+          "wins": 10
+        },
+        {
+          "id": "ryuchi",
+          "games": 56,
+          "wins": 41
+        },
+        {
+          "id": "mdep",
+          "games": 56,
+          "wins": 3
+        },
+        {
+          "id": "chapuh",
+          "games": 56,
+          "wins": 32
+        },
+        {
+          "id": "dney",
+          "games": 56,
+          "wins": 40
+        }
+      ]
+    },
+    {
+      "policy": "defense",
+      "level": null,
+      "matches": 224,
+      "characters": [
+        {
+          "id": "franco",
+          "games": 56,
+          "wins": 44
+        },
+        {
+          "id": "belga",
+          "games": 56,
+          "wins": 23
+        },
+        {
+          "id": "majis",
+          "games": 56,
+          "wins": 28
+        },
+        {
+          "id": "trunks",
+          "games": 56,
+          "wins": 40
+        },
+        {
+          "id": "ryuchi",
+          "games": 56,
+          "wins": 29
+        },
+        {
+          "id": "mdep",
+          "games": 56,
+          "wins": 35
+        },
+        {
+          "id": "chapuh",
+          "games": 56,
+          "wins": 18
+        },
+        {
+          "id": "dney",
+          "games": 56,
+          "wins": 6
+        }
+      ]
+    }
+  ],
+  "campaign": [
+    {
+      "label": "before",
+      "rows": [
+        {
+          "difficulty": "FÁCIL",
+          "games": 224,
+          "heroWins": 202,
+          "djaboGames": 32,
+          "djaboHeroWins": 20
+        },
+        {
+          "difficulty": "MÉDIO",
+          "games": 224,
+          "heroWins": 159,
+          "djaboGames": 32,
+          "djaboHeroWins": 6
+        },
+        {
+          "difficulty": "DIFÍCIL",
+          "games": 224,
+          "heroWins": 103,
+          "djaboGames": 32,
+          "djaboHeroWins": 0
+        }
+      ]
+    },
+    {
+      "label": "after",
+      "rows": [
+        {
+          "difficulty": "FÁCIL",
+          "games": 224,
+          "heroWins": 211,
+          "djaboGames": 32,
+          "djaboHeroWins": 29
+        },
+        {
+          "difficulty": "MÉDIO",
+          "games": 224,
+          "heroWins": 177,
+          "djaboGames": 32,
+          "djaboHeroWins": 12
+        },
+        {
+          "difficulty": "DIFÍCIL",
+          "games": 224,
+          "heroWins": 111,
+          "djaboGames": 32,
+          "djaboHeroWins": 1
+        }
+      ]
+    }
+  ],
+  "comboCases": [
+    {
+      "gap": 160,
+      "cases": 528,
+      "passed": 528
+    },
+    {
+      "gap": 175,
+      "cases": 528,
+      "passed": 528
+    },
+    {
+      "gap": 240,
+      "cases": 528,
+      "passed": 432
+    }
+  ],
+  "inputResponse": {
+    "shortTap": {
+      "eventPressStored": true,
+      "logical": 1,
+      "versusLogical": 1,
+      "stateAfterSample": "attack"
+    },
+    "frozenGuard": {
+      "heldTicks": 1,
+      "perfectWindow": 3,
+      "pressAge": 0
+    },
+    "turboDebt": {
+      "startingGinga": 1,
+      "turboCost": 2000,
+      "move": "5S",
+      "turbo": false,
+      "burnout": false
+    },
+    "dneySA1": [
+      {
+        "ammo": 0,
+        "started": false,
+        "cost": {
+          "super": 0,
+          "ginga": 0
+        },
+        "damage": 0,
+        "chip": 0,
+        "maxCombo": 0,
+        "maxComboDmg": 0,
+        "hits": 0,
+        "blocks": 0,
+        "firstContact": null,
+        "events": []
+      },
+      {
+        "ammo": 1,
+        "started": true,
+        "cost": {
+          "super": 1000,
+          "ginga": 0
+        },
+        "damage": 780,
+        "chip": 0,
+        "maxCombo": 1,
+        "maxComboDmg": 780,
+        "hits": 1,
+        "blocks": 0,
+        "firstContact": 41,
+        "events": [
+          {
+            "t": "spawn",
+            "frame": 41
+          },
+          {
+            "t": "hit",
+            "frame": 47,
+            "key": "SA1",
+            "dmg": 780,
+            "combo": 1
+          }
+        ]
+      },
+      {
+        "ammo": 3,
+        "started": true,
+        "cost": {
+          "super": 1000,
+          "ginga": 0
+        },
+        "damage": 1664,
+        "chip": 0,
+        "maxCombo": 3,
+        "maxComboDmg": 1664,
+        "hits": 3,
+        "blocks": 0,
+        "firstContact": 41,
+        "events": [
+          {
+            "t": "spawn",
+            "frame": 41
+          },
+          {
+            "t": "spawn",
+            "frame": 45
+          },
+          {
+            "t": "hit",
+            "frame": 47,
+            "key": "SA1",
+            "dmg": 520,
+            "combo": 1
+          },
+          {
+            "t": "spawn",
+            "frame": 49
+          },
+          {
+            "t": "hit",
+            "frame": 51,
+            "key": "SA1",
+            "dmg": 520,
+            "combo": 2
+          },
+          {
+            "t": "hit",
+            "frame": 55,
+            "key": "SA1",
+            "dmg": 624,
+            "combo": 3
+          }
+        ]
+      },
+      {
+        "ammo": 6,
+        "started": true,
+        "cost": {
+          "super": 1000,
+          "ginga": 0
+        },
+        "damage": 2522,
+        "chip": 0,
+        "maxCombo": 6,
+        "maxComboDmg": 2522,
+        "hits": 6,
+        "blocks": 0,
+        "firstContact": 41,
+        "events": [
+          {
+            "t": "spawn",
+            "frame": 41
+          },
+          {
+            "t": "spawn",
+            "frame": 45
+          },
+          {
+            "t": "hit",
+            "frame": 47,
+            "key": "SA1",
+            "dmg": 520,
+            "combo": 1
+          },
+          {
+            "t": "spawn",
+            "frame": 49
+          },
+          {
+            "t": "hit",
+            "frame": 51,
+            "key": "SA1",
+            "dmg": 520,
+            "combo": 2
+          },
+          {
+            "t": "spawn",
+            "frame": 53
+          },
+          {
+            "t": "hit",
+            "frame": 55,
+            "key": "SA1",
+            "dmg": 416,
+            "combo": 3
+          },
+          {
+            "t": "spawn",
+            "frame": 57
+          },
+          {
+            "t": "hit",
+            "frame": 59,
+            "key": "SA1",
+            "dmg": 364,
+            "combo": 4
+          },
+          {
+            "t": "spawn",
+            "frame": 61
+          },
+          {
+            "t": "hit",
+            "frame": 63,
+            "key": "SA1",
+            "dmg": 312,
+            "combo": 5
+          },
+          {
+            "t": "hit",
+            "frame": 67,
+            "key": "SA1",
+            "dmg": 390,
+            "combo": 6
+          }
+        ]
+      }
+    ]
+  },
+  "browser": {
+    "environment": {
+      "platform": "darwin",
+      "arch": "arm64",
+      "cpu": "Apple M4",
+      "headless": true,
+      "physicalDevice": false,
+      "browser": "158.0.8127.108"
+    },
+    "errors": [],
+    "responses": [
+      {
+        "kind": "isolated-browser-event-pipeline",
+        "stored": true,
+        "logical": 1,
+        "versusLogical": 0
+      },
+      {
+        "kind": "same-task-keyboard-tap-full-app",
+        "moves": [
+          {
+            "time": 809.3999999985099,
+            "key": "5L",
+            "frame": 8
+          }
+        ]
+      },
+      {
+        "kind": "45ms-keyboard-hold-full-app",
+        "moves": [
+          {
+            "time": 1074.3999999985099,
+            "key": "5L",
+            "frame": 3
+          }
+        ]
+      },
+      {
+        "kind": "touch-down-up-between-ticks",
+        "key": "5S",
+        "moves": [
+          {
+            "time": 1693.8000000044703,
+            "key": "5S",
+            "frame": 3
+          }
+        ]
+      }
+    ],
+    "performance": [
+      {
+        "hero": 2,
+        "foe": "chapuh",
+        "mobile": true,
+        "durationMs": 5003.60000000149,
+        "frames": 300,
+        "simTicksPerSecond": 60.156687185208725,
+        "p50": 16.699999999999818,
+        "p95": 16.800000000000182,
+        "p99": 16.80000000000109,
+        "worst": 16.80000000000109,
+        "over20": 0,
+        "over33": 0,
+        "longTasks": [],
+        "renderScale": 1,
+        "renderBudget": {
+          "scale": 1,
+          "samples": 4,
+          "stable": 7
+        }
+      },
+      {
+        "hero": 7,
+        "foe": "majis",
+        "mobile": true,
+        "durationMs": 5013.20000000298,
+        "frames": 300,
+        "simTicksPerSecond": 60.041490465136256,
+        "p50": 16.69999999999891,
+        "p95": 16.700000000000728,
+        "p99": 16.80000000000109,
+        "worst": 16.80000000000109,
+        "over20": 0,
+        "over33": 0,
+        "longTasks": [],
+        "renderScale": 1,
+        "renderBudget": {
+          "scale": 1,
+          "samples": 5,
+          "stable": 7
+        }
+      },
+      {
+        "hero": 2,
+        "foe": "chapuh",
+        "mobile": true,
+        "durationMs": 5003.30000000447,
+        "frames": 300,
+        "simTicksPerSecond": 60.160294205770406,
+        "p50": 16.700000000000728,
+        "p95": 16.700000000000728,
+        "p99": 16.80000000000291,
+        "worst": 16.80000000000291,
+        "over20": 0,
+        "over33": 0,
+        "longTasks": [],
+        "renderScale": 1,
+        "renderBudget": {
+          "scale": 1,
+          "samples": 4,
+          "stable": 7
+        }
+      },
+      {
+        "hero": 7,
+        "foe": "majis",
+        "mobile": true,
+        "durationMs": 5005.39999999851,
+        "frames": 300,
+        "simTicksPerSecond": 60.135054141545055,
+        "p50": 16.69999999999709,
+        "p95": 16.700000000000728,
+        "p99": 16.799999999999272,
+        "worst": 16.80000000000291,
+        "over20": 0,
+        "over33": 0,
+        "longTasks": [],
+        "renderScale": 1,
+        "renderBudget": {
+          "scale": 1,
+          "samples": 4,
+          "stable": 7
+        }
+      },
+      {
+        "hero": 0,
+        "foe": "franco",
+        "mobile": false,
+        "durationMs": 5007.30000000447,
+        "frames": 300,
+        "simTicksPerSecond": 60.11223613518888,
+        "p50": 16.69999999999709,
+        "p95": 16.700000000004366,
+        "p99": 16.80000000000291,
+        "worst": 16.80000000000291,
+        "over20": 0,
+        "over33": 0,
+        "longTasks": [],
+        "renderScale": 1,
+        "renderBudget": {
+          "scale": 1,
+          "samples": 0,
+          "stable": 0
+        }
+      }
+    ],
+    "replayVerified": true
+  },
+  "buildSHA256": "3458f722ae7fd30a12b52b240566a046849d191b919aa18f01244d93d7540ea6",
+  "limits": [
+    "Bots are not human-balance certification.",
+    "No physical phone/controller or end-to-end latency measurement.",
+    "Frame budget adapts sustained rendering misses and cannot guarantee absence of every OS/GPU spike."
+  ],
+  "audioValidation": {
+    "passed": true,
+    "reports": {
+      "majis": {
+        "ready": true,
+        "decoded": 78,
+        "active": 0,
+        "played": 19,
+        "lastCue": "ui-ok",
+        "counts": {
+          "ui-ok": 7,
+          "cue-fight": 1,
+          "majis-riff": 3,
+          "impact-heavy": 3,
+          "tremor-one": 1,
+          "tremor-two": 1,
+          "tremor-lock": 1,
+          "ui-tick": 1,
+          "majis-power": 1
+        },
+        "errors": []
+      },
+      "belga": {
+        "ready": true,
+        "decoded": 78,
+        "active": 5,
+        "played": 25,
+        "lastCue": "belga-hat",
+        "counts": {
+          "ui-ok": 5,
+          "cue-fight": 1,
+          "ui-tick": 4,
+          "cloth": 4,
+          "impact-light": 4,
+          "belga-hat": 4,
+          "belga-kick": 1,
+          "belga-snare": 1,
+          "belga-rise": 1
+        },
+        "errors": []
+      },
+      "dney": {
+        "ready": true,
+        "decoded": 78,
+        "active": 1,
+        "played": 8,
+        "lastCue": "reload",
+        "counts": {
+          "ui-ok": 3,
+          "cue-fight": 1,
+          "shot": 1,
+          "impact-heavy": 1,
+          "ui-tick": 1,
+          "reload": 1
+        },
+        "errors": []
+      },
+      "stage": {
+        "stage": "belem",
+        "available": true,
+        "active": true,
+        "muted": false,
+        "started": true,
+        "decoded": 6,
+        "gain": 0.6000000238418579,
+        "musicGain": 0.8999999761581421,
+        "ambienceGain": 0.8999999761581421,
+        "menuGain": 0,
+        "errors": []
+      },
+      "touch": {
+        "ready": true,
+        "decoded": 78,
+        "active": 3,
+        "played": 6,
+        "lastCue": "tremor-one",
+        "counts": {
+          "ui-ok": 2,
+          "cue-fight": 1,
+          "majis-riff": 1,
+          "impact-heavy": 1,
+          "tremor-one": 1
+        },
+        "errors": []
+      }
+    },
+    "errors": []
+  }
+}

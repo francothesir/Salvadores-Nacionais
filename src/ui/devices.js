@@ -1,4 +1,12 @@
 import { EMPTY_INPUT } from '../core/input.js';
+import { createInputQueue, logicalInput, captureInput, sampleInput, resetInputQueue } from './combat-input-queue.js';
+
+const keyboardState = d => logicalInput(k => !!(d.held[k] || d.touch?.[k]));
+export function captureCombatInput(d) { captureInput(d.combatKeyboard ||= createInputQueue(), keyboardState(d)); }
+export function clearCombatInput(d) {
+  resetInputQueue(d.combatKeyboard ||= createInputQueue(), keyboardState(d));
+  for (const p of Object.values(d.pads)) resetInputQueue(p.combat ||= createInputQueue(), logicalInput(k => !!p.now[k]));
+}
 
 /**
  * Teclado e controle. Converte os dispositivos nos botões lógicos do jogo.
@@ -66,12 +74,13 @@ export function createDevices(target = window) {
       d.kbPressed[k] = true;
     }
     d.held[k] = true;
+    captureCombatInput(d);
   });
   target.addEventListener('keyup', (e) => {
     const k = KEYMAP[e.code];
-    if (k) d.held[k] = false;
+    if (k) { d.held[k] = false; captureCombatInput(d); }
   });
-  target.addEventListener('blur', () => { d.held = {}; });
+  target.addEventListener('blur', () => { d.held = {}; d.touch = {}; clearCombatInput(d); });
   return d;
 }
 
@@ -134,6 +143,7 @@ export function pollPad(d) {
     }
     s.now = now;
     s.prev = now;
+    captureInput(s.combat ||= createInputQueue(), logicalInput(k => !!now[k]));
   }
   for (const k of Object.keys(union)) if (!d.padPrev[k]) d.pressed[k] = true;
   d.pad = union;
@@ -145,13 +155,9 @@ export function pollPad(d) {
  */
 export function readInputFrom(d, src) {
   if (src == null) return { ...EMPTY_INPUT };
-  const has = src === 'kb' ? (k) => !!(d.held[k] || d.touch?.[k]) : (k) => !!d.pads[src]?.now[k];
-  return {
-    ...EMPTY_INPUT,
-    x: (has('right') ? 1 : 0) - (has('left') ? 1 : 0),
-    y: (has('up') ? 1 : 0) - (has('down') ? 1 : 0),
-    L: +has('L'), M: +has('M'), H: +has('H'), S: +has('S'), G: +has('G'), T: +has('T'), X: +has('X'),
-  };
+  if (src === 'kb') return sampleInput(d.combatKeyboard ||= createInputQueue(), keyboardState(d));
+  const pad = d.pads[src];
+  return pad ? sampleInput(pad.combat ||= createInputQueue(), logicalInput(k => !!pad.now[k])) : { ...EMPTY_INPUT };
 }
 
 /** Apertos novos de uma fonte (teclado ou um controle), para menus por jogador. Limpa a lista. */
@@ -205,12 +211,12 @@ const on = (d, k) => !!(d.held[k] || d.pad?.[k] || d.touch?.[k]);
 
 /** Entrada do jogador para a simulação. */
 export function readInput(d) {
-  return {
-    ...EMPTY_INPUT,
-    x: (on(d, 'right') ? 1 : 0) - (on(d, 'left') ? 1 : 0),
-    y: (on(d, 'up') ? 1 : 0) - (on(d, 'down') ? 1 : 0),
-    L: +on(d, 'L'), M: +on(d, 'M'), H: +on(d, 'H'), S: +on(d, 'S'), G: +on(d, 'G'), T: +on(d, 'T'), X: +on(d, 'X'),
-  };
+  const inputs = [readInputFrom(d, 'kb'), ...Object.keys(d.pads).map(i => readInputFrom(d, +i))];
+  const out = { ...EMPTY_INPUT };
+  for (const k of ['L','M','H','S','G','T','X']) out[k] = +inputs.some(i => i[k]);
+  out.x = +inputs.some(i => i.x > 0) - +inputs.some(i => i.x < 0);
+  out.y = +inputs.some(i => i.y > 0) - +inputs.some(i => i.y < 0);
+  return out;
 }
 
 /** Apertos novos desde a última leitura (para menus). Limpa a lista. */

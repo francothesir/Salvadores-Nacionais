@@ -114,7 +114,9 @@ try {
   await options.locator('[data-action="volume-music-down"]').click();
   await options.locator('[data-action="volume-ambience-down"]').click();
   await options.keyboard.press('ArrowDown');
+  await options.waitForFunction(() => __app.kcur === 2);
   await options.keyboard.press('ArrowLeft');
+  await options.waitForFunction(() => JSON.parse(localStorage.getItem('sn-volume') || '{}').effects === 90);
   const levels = await options.evaluate(() => JSON.parse(localStorage.getItem('sn-volume')));
   assert.deepEqual(levels, { music: 90, ambience: 90, effects: 90 });
   await options.reload({ waitUntil: 'domcontentloaded' });

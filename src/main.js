@@ -30,13 +30,14 @@ let fitKey = '';
 function fit() {
   app.touchUI = document.documentElement.classList.contains('touch');
   const portrait = app.touchUI && innerHeight > innerWidth && app.screen === 'fight';
-  const key = `${innerWidth}|${innerHeight}|${portrait}|${app.touchUI}`;
+  const key = `${innerWidth}|${innerHeight}|${portrait}|${app.touchUI}|${app.renderScale || 1}`;
   if (key === fitKey) return; fitKey = key;
   app.mobilePortrait = portrait;
   const r = Math.min(innerWidth / 1920, (portrait ? Math.max(120, innerHeight - 360) : innerHeight) / 1080);
   document.documentElement.style.setProperty('--arena-height', `${Math.floor(1080*r)}px`);
   // Match the backing store to the displayed arena; simulation stays at 1920×1080 / 60Hz.
-  const backingWidth = app.touchUI ? Math.min(1280, Math.max(768, Math.round(1920*r*Math.min(devicePixelRatio || 1,2)/16)*16)) : 1920;
+  const nativeWidth = Math.min(1280, Math.max(768, Math.round(1920*r*Math.min(devicePixelRatio || 1,2)/16)*16));
+  const backingWidth = app.touchUI ? Math.max(640,Math.round(nativeWidth*(app.renderScale || 1)/16)*16) : 1920;
   if(canvas.width!==backingWidth){canvas.width=backingWidth;canvas.height=backingWidth*9/16;
     const c=canvas.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';}
   canvas.style.width = `${Math.floor(1920 * r)}px`;

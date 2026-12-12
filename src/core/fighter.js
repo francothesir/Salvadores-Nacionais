@@ -15,9 +15,9 @@ export function createFighter(ch, side, x) {
     ginga: SYS.GINGA.max, burnout: false, gingaPause: 0,
     super: 0,
     state: 'idle', sf: 0,
-    move: null, moveKey: null, hitDone: [], connected: null, armorLeft: 0, holdT: 0,
+    move: null, moveKey: null, moveSerial: 0, hitDone: [], connected: null, armorLeft: 0, holdT: 0,
     hitstop: 0, stun: 0, pushV: 0,
-    comboHits: 0, comboDmg: 0, juggle: 0, juggleLock: false,
+    comboHits: 0, comboDmg: 0, comboSerial: 0, juggle: 0, juggleLock: false,
     throwInv: 0, kd: 'soft', jumpDir: 0, airUsed: false, airJumps: 0,
     rushBonus: 0, chainL: 0, landFrames: 0, crouchBlock: false, techable: true, throwDir: 1,
     buf: newBuffer(),
@@ -95,9 +95,9 @@ export function invulnTo(f, kind, attackerAir = false, guard = 'mid') {
   return false;
 }
 
-/** Gasta Ginga. Retorna false se o lutador está Sem Fôlego. */
+/** Gasta Ginga apenas com saldo suficiente; ações não são compradas a crédito. */
 export function spendGinga(st, f, n) {
-  if (f.burnout) return false;
+  if (f.burnout || f.ginga < n) return false;
   f.ginga -= n;
   f.gingaPause = SYS.GINGA.regenPause;
   if (f.ginga <= 0) enterBurnout(st, f);
@@ -118,6 +118,7 @@ export function startMove(st, f, key, opts = {}) {
   if (mech.remap) key = mech.remap(f, key) || key;
   let m = f.ch.moves[key];
   if (!m) return false;
+  if (mech.canStart && !mech.canStart(st, f, key)) return false;
   if (opts.turbo && m.turbo) m = m.turbo;
   if (mech.modifyMove) m = mech.modifyMove(f, m, key) || m;
   if (m.cost.super && f.super < m.cost.super) return false;
@@ -132,6 +133,7 @@ export function startMove(st, f, key, opts = {}) {
   f.sf = 0;
   f.move = m;
   f.moveKey = key;
+  f.moveSerial++;
   f.hitDone = [];
   f.connected = null;
   f.armorLeft = m.armor ? m.armor.hits : 0;
@@ -151,6 +153,7 @@ export function startMove(st, f, key, opts = {}) {
 }
 
 function startJump(f, dir) {
+  f.buf.upPress = 99;
   setState(f, 'prejump');
   f.jumpDir = dir;
   f.vx = 0;
@@ -179,6 +182,11 @@ export function tryActions(st, f, o, ctx) {
     // P solta o super mais forte que a barra permite; ↓ + P economiza e solta o de 1 barra.
     const full = f.super >= 3 * SYS.SUPER.stock && moves.SA3;
     const key = full && !dx.down ? 'SA3' : f.super >= SYS.SUPER.stock && moves.SA1 ? 'SA1' : full ? 'SA3' : null;
+    if (key && mech.canStart && !mech.canStart(st, f, key)) {
+      take(b, 'X');
+      emit(st, { t: 'pop', side: f.side, str: mech.startHint?.(f, key) || 'RECURSO INSUFICIENTE', x: f.x, y: 560, color: '#ffe14a', size: 36 });
+      return false;
+    }
     if (key && startMove(st, f, key)) {
       take(b, 'X');
       return true;
@@ -196,10 +204,10 @@ export function tryActions(st, f, o, ctx) {
     const ds = b.dirAt.S || b;
     let key = air ? 'jS' : ds.down ? '2S' : ds.fwd ? '6S' : ds.back ? '4S' : '5S';
     if (!moves[key] && !air) key = '5S';
-    const m = moves[key];
+    const m = moves[mech.remap?.(f, key) || key];
     const extra = canc && cur.type !== 'super' && mech.extraCancel?.(st, f, cur, key);
     if (m && (!canc || extra || (allow('special') && cur.type === 'normal')) && (!air || !f.airUsed)) {
-      const wantTurbo = b.cur.G && m.turbo && !f.burnout && f.ginga > 0;
+      const wantTurbo = b.cur.G && m.turbo && !f.burnout && f.ginga >= G.turbo;
       take(b, 'S');
       if (wantTurbo) spendGinga(st, f, G.turbo);
       if (startMove(st, f, key, { turbo: wantTurbo })) return true;
@@ -261,7 +269,7 @@ export function tryActions(st, f, o, ctx) {
   // Arrancada cancelando um golpe que acertou: → + Ginga. (Livre: →→ durante a defesa.)
   if (!air && canc && peek(b, 'G', 3) && !f.burnout) {
     if (canc) {
-      if (cur.cancel.includes('rush') && f.connected && b.fwd) {
+      if (cur.cancel.includes('rush') && f.connected && b.fwd && f.ginga >= G.rushCancel) {
         take(b, 'G');
         spendGinga(st, f, G.rushCancel);
         setState(f, 'rush');
@@ -278,7 +286,7 @@ export function tryActions(st, f, o, ctx) {
     f.vx = 0;
     return true;
   }
-  if (canc && !air && cur.cancel.includes('jump') && f.connected === 'hit' && b.up && o.state === 'air_hit' && !o.juggleLock) {
+  if (canc && !air && cur.cancel.includes('jump') && f.connected === 'hit' && (b.up || b.upPress <= SYS.BUFFER) && o.state === 'air_hit' && !o.juggleLock) {
     startJump(f, 1);
     f.sjNext = true; // pulo alto atrás do adversário lançado
     return true;
@@ -290,7 +298,11 @@ function neutralUpdate(st, f, o) {
   if (tryActions(st, f, o, 'neutral')) return;
   const b = f.buf;
   const slow = 1 - 0.12 * f.status.frost;
-  if (b.up) return startJump(f, b.fwd ? 1 : b.back ? -1 : 0);
+  if (b.up || b.upPress <= SYS.BUFFER) {
+    const dir = b.up ? (b.fwd ? 1 : b.back ? -1 : 0) : b.upDir;
+    b.upPress = 99;
+    return startJump(f, dir);
+  }
   if (f.state === 'run') {
     if (b.fwd && !b.down) {
       f.vx = SYS.DASH.runSpeed * slow * f.face;
@@ -495,7 +507,7 @@ export function updateFighter(st, f, o) {
       break;
     case 'land':
       f.vx = 0;
-      if (f.chase && b.up && o.state === 'air_hit' && !o.juggleLock) {
+      if (f.chase && (b.up || b.upPress <= SYS.BUFFER) && o.state === 'air_hit' && !o.juggleLock) {
         f.chase = false;
         startJump(f, 1);
         f.sjNext = true;
@@ -534,7 +546,7 @@ export function updateFighter(st, f, o) {
       f.vx = 0;
       f.crouchBlock = b.down;
       if (tryActions(st, f, o, 'parry')) break;
-      if (b.up) startJump(f, b.fwd ? 1 : b.back ? -1 : 0);
+      if (b.up || b.upPress <= SYS.BUFFER) startJump(f, b.up ? (b.fwd ? 1 : b.back ? -1 : 0) : b.upDir);
       else if (!b.cur.G) toNeutral(f);
       break;
     case 'blockstun':

@@ -7,6 +7,7 @@ import { drawStageArt, requestStageArt } from '../render/stage-packs.js';
 import { belemStageLoading, drawBelemStage } from '../render/belem-stage.js';
 import { createMenuAccess } from './menu-access.js';
 import { createPlaytestRecorder } from './playtest-recorder.js';
+import { createFrameBudget } from './frame-budget.js';
 import { loadPreferences, savePreferences } from './preferences.js';
 import { LESSONS, createLesson, advanceLesson, skipLesson, lessonPrompt, TOUCH_LESSON_KEYS } from './lessons.js';
 import { HERO_ENDINGS, CHAPTERS, ENDING_PANELS, bossTactic } from '../data/story.js';
@@ -27,7 +28,7 @@ import { PAI } from '../data/characters/pai-fujao.js';
 import { createFx, fxEvents, fxUpdate, fxDrawBack, fxDrawFront, fxDrawScreen, drawEntities } from '../render/fx.js';
 import { createHud, drawHud } from '../render/hud.js';
 import { text, slab, halftone } from '../render/draw.js';
-import { readInput, takePressed, pollPad, glyphs, rumble, remapPad, resetPad, PS_NAMES, readInputFrom, takePressedFrom, clearPressed, rumbleOn, padLabel } from './devices.js';
+import { readInput, takePressed, pollPad, clearCombatInput, glyphs, rumble, remapPad, resetPad, PS_NAMES, readInputFrom, takePressedFrom, clearPressed, rumbleOn, padLabel } from './devices.js';
 import { COMBOS } from '../data/combos.js';
 import { createTracker, trackCombo, createRunner, runnerInput, runnerDone, stepLabel } from '../core/combos.js';
 import { audioEvents, audioVolume, adjustAudioVolume, sfx, setMenuAudioActive, setStageAudioActive, selectStageAudio, warmAudio } from './audio.js';
@@ -125,6 +126,7 @@ export function createApp(canvas, devices, opts = {}) {
   }
 
   function startFight() {
+    clearCombatInput(devices);
     const hero = HEROES[app.hero];
     const D = SYS.DIFFICULTY[app.diff];
     app.level = app.mode === 'story' && app.story ? fightLevel(app.story, D.level) : D.level;
@@ -412,6 +414,7 @@ export function createApp(canvas, devices, opts = {}) {
 
   /** Um passo lógico (1/60 s). */
   function tick() {
+    if (app.screen !== 'fight' || app.paused || app.st?.phase !== 'fight') clearCombatInput(devices);
     if (app.uiBlocked) { takePressed(devices); clearPressed(devices); return; }
     app.frame++;
     app.playtest.transition(app.screen);
@@ -647,6 +650,7 @@ export function createApp(canvas, devices, opts = {}) {
       }
       logInput(in0);
       const in1 = p2Input();
+      app.playtest.beforeStep(st);
       step(st, in0, in1);
       app.playtest.recordStep(st, in0, in1);
       advanceLesson(app.lesson, st);
@@ -1158,8 +1162,12 @@ export function createApp(canvas, devices, opts = {}) {
 
   let last = 0;
   let acc = 0;
+  const frameBudget = createFrameBudget();
+  app.renderScale = 1;
   function loop(now) {
     pollPad(devices);
+    app.renderScale = frameBudget.observe(now - last, app.touchUI && app.screen === 'fight' && !app.paused);
+    app.renderBudget = frameBudget.status();
     acc += Math.min(100, now - last);
     last = now;
     let n = 0;
@@ -1172,7 +1180,7 @@ export function createApp(canvas, devices, opts = {}) {
   }
 
   app.interrupt = reason => {
-    clearPressed(devices); devices.held = {}; devices.touch = {};
+    clearPressed(devices); devices.held = {}; devices.touch = {}; clearCombatInput(devices);
     if (app.screen === 'fight') { app.paused = true; app.sub = null; app.pcur = 0; }
     app.systemPaused = reason === 'hidden';
   };

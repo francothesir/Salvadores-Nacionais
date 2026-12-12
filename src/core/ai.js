@@ -86,6 +86,21 @@ export function aiInput(st, side, brain) {
   if (st.phase !== 'fight') return EMPTY_INPUT;
   if (brain.queue.length) return brain.queue.shift();
 
+  // Read the visible fire lanes, not the boss's hidden RNG or resource state.
+  // Respect level reaction time and committed input sequences before escaping.
+  const fire = st.ents.filter(e => e.owner !== side && e.kind === 'chao-fogo' && !e.dead && e.life > 0);
+  brain.fireSeen = fire.length ? (brain.fireSeen || 0) + 1 : 0;
+  if (fire.length && brain.fireSeen >= L.react && (isNeutral(me) || me.state === 'air')) {
+    const intervals = fire.map(e => [e.x-e.w/2-85,e.x+e.w/2+85]).sort((a,b) => a[0]-b[0]);
+    const safe = []; let edge = SYS.WALL_PAD;
+    for (const [left,right] of intervals) { if (left > edge) safe.push([edge,left]); edge = Math.max(edge,right); }
+    if (edge < SYS.STAGE_W-SYS.WALL_PAD) safe.push([edge,SYS.STAGE_W-SYS.WALL_PAD]);
+    if (!safe.some(([left,right]) => me.x >= left && me.x <= right)) {
+      const target = safe.map(([left,right]) => (left+right)/2).sort((a,b) => Math.abs(a-me.x)-Math.abs(b-me.x))[0];
+      if (target != null) return { ...EMPTY_INPUT, x: Math.sign(target-me.x), y: 1 };
+    }
+  }
+
   // Escapar de agarrão
   if (me.state === 'thrown' && me.sf <= 2 && rnd() < L.block * 0.6) return { ...EMPTY_INPUT, T: 1 };
 
@@ -143,6 +158,10 @@ export function aiInput(st, side, brain) {
       brain.comboRoll = null;
       const str = me.move.flags?.string;
       if (str && moves[str.key] && rnd() < 0.85) return pressKey(brain, str.key, toward, { [str.btn]: 1 }), brain.queue.shift();
+      if (hit && me.ch.id === 'mdep' && me.move.type === 'special' && me.res.embalo > 0) {
+        const next = ['6S','5S','2S'].find(k => k !== me.moveKey && moves[k] && dist < moves[k].range + 60);
+        if (next) return pressKey(brain,next,toward),brain.queue.shift();
+      }
       if (me.move.type === 'normal') {
         if (b === 'L' && moves['5M']) return pressKey(brain, dist < moves['5M'].range ? '5M' : '2M', toward), brain.queue.shift();
         const launcher = ['2H', '4H'].find((k) => moves[k] && moves[k].cancel.includes('jump') && moves[k].range + 20 > dist && rnd() < 0.5);
@@ -152,7 +171,8 @@ export function aiInput(st, side, brain) {
         if (sp.length && (hit || rnd() < 0.4)) return pressKey(brain, sp[Math.floor(rnd() * sp.length)], toward), brain.queue.shift();
       } else if (hit && me.move.type === 'special' && me.super >= SYS.SUPER.stock && rnd() < 0.6) {
         const full = me.super >= 3 * SYS.SUPER.stock && moves.SA3;
-        if (full || !moves.SA3 || op.hp < 1800 || rnd() >= L.bank) return pressKey(brain, full ? 'SA3' : 'SA1', toward), brain.queue.shift();
+        const key = full ? 'SA3' : 'SA1';
+        if ((!me.ch.mech?.canStart || me.ch.mech.canStart(st,me,key)) && (full || !moves.SA3 || op.hp < 1800 || rnd() >= L.bank)) return pressKey(brain, key, toward), brain.queue.shift();
       }
     }
     return EMPTY_INPUT;

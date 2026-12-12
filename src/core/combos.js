@@ -49,7 +49,7 @@ export function stepLabel(step, glyph) {
 
 /** Cria o acompanhamento de um combo para o lutador `side`. */
 export function createTracker(combo, side = 0) {
-  return { combo, side, idx: 0, done: false, best: 0, fails: 0, doneT: 0 };
+  return { combo, side, idx: 0, done: false, best: 0, fails: 0, doneT: 0, lastHits: 0 };
 }
 
 /** Atualiza o acompanhamento com os eventos do quadro. Retorna o próprio tracker. */
@@ -58,6 +58,9 @@ export function trackCombo(t, st) {
   const me = st.f[t.side];
   const foe = st.f[1 - t.side];
   const steps = t.combo.steps;
+  if (t.idx > 0 && t.comboId !== undefined && foe.comboSerial !== t.comboId) {
+    t.fails++; t.idx = 0; t.lastHits = 0;
+  }
   if (t.done) {
     if (++t.doneT > 150 && foe.comboHits === 0) Object.assign(t, { idx: 0, done: false, doneT: 0 });
     return t;
@@ -72,7 +75,10 @@ export function trackCombo(t, st) {
   } else {
     for (const e of st.events) {
       if (e.t !== 'hit' || e.side !== t.side || e.key !== want) continue;
+      if (t.idx > 0 && e.combo <= t.lastHits) { t.fails++; t.idx = 0; t.lastHits = 0; break; }
       if (t.idx === 0 && e.combo !== 1) continue; // precisa começar o combo
+      if (t.idx === 0) t.comboId = foe.comboSerial;
+      t.lastHits = e.combo;
       t.idx++;
       break;
     }
@@ -105,7 +111,7 @@ export function runnerInput(r, st) {
   const prev = steps[r.idx - 1];
   if (r.sent) {
     // espera o golpe enviado sair (ou o pulo alto começar)
-    const started = step === 'sj' ? me.sj : me.moveKey === step || (step.startsWith('5L') && me.moveKey?.startsWith('5L'));
+    const started = step === 'sj' ? me.sj : me.moveKey === step && me.moveSerial !== r.sentSerial;
     if (started) {
       r.idx++;
       r.sent = false;
@@ -118,10 +124,11 @@ export function runnerInput(r, st) {
   let ready;
   if (r.idx === 0) ready = ['idle', 'crouch', 'walk'].includes(me.state);
   else if (prev === 'sj') ready = me.state === 'air' && me.y > 40 && Math.abs(me.y - foe.y) < 260;
-  else ready = me.state === 'attack' && me.connected === 'hit' && me.sf > me.move.startup + 1 && me.hitstop === 0;
+  else ready = me.state === 'attack' && me.connected === 'hit' && me.sf > me.move.startup;
   if (step[0] === 'j' && prev !== 'sj') ready = ready && me.state === 'attack';
   if (!ready) return EMPTY_INPUT;
   r.queue = stepInputs(step, toward);
+  r.sentSerial = me.moveSerial;
   r.sent = true;
   return r.queue.shift();
 }

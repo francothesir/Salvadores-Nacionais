@@ -63,6 +63,14 @@ function applyEffects(st, att, def, effects, blocked) {
   }
 }
 
+// Shared modifiers apply equally to direct hits, chip and armored damage.
+// Scaling/counter/guts are hit-only; blocking never creates a damage combo.
+function damageFactor(st, att, def, h, src) {
+  return (st.dmgMul?.[att.side] ?? 1)
+    * (att.ch.mech?.dmgMul?.(att, h, src) ?? 1)
+    * (def.ch.mech?.dmgTakenMul?.(st, def, att, h, src) ?? 1);
+}
+
 /**
  * Aplica um acerto do atacante no defensor.
  * @returns {'hit'|'block'|'parry'|'perfect'|'armor'|'miss'}
@@ -96,7 +104,7 @@ export function applyHit(st, att, def, h, src) {
   // Blindagem
   if (def.state === 'attack' && def.move.armor && def.armorLeft > 0 && def.sf >= def.move.armor.from && def.sf <= def.move.armor.to && !super_) {
     def.armorLeft--;
-    def.hp = Math.max(1, def.hp - Math.round(h.dmg * 0.5));
+    def.hp = Math.max(1, def.hp - Math.round(h.dmg * 0.5 * damageFactor(st, att, def, h, src)));
     stopA(h.stop);
     def.hitstop = h.stop;
     if (!isProj) att.connected = 'block';
@@ -129,7 +137,7 @@ export function applyHit(st, att, def, h, src) {
     def.stun = h.blockstun + (def.burnout ? G.burnoutBlockstun : 0);
     def.face = -dir;
     const chip = def.burnout ? Math.max(h.chip, SYS.CHIP) : h.chip;
-    if (chip > 0) def.hp = Math.max(def.burnout ? 0 : 1, def.hp - Math.round(h.dmg * chip));
+    if (chip > 0) def.hp = Math.max(def.burnout ? 0 : 1, def.hp - Math.round(h.dmg * chip * damageFactor(st, att, def, h, src)));
     if (!def.burnout) {
       def.ginga -= h.ginga * (inAir ? G.airGuard : 1);
       def.gingaPause = G.blockPause;
@@ -162,8 +170,7 @@ export function applyHit(st, att, def, h, src) {
   const frac = def.hp / def.maxHp;
   const guts = (SYS.GUTS.find(([limit]) => frac <= limit) || [0, 1])[1];
   // dmgTakenMul: o defensor pode reduzir o dano que recebe (0 = só 1 de dano)
-  const taken = def.ch.mech?.dmgTakenMul ? def.ch.mech.dmgTakenMul(st, def, att, h, src) : 1;
-  const mul = (bigSuper ? SYS.SUPER.bigDmg : 1) * guts * (ctr ? SYS.COUNTER.dmg : 1) * (att.ch.mech?.dmgMul?.(att, h, src) || 1) * (st.dmgMul ? st.dmgMul[att.side] : 1) * (taken ?? 1);
+  const mul = (bigSuper ? SYS.SUPER.bigDmg : 1) * guts * (ctr ? SYS.COUNTER.dmg : 1) * damageFactor(st, att, def, h, src);
   const dmg = Math.max(1, Math.round(h.dmg * scale * mul));
   const wasAir = def.y > 0 || def.state === 'air_hit';
   if (wasAir && def.airBlocked && def.buf.cur.G) emit(st, { t: 'pop', str: 'GUARDA QUEBRADA!', x: def.x, y: def.y + 420, color: '#ff5a4a', size: 46 });
@@ -175,6 +182,7 @@ export function applyHit(st, att, def, h, src) {
   }
   const wasCrouch = hurtbox(def) === SYS.BODY.crouch;
   def.hp -= dmg;
+  if (def.comboHits === 0) def.comboSerial++;
   def.comboHits++;
   def.comboDmg += dmg;
   def.face = wasAir ? def.face : -dir;
@@ -266,6 +274,7 @@ function updateThrow(st, att, def) {
   const dmg = Math.round((att.throwDmg || T.dmg) * (st.dmgMul ? st.dmgMul[att.side] : 1) * (att.ch.mech?.dmgMul?.(att, null, { type: 'throw' }) || 1));
   def.hp -= dmg;
   def.comboHits = 1;
+  def.comboSerial++;
   def.comboDmg = dmg;
   def.thrownN++;
   def.thrownT = SYS.THROW_PROTECT.window;

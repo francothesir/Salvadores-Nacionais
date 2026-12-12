@@ -23,7 +23,8 @@ const BASE = {
 const CONTACT_DRAWINGS = { majis: [4, 5, 6], chapuh: [4, 4, 4], dney: [4, 4, 4] };
 // Measured maximum authored reach, plus 86 units for Franco's facing arm.
 // These values are pinned independently of the solver's collision tables.
-const STANDING_EDGE = { majis: {right:280,left:306}, chapuh:{right:237,left:251}, dney:{right:274,left:261} };
+// Gameplay review: both sides use the approved right-side envelope.
+const STANDING_EDGE = { majis: {right:280,left:280}, chapuh:{right:237,left:237}, dney:{right:274,left:274} };
 const input = extra => ({ ...EMPTY_INPUT, ...extra });
 const outcomes = new Set(['hit', 'block', 'perfect']);
 

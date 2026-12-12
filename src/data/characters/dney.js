@@ -70,6 +70,8 @@ export default {
   spriteCrouchHoldFrame: 2,
   spritePhasedMoves: Object.keys(moves),
   mech: {
+    canStart(st, f, key) { return key !== 'SA1' || f.res.ammo > 0; },
+    startHint() { return 'RECARREGUE ANTES DE DESCARREGAR!'; },
     init(f) {
       f.res = { ammo: AMMO, auto: 0 };
     },

@@ -1,4 +1,5 @@
 /** Opt-in, local-only combat evidence. Reads simulation state; never advances RNG. */
+import { captureMatch, matchChecksum } from '../core/replay.js';
 export const PLAYTEST_INPUT_COLUMNS = ['x', 'y', 'L', 'M', 'H', 'S', 'G', 'T', 'X'];
 export const PLAYTEST_FIGHTER_COLUMNS = ['x', 'y', 'hp', 'state', 'moveFrame', 'moveKey', 'super', 'ginga', 'rounds', 'form'];
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -29,17 +30,25 @@ export function createPlaytestRecorder({ now = Date.now, maxSteps = 108000, getR
     if (!active || !st || owner === st) return;
     closeMatch('new-match');
     current = { index: data.matches.length, startedAt: now(), metadata: clone(meta), characters: st.f.map(f => ({ id: f.ch.id, form: f.ch.form || 1, maxHp: f.maxHp })), training: st.training, damageMultipliers: [...st.dmgMul], initial: snapshot(st), inputs: [], frames: [], events: [], summary: { damage: [0,0], hits: [0,0], blocksReceived: [0,0], moves: [{},{}], winner: null } };
+    current.initialState = captureMatch(st); current.rngStates = []; current.replayable = true; current.boundaries = {};
     data.matches.push(current); owner = st;
   }
   return {
     begin(meta = {}) {
       if (active) return this.status();
       const rules = getRules();
-      data = { schema: 'salvadores-playtest-v1', replaySupport: 'analysis-only; CPU consumes RNG before step, and partial matches lack initial state', startedAt: now(), metadata: clone(meta), rulesFingerprint: rulesFingerprint(rules), rules: clone(rules), inputColumns: PLAYTEST_INPUT_COLUMNS, fighterColumns: PLAYTEST_FIGHTER_COLUMNS, matches: [], screens: [], markers: [], limits: { maxSteps } };
+      data = { schema: 'salvadores-playtest-v2', replaySupport: 'version-matched snapshots + pre-step RNG + per-step checksum; v1 remains analysis-only', startedAt: now(), metadata: clone(meta), rulesFingerprint: rulesFingerprint(rules), rules: clone(rules), inputColumns: PLAYTEST_INPUT_COLUMNS, fighterColumns: PLAYTEST_FIGHTER_COLUMNS, matches: [], screens: [], markers: [], limits: { maxSteps } };
       active = true; current = null; owner = null; steps = 0; screen = null;
       return this.status();
     },
     startMatch,
+    beforeStep(st) {
+      if (!active) return;
+      if (owner !== st) startMatch(st,{partial:true,seed:null});
+      if (!current.frames.length) current.initialState = captureMatch(st);
+      if (current.boundaryPending) { current.boundaries[current.frames.length] = captureMatch(st); delete current.boundaryPending; }
+      current.pendingRng = st.rng.getState();
+    },
     recordStep(st, in0, in1) {
       if (!active) return;
       if (steps >= maxSteps) { finish('step-limit'); return; }
@@ -47,7 +56,9 @@ export function createPlaytestRecorder({ now = Date.now, maxSteps = 108000, getR
       const index = current.frames.length, inputs = [inputRow(in0), inputRow(in1)];
       const last = current.inputs.at(-1);
       if (!last || JSON.stringify(last.players) !== JSON.stringify(inputs)) current.inputs.push({ step: index, players: inputs });
-      current.frames.push(snapshot(st)); steps++;
+      if (current.pendingRng === undefined) current.replayable = false;
+      current.rngStates.push(current.pendingRng ?? null); delete current.pendingRng;
+      current.frames.push({ ...snapshot(st), checksum: matchChecksum(st) }); steps++;
       for (const event of st.events) {
         if (!EVENT_TYPES.has(event.t)) continue;
         const copy = clone(event); current.events.push({ step: index, frame: st.frame, ...copy });
@@ -63,6 +74,7 @@ export function createPlaytestRecorder({ now = Date.now, maxSteps = 108000, getR
       if (!active) return;
       if (owner !== st) startMatch(st, { partial: true, seed: null });
       current.events.push({ step: current.frames.length, frame: st.frame, ...clone(event) });
+      current.boundaryPending = true;
     },
     transition(next) {
       if (!active || next === screen) return;

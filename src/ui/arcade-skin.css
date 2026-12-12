@@ -182,3 +182,11 @@
   #touch #arcade-caption span {display:none;}
   #touch #arcade-deck::before {top:34px;bottom:62px;border-radius:52px 52px 12px 12px;}
 }
+
+#touch #training-tools button {min-width:44px;}
+/* Keep landscape system controls away from the central aerial fight area. */
+@media (orientation:landscape) {
+  #touch #tpause {left:max(12px,env(safe-area-inset-left));transform:none;}
+  #touch #training-tools {left:auto;right:max(6px,env(safe-area-inset-right));width:64px;}
+  #touch #training-tools summary {padding-inline:6px;}
+}

@@ -16,6 +16,10 @@ export function authoredActionView(f, frame, library) {
   const animation = animFor(view, frame);
   const item = actions[animation.name]?.[direction];
   if (!item) return null;
+  // A forward release cannot illustrate a real backward throw. Keep the
+  // complete legacy grip/release path for that independently authored gap.
+  if (item.timeline?.throwDirection === 'forward' && f.throwDir < 0 &&
+      (f.state === 'throwing' || f.state === 'throwEnd')) return null;
   ch.spriteScale = item.runtimeScale;
   ch.spriteStripScale = undefined;
   ch.spriteAlias = undefined;
@@ -23,6 +27,24 @@ export function authoredActionView(f, frame, library) {
   ch.spriteArtTimelines = { [direction]: { [animation.name]: item.timeline } };
   ch.spriteCycleFrames = { [animation.name]: item.cycleFrames };
   return { fighter: view, animation, item };
+}
+
+/** Keep an approved low endpoint as a stance, never as a live attack. */
+export function authoredCrouchHoldView(f, low, library) {
+  if (f.state !== 'crouch' || !low?.action || !low.move?.crouch) return null;
+  const direction = f.face < 0 ? 'left' : 'right';
+  const actions = library[f.ch.id];
+  let action = low.action, item = actions?.[action]?.[direction];
+  // A facing without that approved attack can use its independently authored
+  // neutral stance, never a mirrored or borrowed attack drawing.
+  if (item?.timeline?.endPosture !== 'crouch') { action = 'agachar'; item = actions?.agachar?.[direction]; }
+  if (!item) return null;
+  const map = item.timeline.sfToDrawing, index = map && map[map.length - 1];
+  if (!Number.isInteger(index) || index < 0 || index >= 12) return null;
+  const ch = { ...f.ch, spriteProfile: 'twelve-frame', spriteScale: item.runtimeScale,
+    spriteAlias: undefined, spriteStripScale: undefined, spriteFacingPacks: { [direction]: item.pack } };
+  return { fighter: { ...f, ch, spriteSource: f.spriteSource || f }, item,
+    animation: { name: action, p: (index + .001) / 12, loop: false }, holdingCrouch: true };
 }
 
 /** Never switch an attack's art halfway through when a network decode finishes. */

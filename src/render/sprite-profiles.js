@@ -12,7 +12,7 @@ export function spriteOptions(id, characters, metadata = {}) {
   const ten = profile === 'ten-frame', six = profile === 'six-frame';
   return {
     // Pai has five simultaneous persistent FX (zone, shield, fury, two HUD icons).
-    lazy: true, maxDecoded: ['pai-fujao-fx','laranjao-fx'].includes(id) ? 10 : twelve ? effects ? ch?.spriteFxMaxDecoded || 1 : ch?.spriteBodyMaxDecoded || 1 : effects ? 4 : ten ? 8 : 6,
+    lazy: true, maxDecoded: id === 'fx-dney' ? 7 : ['pai-fujao-fx','laranjao-fx'].includes(id) ? 10 : twelve ? effects ? ch?.spriteFxMaxDecoded || 1 : ch?.spriteBodyMaxDecoded || 1 : effects ? 4 : ten ? 8 : 6,
     trueAlpha: twelve || ten || six, frames: twelve ? 12 : ten ? 10 : six ? 6 : 4,
     cellSize: twelve || ten ? 768 : six ? 500 : undefined,
     preload: [], prefetch: false, pinIdle: !twelve, material: !twelve, warmAll: twelve && ch?.spriteWarmAll !== false,

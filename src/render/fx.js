@@ -1,3 +1,5 @@
+import { tagNativeMuzzle, resolveNativeMuzzle } from './native-muzzle-fx.js';
+import { aerialContactFxEvent } from './aerial-contact-fx.js';
 import { syncLaranjaoFx, queueLaranjaoEvent, drawLaranjaoParticle, drawLaranjaoEntity } from './laranjao-art.js';
 import { chupetinhaEventArt, drawChupetinhaEntity, drawChupetinhaParticle } from './chupetinha-art.js';
 import { paiEventArt, drawPaiEntity, drawPaiParticle } from './pai-fujao-art.js';
@@ -36,7 +38,8 @@ function dust(fx, x, n = 6, pow = 1) {
 /** Consome os eventos do quadro. `names` traz os nomes dos lutadores para os avisos. */
 export function fxEvents(fx, st) {
   syncLaranjaoFx(fx, st);
-  for (const e of st.events) {
+  for (const event of st.events) {
+    const e = aerialContactFxEvent(event, st);
     const sy = GY - (e.y || 0);
     const actor = st.f[e.side];
     // These contacts already have their own illustrated layer. Keep hitstop,
@@ -87,7 +90,9 @@ export function fxEvents(fx, st) {
       const angle = up ? -.78 : air ? .72 : 0;
       layer('dney', 'disparo', e.x, sy, 240, 200, 10, actor.face);
       fx.parts.at(-1).angle = angle;
+      tagNativeMuzzle(fx.parts.at(-1), actor, st.frame);
       layer('dney', 'recarga', e.x - actor.face * 90, sy + 45, 54, 54, 20, actor.face);
+      tagNativeMuzzle(fx.parts.at(-1), actor, st.frame, -90, 45);
     }
     if (e.t === 'hit' && actor && ['dney','franco'].includes(actor.ch.id)) {
       const id = actor.ch.id;
@@ -438,6 +443,7 @@ export function drawEntities(c, st) {
 /** Efeitos na frente dos lutadores (mundo). */
 export function fxDrawFront(c, fx, st) {
   for (const p of fx.parts) {
+    resolveNativeMuzzle(p, st);
     if (p.k === 'djabo') { if (!p.back) drawDjaboParticle(c, p, st); continue; }
     const t = p.t / p.dur;
     if (p.k === 'absorb') continue;

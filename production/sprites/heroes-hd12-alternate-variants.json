@@ -1,0 +1,117 @@
+[
+  {
+    "character": "majis",
+    "action": "golpe-2H",
+    "direction": "left"
+  },
+  {
+    "character": "majis",
+    "action": "golpe-3H",
+    "direction": "right"
+  },
+  {
+    "character": "chapuh",
+    "action": "golpe-5M",
+    "direction": "left"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-5M",
+    "direction": "left"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-5H",
+    "direction": "right"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-5H",
+    "direction": "left"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-2L",
+    "direction": "right"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-2L",
+    "direction": "left"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-3H",
+    "direction": "right"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-3H",
+    "direction": "left"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-5S",
+    "direction": "left"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-5S-turbo",
+    "direction": "left"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-6S",
+    "direction": "left"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-6S-turbo",
+    "direction": "right"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-6S-turbo",
+    "direction": "left"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-4S",
+    "direction": "right"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-4S",
+    "direction": "left"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-4S-turbo",
+    "direction": "right"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-4S-turbo",
+    "direction": "left"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-jS",
+    "direction": "right"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-jS",
+    "direction": "left"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-2S",
+    "direction": "right"
+  },
+  {
+    "character": "dney",
+    "action": "golpe-2S",
+    "direction": "left"
+  }
+]

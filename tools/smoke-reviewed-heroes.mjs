@@ -18,7 +18,11 @@ try{
   await p.goto(base+(id==='majis'?'/dist/salvadores-nacionais.html?auto=1':'/?auto=1'));await p.waitForFunction(()=>window.__app?.frame>10&&!document.getElementById('loading'));
   if(id==='majis'){assert.equal(new URL(p.url()).pathname.endsWith('/index.html'),true);assert.equal(new URL(p.url()).search,'?auto=1');}
   await tap('training');await tap('pick-'+HEROES.findIndex(ch=>ch.id===id));await tap('confirm-selection');await p.waitForFunction(()=>__app.screen==='selectFoe');
-  await tap('pick-0');await tap('confirm-selection');await p.waitForFunction(()=>__app.screen==='selectStage');await tap('stage-belem');await tap('confirm-stage');
+  // Trunks uses a different cell size, so his idle cannot be counted as a
+  // twelve-frame sample of the hero under review.
+  const rival = await p.evaluate(()=>__app.foes.findIndex(character=>character.id==='trunks'));
+  assert.ok(rival>=0,'Trunks is available in Training');
+  await tap('pick-'+rival);await tap('confirm-selection');await p.waitForFunction(()=>__app.screen==='selectStage');await tap('stage-belem');await tap('confirm-stage');
   await p.waitForFunction(()=>__app.screen==='fight'&&__app.st.phase==='fight');
   await p.evaluate(()=>{const a=__app;cancelAnimationFrame(a.raf);a.dummy=0;});
   await p.evaluate(installSpriteDrawCapture,{drawsKey:'__heroDraws',compositesKey:'__heroCompositedLayers',renderWidths:[...new Set([768,...Object.values(HERO_ART_ACTIONS[id]||{}).flatMap(facings=>Object.values(facings).map(item=>768*item.runtimeScale))])]});
@@ -30,23 +34,34 @@ try{
     const states={parado:'idle',andar:'walk','andar-tras':'walk',correr:'run',agachar:'crouch',pulo:'air',recuo:'backdash','escape-agarrao':'tech','recuperacao-rolamento':'techroll','defesa-em-pe':'guard','defesa-agachado':'guard','defesa-no-ar':'blockstun','dano-alto':'hitstun','dano-baixo':'hitstun','dano-no-ar':'air_hit',caido:'knockdown',levantar:'wakeup',tonto:'crumple',vitoria:'win'};
     a.st.phase='fight';a.st.freeze=0;a.st.ents=[];a.fx.parts=[];a.fx.pops=[];a.fx.big=null;a.fx.banner=null;a.fx.shake=0;a.fx.flash=0;
     Object.assign(o,{x:1900,y:0,state:'idle',sf:0,move:null,moveKey:null});
-    Object.assign(f,{x:1000,y:['pulo','defesa-no-ar','dano-no-ar'].includes(action)?260:0,vy:0,vx:action==='andar-tras'?-5:5,face:1,alt:false,state:move?'attack':states[action],sf:0,stun:24,move:move||null,moveKey:move?key:null,hitstop:0,crouchBlock:['dano-baixo','defesa-agachado'].includes(action),airGuard:false,comboHits:2});
+    Object.assign(f,{x:1000,y:['pulo','defesa-no-ar','dano-no-ar'].includes(action)?260:0,vy:0,vx:action==='andar-tras'?-5:5,face:1,alt:false,state:move?'attack':states[action],sf:0,stun:24,move:move||null,moveKey:move?key:null,hitstop:0,holdT:0,crouchBlock:['dano-baixo','defesa-agachado'].includes(action),airGuard:false,comboHits:2});
     a.render();
    },action);
    await p.waitForFunction(({pack,action})=>{__app.render();return __spriteLoadStatus(pack)[action]==='decoded';},{pack,action});
-   const seen=await p.evaluate(({action,cell,width,renderWidth})=>{
-    const a=__app,f=a.st.f[0],indices=new Set(),sizes=new Set(),duration=f.move?.total||80;let layerDraws=0;
+   const seen=await p.evaluate(({action,cell,width,renderWidth,timeline})=>{
+    const a=__app,f=a.st.f[0],indices=new Set(),sizes=new Set(),duration=f.move?.total||80;
+    const expected=new Set();let layerDraws=0;
+    // The first cold episode keeps its original artwork. Sample a fresh
+    // presentation owner only after the requested texture has decoded.
+    f.spriteSource={};
     for(let sf=0;sf<duration;sf++){
      f.sf=sf;f.stun=Math.max(0,24-sf);if(action==='pulo'||action==='dano-no-ar')f.vy=36-sf*72/(duration-1);
      window.__heroDraws=[];window.__heroCompositedLayers.clear();a.render();
+     const current=new Set();
      for(const d of __heroDraws)if(d.cell===cell&&d.sourceWidth===width&&Math.abs(d.width-renderWidth)<.001){
       if(d.layer&&!window.__heroCompositedLayers.has(d.layer))throw Error(action+' body layer never reached the game canvas');
-      if(d.layer)layerDraws++;indices.add(d.index);sizes.add(d.width+','+d.height);
+      if(d.layer)layerDraws++;current.add(d.index);indices.add(d.index);sizes.add(d.width+','+d.height);
+     }
+     if(timeline){
+      const index=f.move?.hold?.at===sf&&timeline.hold?timeline.hold.drawings[0]:timeline.sfToDrawing[Math.min(sf,timeline.sfToDrawing.length-1)];
+      expected.add(index);
+      if(current.size!==1||!current.has(index))throw Error(action+' SF '+sf+' should draw '+index+', got '+[...current]);
      }
     }
-    return {indices:[...indices].sort((a,b)=>a-b),sizes:[...sizes],layerDraws};
-   },{action,cell:meta.height,width:meta.width,renderWidth:768*(authored?.runtimeScale||1)});
-   const expected=Array.from({length:frames},(_,i)=>i).filter(i=>!(id==='dney'&&action==='agachar'&&i===3));
+    delete f.spriteSource;
+    return {indices:[...indices].sort((a,b)=>a-b),expected:[...expected].sort((a,b)=>a-b),sizes:[...sizes],layerDraws};
+   },{action,cell:meta.height,width:meta.width,renderWidth:768*(authored?.runtimeScale||1),timeline:authored?.timeline});
+   const expected=authored?.timeline?seen.expected:Array.from({length:frames},(_,i)=>i).filter(i=>!(id==='dney'&&action==='agachar'&&i===3));
    assert.deepEqual(seen.indices,expected,id+'/'+action);assert.deepEqual(seen.sizes,[Array(2).fill(768*(authored?.runtimeScale||1)).join(',')],id+'/'+action+' fixed destination scale');scenes.push({id,action,frames,pack,...seen});
    if(action==='golpe-blindado')assert.ok(seen.layerDraws>0,id+' armored drawings were observed and composited');
    if(['agachar','parado','golpe-5S','golpe-SA3','vitoria'].includes(action))await p.screenshot({path:path.join(out,id+'-'+action+'.png')});
@@ -56,7 +71,7 @@ try{
   if(nativeIdle){
    await p.evaluate(()=>{const a=__app,f=a.st.f[0];Object.assign(f,{state:'idle',sf:0,face:-1,alt:false,y:0,move:null,moveKey:null});a.render();});
    await p.waitForFunction(pack=>{__app.render();return __spriteLoadStatus(pack).parado==='decoded';},nativeIdle.pack);
-   const seen=await p.evaluate(renderWidth=>{const a=__app,f=a.st.f[0],indices=new Set(),sizes=new Set();for(let sf=0;sf<80;sf++){f.sf=sf;__heroDraws=[];__heroCompositedLayers.clear();a.render();for(const d of __heroDraws)if(d.sourceWidth===9216&&d.cell===768&&Math.abs(d.width-renderWidth)<.001){if(d.layer&&!__heroCompositedLayers.has(d.layer))throw Error('Native left idle never composited');indices.add(d.index);sizes.add(d.width+','+d.height);}}return{indices:[...indices].sort((a,b)=>a-b),sizes:[...sizes]};},768*nativeIdle.runtimeScale);
+   const seen=await p.evaluate(renderWidth=>{const a=__app,f=a.st.f[0],indices=new Set(),sizes=new Set();f.spriteSource={};for(let sf=0;sf<80;sf++){f.sf=sf;__heroDraws=[];__heroCompositedLayers.clear();a.render();for(const d of __heroDraws)if(d.sourceWidth===9216&&d.cell===768&&Math.abs(d.width-renderWidth)<.001){if(d.layer&&!__heroCompositedLayers.has(d.layer))throw Error('Native left idle never composited');indices.add(d.index);sizes.add(d.width+','+d.height);}}delete f.spriteSource;return{indices:[...indices].sort((a,b)=>a-b),sizes:[...sizes]};},768*nativeIdle.runtimeScale);
    assert.deepEqual(seen.indices,Array.from({length:12},(_,i)=>i),id+' native left idle');
    assert.deepEqual(seen.sizes,[Array(2).fill(768*nativeIdle.runtimeScale).join(',')]);
    await p.screenshot({path:path.join(out,id+'-native-left-idle.png')});

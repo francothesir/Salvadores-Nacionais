@@ -4,13 +4,17 @@
  * Palette follows RETRO in render/retro-ui.js; lettering canvases reuse ptext.
  */
 /* System actions belong to the menu and pause, clear of the combat controls. */
-#accessible-menu #play-options {position:fixed;inset:auto 12px max(12px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;pointer-events:auto;}
-#accessible-menu #play-options button,#install-guide button {position:static;opacity:1;width:auto;height:auto;min-height:44px;min-width:44px;padding:8px 12px;border:2px solid #f8c820;border-radius:0;background:#171020;color:#f2e6c4;font:700 12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;box-shadow:3px 3px 0 #781b16;cursor:pointer;touch-action:manipulation;}
+#accessible-menu #play-options {position:fixed;inset:auto max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) auto;display:flex;gap:6px;justify-content:flex-end;pointer-events:none;}
+#accessible-menu #play-options button,#install-guide button {position:static;opacity:1;width:auto;height:auto;min-height:44px;min-width:44px;padding:8px 12px;border:2px solid #f8c820;border-radius:0;background:#171020;color:#f2e6c4;font:700 12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;box-shadow:3px 3px 0 #781b16;cursor:pointer;touch-action:manipulation;pointer-events:auto;}
+.touch #accessible-menu #play-options button {width:auto!important;}
 #accessible-menu #play-options button:focus-visible,#install-guide button:focus-visible {outline:3px dashed #fff090;outline-offset:3px;}
 #accessible-menu #play-options button[aria-pressed="true"] {color:#f8c820;}
+#accessible-menu #play-options[hidden],#accessible-menu #play-options button[hidden] {display:none;}
+#accessible-menu #play-options[data-mobile="false"] #fullscreen {min-height:36px;min-width:36px;padding:4px;border:1px solid #d9c79c80;background:#171020b3;box-shadow:none;opacity:.58;}
+#accessible-menu #play-options[data-mobile="false"] #fullscreen:is(:hover,:focus-visible,[aria-pressed="true"]) {opacity:1;}
 .touch #accessible-menu.has-play-options {grid-template-rows:auto minmax(0,1fr) auto auto;}
-.touch #accessible-menu #play-options {position:static;inset:auto;grid-row:4;border-top:1px solid #654226;padding-top:8px;gap:8px;}
-.touch #accessible-menu #play-options button {flex:1;max-width:250px;padding:6px;font-size:11px;}
+.touch #accessible-menu #play-options[data-mobile="true"] {position:static;inset:auto;grid-row:4;padding:2px 4px;gap:6px;}
+.touch #accessible-menu #play-options[data-mobile="true"] button {flex:none;padding:4px 8px;font-size:11px;box-shadow:none;}
 #install-guide {box-sizing:border-box;width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 32px);overflow-y:auto;margin:auto;padding:22px;border:3px solid #f8c820;background:#100b18;color:#f2e6c4;box-shadow:6px 6px 0 #781b16;font:15px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;touch-action:pan-y;overscroll-behavior:contain;}
 #install-guide::backdrop {background:#000c;}
 #install-guide h2 {margin:0 0 14px;color:#f8c820;font-size:18px;line-height:1.4;}
@@ -19,7 +23,7 @@
 #install-guide button {width:100%;}
 @media (orientation:landscape) and (max-height:600px) {
   .touch #accessible-menu[data-layout="title"].has-play-options {grid-template-rows:minmax(0,1fr) auto;}
-  .touch #accessible-menu[data-layout="title"] #play-options {grid-row:2;grid-column:1/-1;}
+  .touch #accessible-menu[data-layout="title"] #play-options[data-mobile="true"] {grid-row:2;grid-column:1/-1;}
 }
 .touch body[data-screen="fight"] {
   background-color:#08050d;
@@ -186,7 +190,10 @@
 #touch #training-tools button {min-width:44px;}
 /* Keep landscape system controls away from the central aerial fight area. */
 @media (orientation:landscape) {
-  #touch #tpause {left:max(12px,env(safe-area-inset-left));transform:none;}
-  #touch #training-tools {left:auto;right:max(6px,env(safe-area-inset-right));width:64px;}
+  #touch #training-tools {
+    top:calc(max(66px,env(safe-area-inset-top)) + 48px);
+    left:50%;right:auto;width:64px;transform:translateX(-50%);
+  }
   #touch #training-tools summary {padding-inline:6px;}
+  #touch #training-tools>div {left:50%;right:auto;transform:translateX(-50%);}
 }

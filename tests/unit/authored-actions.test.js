@@ -77,3 +77,21 @@ test('forward-only native throws keep the unapproved backward grip and release o
   const unmarked={majis:{'golpe-throw':{right:entry('majis-hd12',{timeline:{...timeline,throwDirection:undefined}})}}};
   assert.ok(authoredActionView(fighter({state:'throwing',throwDir:-1}),0,unmarked),'independently approved unrestricted throw is not restricted globally');
 });
+
+test('a loaded jump keeps one presentation path across takeoff, air and landing', () => {
+  const f = fighter({ state: 'prejump', sf: 0 });
+  const jump = { animation: { name: 'pulo' }, item: entry('majis-hd12', { timingMode: 'physics' }) };
+  const select = createAuthoredActionSelector();
+  assert.equal(select(f,jump,false),null);
+  f.sf=3;
+  assert.equal(select(f,jump,true),null);
+  f.state='air';f.sf=0;
+  assert.equal(select(f,jump,true),null);
+  f.sf=37;select(f,jump,true);
+  f.state='land';f.sf=0;
+  assert.equal(select(f,jump,true),null);
+  f.state='prejump';f.sf=0;
+  assert.equal(select(f,jump,true),jump);
+  f.state='air';f.sf=0;
+  assert.equal(select(f,jump,true),jump);
+});

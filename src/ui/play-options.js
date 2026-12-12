@@ -3,7 +3,7 @@ export function createPlayOptions(app, touch) {
   const menu = document.getElementById('accessible-menu');
   const bar = document.createElement('nav');
   bar.id = 'play-options'; bar.setAttribute('aria-label', 'Jogar como aplicativo');
-  bar.innerHTML = '<button type="button" id="fullscreen">⛶ <span>Tela cheia</span></button><button type="button" id="install-game">＋ <span>Adicionar à tela inicial</span></button>';
+  bar.innerHTML = '<button type="button" id="fullscreen" aria-label="Tela cheia" title="Tela cheia">⛶</button><button type="button" id="install-game" aria-label="Adicionar à tela inicial">＋ Instalar</button>';
   menu.append(bar);
   bar.addEventListener('keydown', e => e.stopPropagation());
   const full = bar.querySelector('#fullscreen'), install = bar.querySelector('#install-game');
@@ -15,12 +15,17 @@ export function createPlayOptions(app, touch) {
   let pending = null, installed = false, prompting = false, lastFocus = null;
   const standalone = () => installed || navigator.standalone === true || display.matches || fullscreen.matches;
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const mobile = ios || /Android/.test(navigator.userAgent);
+  bar.dataset.mobile = String(mobile);
   const clearInputs = () => { touch.reset(); app.interrupt('browser-ui'); };
   function update() {
     const active = !!document.fullscreenElement;
-    full.querySelector('span').textContent = active ? 'Sair da tela cheia' : 'Tela cheia';
+    const label = active ? 'Sair da tela cheia' : 'Tela cheia';
+    full.setAttribute('aria-label', label);
+    full.title = label;
     full.setAttribute('aria-pressed', String(active));
-    install.hidden = standalone();
+    full.hidden = !active && (standalone() || !document.documentElement.requestFullscreen || document.fullscreenEnabled === false);
+    install.hidden = !mobile || standalone();
     install.disabled = prompting;
   }
   function guide(message = '') {
@@ -41,12 +46,16 @@ export function createPlayOptions(app, touch) {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else if (document.documentElement.requestFullscreen && document.fullscreenEnabled !== false) await document.documentElement.requestFullscreen();
-      else guide(ios ? 'Para jogar sem a barra do Safari, abra o jogo pela Tela de Início:' : 'Este navegador não liberou a tela cheia. Experimente abrir o jogo pela Tela de Início:');
-    } catch { guide('O navegador não permitiu a tela cheia. Você também pode abrir o jogo pela Tela de Início:'); }
+      else if (mobile) guide('Este navegador não liberou a tela cheia. Abra o jogo pela Tela de Início:');
+    } catch {
+      if (mobile) guide('O navegador não permitiu a tela cheia. Você também pode abrir o jogo pela Tela de Início:');
+      else full.title = 'O navegador não permitiu a tela cheia';
+      return;
+    }
     update();
   };
   install.onclick = async () => {
-    if (prompting || standalone()) return;
+    if (!mobile || prompting || standalone()) return;
     if (!pending) { guide(); return; }
     const event = pending; pending = null; prompting = true; clearInputs(); app.uiBlocked = true; update();
     try {
@@ -56,14 +65,15 @@ export function createPlayOptions(app, touch) {
     } catch { guide('A instalação não foi concluída. Você pode adicionar pelo menu do navegador:'); }
     finally { prompting = false; app.uiBlocked = dialog.open; update(); }
   };
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); pending = e; update(); });
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); if (mobile) { pending = e; update(); } });
   addEventListener('appinstalled', () => { installed = true; pending = null; update(); });
   document.addEventListener('fullscreenchange', update);
   display.addEventListener('change', update); fullscreen.addEventListener('change', update);
   update();
   return { sync() {
-    const visible = ['title', 'settings', 'controls'].includes(app.screen) || (app.screen === 'fight' && app.paused && !app.sub);
+    const paused = app.screen === 'fight' && app.paused && !app.sub;
+    const visible = (['title', 'settings', 'controls'].includes(app.screen) || paused) && (!full.hidden || !install.hidden);
     bar.hidden = !visible;
-    menu.classList.toggle('has-play-options', visible);
+    menu.classList.toggle('has-play-options', visible && mobile);
   } };
 }

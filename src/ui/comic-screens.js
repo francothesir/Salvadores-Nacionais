@@ -1,10 +1,10 @@
 import{HEROES}from'../data/characters/index.js';
 import{RETRO as R,ptext,ptextWidth,pwrap,pixelPortrait,pixelBox,playerTag,navyBackground}from'../render/retro-ui.js';
 import{drawBelemPresentation}from'../render/belem-stage.js';
-import{drawStoryScreen,drawStoryVsTag,storyPlace,drawStageThumb,BOSS_STAGES}from'./story-screens.js';
+import{drawStoryScreen,drawStoryVsTag,storyPlace,drawStageThumb,BOSS_STAGES,drawHeroEnding}from'./story-screens.js';
 import {encounterStage} from '../data/stages.js';
-import {HERO_ENDINGS,CHAPTERS} from '../data/story.js';
-import {loadProgress} from './story.js';
+import {HERO_ENDINGS,CHAPTERS,ENDING_PANELS} from '../data/story.js';
+import {loadProgress,STORY_SCENE_LABELS} from './story.js';
 import {drawStageSelect} from './stage-select.js';
 import {portraitId} from '../render/portrait-framing.js';
 import {drawRetroScreen,FOE_GRID,controlsHint,faceFlip} from './retro-screens.js';
@@ -39,13 +39,13 @@ function versus(c,a){
 }
 const touchScreen=()=>typeof document!=='undefined'&&document.documentElement.classList.contains('touch');
 /** Menu de pausa por cima da luta. */
-export function drawComicPause(c,a,items){
+export function drawComicPause(c,a,items,hint){
  c.fillStyle='rgba(0,0,0,.82)';c.fillRect(0,0,W,H);
  const ch=a.st.f[0].ch;
  c.save();c.beginPath();c.rect(0,0,680,H);c.clip();pixelPortrait(c,ch.id,40,185,600,800,faceFlip(ch.id,1));c.restore();
  pixelBox(c,682,122,800,834,'#000428',R.yellow,8);
- ptext(c,'PAUSADO',1082,215,12,'gold');
- ptext(c,'RESPIRA. VOLTA PRA LUTA.',1082,295,4,'cream');
+ ptext(c,'PAUSADO',1082,hint?188:215,hint?9:12,'gold');
+ if (hint) pwrap(hint,710,3).slice(0,3).forEach((line,i)=>ptext(c,line,1082,265+i*31,3,'cream'));
  items.forEach((label,i)=>{const sel=a.pcur===i,y=387+i*76;const w=ptext(c,label,1082,y,sel?6:5,sel?'gold':'silver','center',600);if(sel&&a.frame%30<20)ptext(c,'▶',1082-w/2-44,y,6,'gold');});
  ptext(c,touchScreen()?'TOQUE EM CONTINUAR':'START / ENTER CONFIRMA   •   ESC CONTINUA',1082,920,3,'blue');
 }
@@ -66,16 +66,36 @@ function result(c,a,keys){
 function gallery(c,a,keys){
  navyBackground(c);
  ptext(c,'FINAIS DOS SALVADORES',60,72,7,'gold','left');c.fillStyle=R.yellow;c.fillRect(40,118,1840,4);c.fillStyle='#d84010';c.fillRect(40,122,1840,4);
- const ch=HEROES[a.hero],open=(loadProgress()[ch.id]||0)>=CHAPTERS.length;
+ const ch=HEROES[a.hero],progress=loadProgress()[ch.id]||0,open=progress>=CHAPTERS.length;
  c.save();c.beginPath();c.rect(0,140,700,940);c.clip();pixelPortrait(c,ch.id,50,180,600,800,faceFlip(ch.id,1));c.restore();
  pixelBox(c,730,260,1110,470,'#000428',open?R.yellow:'#5878ff',6);
- ptext(c,ch.name,775,315,7,'gold','left',1010);
- pwrap(open?HERO_ENDINGS[ch.id]:'COMPLETE A HISTÓRIA COM ESTE SALVADOR PARA LIBERAR SEU FINAL.',1010,4).slice(0,8).forEach((l,i)=>ptext(c,l,775,395+i*46,4,open?'cream':'dim','left'));
+ if (open) drawHeroEnding(c,ch,750,280,1070,245);
+ else ptext(c,ch.name,775,315,7,'gold','left',1010);
+ pwrap(open?`${HERO_ENDINGS[ch.id]} ${ENDING_PANELS[ch.id].detail}`:'COMPLETE A HISTÓRIA COM ESTE SALVADOR PARA LIBERAR SEU FINAL.',1010,open?3:4).slice(0,open?6:8).forEach((l,i)=>ptext(c,l,775,(open?552:395)+i*(open?29:46),open?3:4,open?'cream':'dim','left'));
  ptext(c,'◀ ANTERIOR',730,800,6,'silver','left');ptext(c,'PRÓXIMO ▶',1840,800,6,'silver','right');
  ptext(c,`${a.hero+1} / ${HEROES.length}`,1285,800,4,'gold');
+ if (progress) {
+  pixelBox(c,1050,865,480,80,'#25184e',R.yellow,5);
+  ptext(c,`${keys.glyphs?.T || 'O'} · REVER CENAS`,1290,905,4,'gold');
+ }
  controlsHint(c,1045,keys,'VOLTAR',null);
+}
+
+function sceneGallery(c,a,keys){
+ navyBackground(c);
+ const chapter=CHAPTERS[a.sceneChapter];
+ ptext(c,'CENAS DA TURNÊ',960,95,8,'gold');
+ ptext(c,`←  CAPÍTULO ${chapter.n} · ${chapter.place}  →`,960,255,5,'cream','center',1500);
+ ptext(c,'◀ CAPÍTULO ANTERIOR',320,312,3,'silver');
+ ptext(c,'PRÓXIMO CAPÍTULO ▶',1600,312,3,'silver');
+ Object.values(STORY_SCENE_LABELS).forEach((label,i)=>{
+  const selected=i===a.sceneCursor,y=365+i*150;
+  pixelBox(c,550,y,820,105,selected?'#25184e':'#000428',selected?R.yellow:'#5878ff',5);
+  ptext(c,label,960,y+53,5,selected?'gold':'cream');
+ });
+ controlsHint(c,1045,keys,'REVER CENA','VOLTAR');
 }
 export function drawComicScreen(c,a,{menu,options,srcName,keys}){
  if(drawRetroScreen(c,a,{menu,options,srcName,keys,foes:a.foes}))return true;
- switch(a.screen){case'selectStage':drawStageSelect(c,a,keys);break;case'gallery':gallery(c,a,keys);break;case'vs':versus(c,a);break;case'result':result(c,a,keys);break;default:if(!drawStoryScreen(c,a,keys))return false;}return true;
+ switch(a.screen){case'selectStage':drawStageSelect(c,a,keys);break;case'gallery':gallery(c,a,keys);break;case'sceneGallery':sceneGallery(c,a,keys);break;case'vs':versus(c,a);break;case'result':result(c,a,keys);break;default:if(!drawStoryScreen(c,a,keys))return false;}return true;
 }

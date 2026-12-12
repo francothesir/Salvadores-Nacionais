@@ -46,7 +46,7 @@ export default {
   name: 'BELGA',
   style: 'Boxeador de curta distância',
   mechName: 'BPM',
-  mechDesc: 'Leve três vezes: Jab, Golpe no Corpo e Gancho Final. Acertos sobem o BPM; levar golpe derruba o ritmo.',
+  mechDesc: 'Leve três vezes faz Jab, Corpo e Gancho Final. Pare no segundo se o rival defender. Acertos sobem o BPM e encurtam a recuperação dos golpes normais no chão.',
   colors: { skin: '#c68a5e', top: '#c7ae78', bottom: '#78664b', accent: '#ffa828', hair: '#17141a', hat: '#625d47', shoe: '#eee4cf' },
   look: { hair: 'cap', weapon: 'knuckle', sleeves: 'short' },
   walkF: 6.8, walkB: 5.2, jumpScale: 1, hpScale: 1.05,

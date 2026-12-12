@@ -44,7 +44,7 @@ export default {
   name: 'TRUNKS',
   style: 'Armadilhas e agarrões',
   mechName: 'CHAMADA',
-  mechDesc: 'Marca o chão sob o rival; segundos depois, um ataque cai ali. Segure ou empurre o rival para a marca.',
+  mechDesc: 'A Chamada marca um ponto fixo no chão. O ataque cai ali após dois segundos. Use o Puxão para trazer o rival de volta à marca.',
   colors: { skin: '#9a6a48', top: '#4a2a7a', bottom: '#3a3a40', accent: '#ffdf50', hair: '#6b4a2a', shoe: '#e8e8e8' },
   look: { hair: 'dreads', weapon: 'phone', sleeves: 'long' },
   walkF: 6.2, walkB: 4.8, jumpScale: 0.98, hpScale: 1.18,

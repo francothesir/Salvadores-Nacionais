@@ -318,7 +318,7 @@ export function prepareSprites(ids, names = ['parado', 'andar', 'golpe-5L', 'def
 }
 
 // Ordem de aquecimento do cache: movimentação, defesa, dano e golpes normais.
-const WARM_FIRST = ['parado', 'transformacao', 'andar', 'golpe-5L', 'defesa-em-pe', 'dano-alto', 'andar-tras', 'pulo', 'agachar',
+const WARM_FIRST = ['parado', 'transformacao', 'andar', 'golpe-5L', 'defesa-em-pe', 'dano-alto', 'andar-tras', 'correr', 'pulo', 'agachar',
   'golpe-5M', 'golpe-5H', 'golpe-2L', 'golpe-2M', 'golpe-2H', 'golpe-jL', 'golpe-jM', 'golpe-jH',
   'defesa-agachado', 'dano-baixo', 'dano-no-ar', 'caido', 'levantar', 'recuo'];
 const warmRank = name => { const i = WARM_FIRST.indexOf(name); return i < 0 ? WARM_FIRST.length : i; };

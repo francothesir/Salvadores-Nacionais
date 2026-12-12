@@ -1,6 +1,6 @@
 import { drawStageBackdrop } from '../render/stage-posters.js';
-import { STAGES } from '../data/stages.js';
-import {encounterStage} from '../data/stages.js';
+import { STAGES, encounterStage } from '../data/stages.js';
+import { ENDING_PANELS } from '../data/story.js';
 import { ALL, HEROES } from '../data/characters/index.js';
 import { COMIC as P } from '../render/comic-ui.js';
 import { RETRO as R, ptext, pwrap, pixelPortrait, navyBackground, pixelBox, playerTag, headerBar } from '../render/retro-ui.js';
@@ -160,9 +160,7 @@ function drawFinale(c, page, x, y, w, h, frame, hero) {
       c.restore();
     }
   } else if (page === 4) {
-    c.fillStyle = P.yellow;
-    c.fillRect(x, y, w, h);
-    figure(c, hero, x + w / 2 - 170, y + 10, 340, 450, 1);
+    drawHeroEnding(c, hero, x, y, w, h);
   } else {
     c.fillStyle = P.ink;
     c.fillRect(x, y, w, h);
@@ -171,6 +169,35 @@ function drawFinale(c, page, x, y, w, h, frame, hero) {
     ptext(c, 'FIM', x + w / 2, y + 340, 12, 'red', 'center');
   }
   c.restore();
+}
+
+export function drawHeroEnding(c, hero, x, y, w, h) {
+  const panel = ENDING_PANELS[hero.id];
+  c.save();
+  c.beginPath();
+  c.rect(x, y, w, h);
+  c.clip();
+  drawStageBackdrop(c, panel.stage, x, y, w, h);
+  const shade = c.createLinearGradient(x, y, x + w, y);
+  shade.addColorStop(0, '#17131bdc');
+  shade.addColorStop(0.58, '#17131ba0');
+  shade.addColorStop(1, '#17131b11');
+  c.fillStyle = shade;
+  c.fillRect(x, y, w, h);
+  figure(c, hero, x + w * .58, y + h * .03, h * .78, h * 1.04, -1);
+  c.fillStyle = panel.color;
+  c.fillRect(x + w * .06, y + h * .33, w * .45, 5);
+  pwrap(panel.title, w * .51, Math.max(2, Math.round(h / 62))).forEach((line, i) => {
+    ptext(c, line, x + w * .06, y + h * (.45 + i * .16), Math.max(2, Math.round(h / 62)), 'creamOut', 'left');
+  });
+  c.restore();
+}
+
+function storyFooter(c, app, keys) {
+  if (!app.canSkipScene) return controlsHint(c, 1045, keys, 'AVANÇAR', 'VOLTAR');
+  ptext(c, `${keys.pad ? 'A' : 'ENTER'} AVANÇAR`, 1615, 1045, 4, 'cream');
+  ptext(c, `${keys.pad ? 'B' : 'ESC'} VOLTAR`, 310, 1045, 4, 'cream');
+  ptext(c, `${keys.glyphs?.T || 'O'} · PULAR TRECHO VISTO`, 960, 1045, 4, 'gold');
 }
 
 /** Abertura e fechamento: uma página por vez, com o quadro do cenário e a legenda. */
@@ -197,7 +224,7 @@ function pages(c, a, closing, keys) {
   pixelBox(c, 700, 665, 1190, 330, '#000428', '#5878ff', 6);
   caption(c, a.storyPages[run.page] || '', 745, 715, 1100, 230);
   ptext(c, `${run.page + 1} / ${a.storyPages.length}`, 1855, 965, 3, 'gold', 'right');
-  controlsHint(c, 1045, keys, 'AVANÇAR', 'VOLTAR');
+  storyFooter(c, a, keys);
 }
 
 /** Diálogo antes da luta: o herói à esquerda, o rival à direita, quem fala em destaque. */
@@ -205,7 +232,7 @@ function talk(c, a, keys) {
   navyBackground(c);
   const run = a.story;
   const f = currentFight(run);
-  const lines = talkLines(run);
+  const lines = talkLines(run, keys.glyphs);
   const line = lines[Math.min(run.page, lines.length - 1)];
   const hero = heroOf(a);
   const foe = ALL[f.foe];
@@ -234,7 +261,7 @@ function talk(c, a, keys) {
   } else ptext(c, 'NARRADOR', bx + 30, by + 34, 3, 'yellow', 'left');
   caption(c, line.say, bx + 40, by + (narrator ? 84 : 66), bw - 80, bh - 110, narrator ? 'cream' : 'creamOut');
   ptext(c, `${run.page + 1} / ${lines.length}`, bx + bw - 26, by + bh - 28, 3, 'gold', 'right');
-  controlsHint(c, 1045, keys, 'AVANÇAR', 'VOLTAR');
+  storyFooter(c, a, keys);
 }
 
 /** Derrota na turnê: continuar a mesma luta ou desistir. */

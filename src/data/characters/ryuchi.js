@@ -46,7 +46,7 @@ export default {
   name: 'RYUCHI',
   style: 'Espadachim de longo alcance',
   mechName: 'POSTURA DA LÂMINA',
-  mechDesc: 'Segure ↓+Especial para carregar o Fio. Soltar = corte carregado. Na postura: Leve = corte instantâneo, Médio = contra-ataque.',
+  mechDesc: 'Segure ↓ + Especial para carregar o Fio. Solte para cortar, use Leve para cortar na hora ou Médio para contra-atacar durante a postura.',
   colors: { skin: '#e0b08a', top: '#2c3140', bottom: '#3a3530', accent: '#d2edf8', hair: '#1a1418', hat: '#17141a', shoe: '#f0f0f0' },
   look: { hair: 'beanie', weapon: 'katana', sleeves: 'long', glasses: false },
   walkF: 7.1, walkB: 5.4, jumpScale: 1.02, hpScale: 1,

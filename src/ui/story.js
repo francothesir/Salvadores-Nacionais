@@ -1,4 +1,4 @@
-import { CHAPTERS, OPENING, BOSS_TALK, CLOSING, HERO_ENDINGS } from '../data/story.js';
+import { CHAPTERS, OPENING, BOSS_TALK, CLOSING, HERO_ENDINGS, ENDING_PANELS, bossTactic, heroReply } from '../data/story.js';
 
 /**
  * Estado de uma partida do Modo História, sem tela nem som.
@@ -91,17 +91,38 @@ const fill = (s, heroName) => s.replaceAll('{hero}', heroName);
 
 export const openingPages = (run, heroName) => (OPENING[currentChapter(run).id] || []).map(s => fill(s, heroName));
 
-export const closingPages = (run, heroName) => (CLOSING[currentChapter(run).boss] || []).map((s) => fill(s.replace('{ending}', HERO_ENDINGS[run.hero] || ''), heroName));
+export const closingPages = (run, heroName) => (CLOSING[currentChapter(run).boss] || []).map((s) => fill(s.replace('{ending}', [HERO_ENDINGS[run.hero], ENDING_PANELS[run.hero]?.detail].filter(Boolean).join(' ')), heroName));
 
 /** A turnê inteira terminou? (último capítulo vencido) */
 export const tourComplete = (run) => run.cleared && currentChapter(run).n === CHAPTERS.length;
 
 /** Falas antes da luta atual. '$hero' vira o herói da partida. */
-export function talkLines(run) {
-  const f = currentFight(run);
-  const lines = BOSS_TALK[f.foe] || [];
-  return lines.map((l) => ({ ...l, who: l.who === '$hero' ? run.hero : l.who }));
+export function talkLines(run, keys, touch = false) {
+  const foe = currentFight(run).foe;
+  return (BOSS_TALK[foe] || []).map(line => {
+    if (line.who === '$hero') return { who: run.hero, say: heroReply(run.hero, foe) || line.say };
+    if (line.say === 'DICA') return { ...line, say: 'DICA: ' + bossTactic(foe, keys, touch) };
+    return line;
+  });
 }
+
+export const STORY_SCENE_LABELS = { storyIntro: 'Chegada', storyTalk: 'Confronto', storyEnd: 'Desfecho' };
+const SEEN_KEY = 'sn-cenas-vistas';
+export const sceneKey = (run, screen) => `${run.hero}:${run.chapter}:${screen}`;
+
+export function readSeenScenes(storage = globalThis.localStorage) {
+  try {
+    const saved = JSON.parse(storage.getItem(SEEN_KEY));
+    return new Set(Array.isArray(saved) ? saved.filter(key => typeof key === 'string') : []);
+  } catch { return new Set(); }
+}
+
+export function saveSeenScene(seen, run, screen, storage = globalThis.localStorage) {
+  if (!Object.hasOwn(STORY_SCENE_LABELS, screen)) return;
+  seen.add(sceneKey(run, screen));
+  try { storage.setItem(SEEN_KEY, JSON.stringify([...seen])); } catch { /* keep session progress */ }
+}
+
 
 /** Progresso salvo: quantos capítulos cada herói já venceu. */
 export function loadProgress(storage = globalThis.localStorage) {

@@ -2620,6 +2620,1112 @@ export const HERO_ART_ACTIONS = {
           ]
         }
       }
+    },
+    "andar": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "cycleFrames": 28,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "cycleFrames": 28,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "correr": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "cycleFrames": 16,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            9,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "cycleFrames": 16,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            9,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "pulo": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      }
+    },
+    "defesa-em-pe": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "defesa-agachado": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "defesa-no-ar": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "andar-tras": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "cycleFrames": 28,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "cycleFrames": 28,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "dano-alto": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      }
+    },
+    "dano-baixo": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      }
+    },
+    "dano-no-ar": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      }
+    },
+    "recuo": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "escape-agarrao": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "recuperacao-rolamento": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "caido": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            2,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            8,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            2,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            8,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "levantar": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "tonto": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "cycleFrames": 48,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "cycleFrames": 48,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "vitoria": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "tonto-colapso": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "recuperacao-rolamento-tras": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      }
     }
   },
   "chapuh": {
@@ -5588,6 +6694,1112 @@ export const HERO_ART_ACTIONS = {
           ]
         }
       }
+    },
+    "andar": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "cycleFrames": 28,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "cycleFrames": 28,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "correr": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "cycleFrames": 16,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            9,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "cycleFrames": 16,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            9,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "recuo": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "escape-agarrao": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "defesa-em-pe": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "defesa-agachado": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "andar-tras": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "cycleFrames": 28,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "cycleFrames": 28,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "pulo": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      }
+    },
+    "defesa-no-ar": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "dano-alto": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      }
+    },
+    "dano-baixo": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      }
+    },
+    "dano-no-ar": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      }
+    },
+    "recuperacao-rolamento": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "caido": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            2,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            8,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            2,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            8,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "levantar": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "tonto": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "cycleFrames": 48,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "cycleFrames": 48,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "vitoria": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "tonto-colapso": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "recuperacao-rolamento-tras": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      }
     }
   },
   "dney": {
@@ -8528,6 +10740,1112 @@ export const HERO_ART_ACTIONS = {
             ],
             "sfPerDrawing": 2
           }
+        }
+      }
+    },
+    "andar": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "cycleFrames": 28,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "cycleFrames": 28,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "andar-tras": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "cycleFrames": 28,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "cycleFrames": 28,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "correr": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "cycleFrames": 16,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            9,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "cycleFrames": 16,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            9,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "pulo": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      }
+    },
+    "recuo": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "defesa-em-pe": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "defesa-no-ar": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "vitoria": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "dano-alto": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      }
+    },
+    "dano-baixo": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      }
+    },
+    "dano-no-ar": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timingMode": "physics"
+      }
+    },
+    "defesa-agachado": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "escape-agarrao": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "recuperacao-rolamento": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "caido": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            2,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            8,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            2,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            8,
+            9,
+            10,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "levantar": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    "tonto": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "cycleFrames": 48,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "cycleFrames": 48,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "tonto-colapso": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            7,
+            7,
+            8,
+            8,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    "recuperacao-rolamento-tras": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "version": 1,
+          "sfToDrawing": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8,
+            8,
+            9,
+            9,
+            10,
+            10,
+            11,
+            11
+          ]
         }
       }
     }

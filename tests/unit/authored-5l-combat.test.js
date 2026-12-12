@@ -21,6 +21,9 @@ const BASE = {
 // conditional on the separate visual review of corrected source drawings;
 // passing this mapping test does not approve that candidate art.
 const CONTACT_DRAWINGS = { majis: [4, 5, 6], chapuh: [4, 4, 4], dney: [4, 4, 4] };
+// Measured maximum authored reach, plus 86 units for Franco's facing arm.
+// These values are pinned independently of the solver's collision tables.
+const STANDING_EDGE = { majis: {right:280,left:306}, chapuh:{right:237,left:251}, dney:{right:274,left:261} };
 const input = extra => ({ ...EMPTY_INPUT, ...extra });
 const outcomes = new Set(['hit', 'block', 'perfect']);
 
@@ -142,7 +145,7 @@ for (const [id, base] of Object.entries(BASE)) {
     }
 
     test(`[core] ${id}/${direction}: exact reach boundary is strict, with inside and outside controls`, () => {
-      const boundary = 30 + base.width + SYS.BODY.stand.w / 2;
+      const boundary = STANDING_EDGE[id][direction];
       for (const offset of [-0.5, 0, 0.5]) {
         const st = match(id, face, boundary + offset);
         const { events } = attack(st);

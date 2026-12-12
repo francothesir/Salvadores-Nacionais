@@ -50,19 +50,24 @@ export function authoredCrouchHoldView(f, low, library) {
 /** Never switch an attack's art halfway through when a network decode finishes. */
 export function createAuthoredActionSelector() {
   const episodes = new WeakMap();
+  const jumpPhases = { prejump: 0, air: 1, land: 2 };
   return (f, candidate, ready) => {
     const owner = f.spriteSource || f;
     const sf = Math.max(0, f.sf || 0);
     const cycle = candidate?.animation.loop ? candidate.item.cycleFrames : 0;
     const loop = cycle ? Math.floor(sf / cycle) : 0;
-    const key = [f.state, f.face, candidate?.animation.name || '', loop].join('/');
+    const jump = candidate?.animation.name === 'pulo' && candidate.item.timingMode === 'physics';
+    const phase = jump ? jumpPhases[f.state] : undefined;
+    const key = [phase == null ? f.state : 'jump', f.face, candidate?.animation.name || '', loop].join('/');
     let episode = episodes.get(owner);
-    if (!episode || episode.key !== key || sf < episode.sf) {
-      episode = { key, selected: !!candidate && ready, sf };
+    const nextJumpPhase = phase != null && episode?.phase != null && phase > episode.phase;
+    if (!episode || episode.key !== key || phase < episode.phase || sf < episode.sf && !nextJumpPhase) {
+      episode = { key, selected: !!candidate && ready, sf, phase };
       episodes.set(owner, episode);
     }
     if (episode.selected && !ready) episode.selected = false;
     episode.sf = sf;
+    episode.phase = phase;
     return episode.selected && ready ? candidate : null;
   };
 }

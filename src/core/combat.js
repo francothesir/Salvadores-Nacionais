@@ -1,4 +1,5 @@
 import { SYS } from '../data/system.js';
+import { bodyContact, strikeBox } from './contact.js';
 import { take } from './input.js';
 import { hurtbox, worldBox, overlap, invulnTo, isNeutral, setState, toNeutral, enterBurnout, emit, startMove } from './fighter.js';
 
@@ -75,6 +76,7 @@ export function applyHit(st, att, def, h, src) {
   const dir = Math.sign(def.x - attX) || att.face;
   const hx = isProj ? src.x : (att.x + def.x) / 2 + att.face * 30;
   const hy = isProj ? src.ent.y + src.ent.h / 2 : def.y + (h.box ? Math.min(h.box.y + h.box.h / 2, 420) : 250);
+  const impact = src.contact ? { contact: src.contact } : {};
   const stopA = (n) => { if (!isProj) att.hitstop = Math.max(att.hitstop, n); };
   // projéteis de super (discos, ambulância, cães) contam como super
   const srcMove = isProj ? att.ch.moves[src.ent.moveKey] : src.m;
@@ -142,7 +144,7 @@ export function applyHit(st, att, def, h, src) {
     att.super = Math.min(SYS.SUPER.max, att.super + h.dmg * SYS.SUPER.perDmgDealt * 0.5);
     applyEffects(st, att, def, h.effects, true);
     att.ch.mech?.onBlocked?.(st, att, def, h, src);
-    emit(st, { t: 'block', side: def.side, x: hx, y: hy, power: src.m?.btn || 'S' });
+    emit(st, { t: 'block', side: def.side, x: hx, y: hy, ...impact, power: src.m?.btn || 'S' });
     if (def.hp <= 0) ko(st, att, def, dir);
     return 'block';
   }
@@ -218,7 +220,7 @@ export function applyHit(st, att, def, h, src) {
   if (def.hp > 0) applyEffects(st, att, def, h.effects, false);
   att.ch.mech?.onHit?.(st, att, def, h, src);
   def.ch.mech?.onGotHit?.(st, def, att, h);
-  emit(st, { t: 'hit', side: att.side, key: isProj ? src.ent.moveKey : att.moveKey, ...(isProj ? { kind: src.ent.kind } : {}), x: hx, y: hy, power: src.m?.btn || 'S', ctr, dmg, combo: def.comboHits, launch: wasAir || !!h.launch, super: super_ });
+  emit(st, { t: 'hit', side: att.side, key: isProj ? src.ent.moveKey : att.moveKey, ...(isProj ? { kind: src.ent.kind } : {}), x: hx, y: hy, ...impact, power: src.m?.btn || 'S', ctr, dmg, combo: def.comboHits, launch: wasAir || !!h.launch, super: super_ });
   return 'hit';
 }
 
@@ -293,13 +295,15 @@ export function resolveCombat(st) {
     const m = att.move;
     m.hits.forEach((h, i) => {
       if (att.hitDone[i] || att.sf < h.from || att.sf > h.to) return;
-      if (overlap(worldBox(att, h.box), worldBox(def, hurtbox(def)))) pend.push({ att, def, h, i, m });
+      const attack = worldBox(att, strikeBox(att,h));
+      const contact = h.guard === 'throw' ? null : bodyContact(attack,def);
+      if (contact || h.guard === 'throw' && overlap(attack,worldBox(def,hurtbox(def)))) pend.push({ att, def, h, i, m, contact });
     });
   }
   const struck = new Set();
   for (const p of pend) {
     if (p.h.guard === 'throw') continue;
-    const res = applyHit(st, p.att, p.def, p.h, { type: 'move', m: p.m });
+    const res = applyHit(st, p.att, p.def, p.h, { type: 'move', m: p.m, contact: p.contact });
     if (res !== 'miss') {
       p.att.hitDone[p.i] = true;
       if (res === 'hit') struck.add(p.def.side);

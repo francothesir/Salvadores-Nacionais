@@ -1,3 +1,4 @@
+import { bodyContact, strikeBox } from './contact.js';
 import { SYS } from '../data/system.js';
 import { applyHit } from './combat.js';
 import { hurtbox, worldBox, overlap, setState, emit } from './fighter.js';
@@ -54,7 +55,7 @@ function updateDecoy(st, e, target) {
     for (let i = 0; i < target.move.hits.length; i++) {
       const h = target.move.hits[i];
       if (target.hitDone[i] || target.sf < h.from || target.sf > h.to) continue;
-      if (overlap(worldBox(target, h.box), box)) {
+      if (overlap(worldBox(target, strikeBox(target,h)), box)) {
         target.hitDone = target.move.hits.map(() => true);
         target.connected = 'block';
         popDecoy(st, e);
@@ -79,7 +80,7 @@ function updateBarrier(st, e, target) {
     for (const h of target.move.hits) {
       if (target.sf < h.from || target.sf > h.to) continue;
       // hitH: altura que apanha (a placa da cerca fica acima da grade que segura)
-      if (overlap(worldBox(target, h.box), { ...entBox(e), t: e.y + (e.hitH || e.h) })) {
+      if (overlap(worldBox(target, strikeBox(target,h)), { ...entBox(e), t: e.y + (e.hitH || e.h) })) {
         e.lastHit = target.hitDone;
         damageBarrier(st, e);
         if (e.dead) return;
@@ -155,8 +156,9 @@ export function updateEntities(st) {
       continue;
     }
     if (!e.hit || e.hitCD > 0) continue;
-    if (overlap(entBox(e), tb)) {
-      const res = applyHit(st, owner, target, e.hit, { type: 'proj', ent: e, x: e.x });
+    const contact = bodyContact(entBox(e), target);
+    if (contact) {
+      const res = applyHit(st, owner, target, e.hit, { type: 'proj', ent: e, x: e.x, contact });
       if (res !== 'miss') {
         e.hitsLeft--;
         e.hitCD = 9;

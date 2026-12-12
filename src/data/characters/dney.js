@@ -55,7 +55,7 @@ export default {
   name: 'DNEY',
   style: 'Atirador',
   mechName: 'MUNIÇÃO',
-  mechDesc: '6 balas, que voltam devagar sozinhas. A última é o Tiro Certeiro: mais dano e derruba. ↓+Especial recarrega na hora.',
+  mechDesc: 'A última das seis balas causa mais dano e derruba. Toque ↓ + Especial para repor uma bala após o início da recarga. Segure para repor mais.',
   colors: { skin: '#d2a074', top: '#f3eee8', bottom: '#26262c', accent: '#b68cd9', hair: '#1a1418', shoe: '#e0e0e0' },
   look: { hair: 'afro', weapon: 'gun', sleeves: 'short', glasses: false },
   walkF: 6.5, walkB: 5.1, jumpScale: 1, hpScale: 0.86,

@@ -21,7 +21,7 @@ try{
  // Advance the actual page/menu inputs; the very first opponent must be Zanata.
  for(let i=0;i<4;i++){await tap(p,'next');await p.waitForTimeout(70);}
  await p.waitForFunction(()=>window.__app.screen==='storyMap');await tap(p,'next');await p.waitForFunction(()=>window.__app.screen==='storyTalk');
- for(let i=0;i<4;i++){await tap(p,'next');await p.waitForTimeout(70);}
+ for(let i=0;i<5;i++){await tap(p,'next');await p.waitForTimeout(70);}
  await p.waitForFunction(()=>window.__app.screen==='fight'&&window.__app.st.phase==='fight');
  assert.equal(await p.evaluate(()=>window.__app.foe.id),'zanata');
  await p.screenshot({path:'artifacts/smoke/story-zanata.png'});

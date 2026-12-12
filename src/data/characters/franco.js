@@ -53,7 +53,7 @@ export default {
   name: 'FRANCO, THE SIR!',
   style: 'Equilibrado',
   mechName: 'COMPASSO',
-  mechDesc: 'Conecte 2 especiais diferentes: o terceiro sai como FINAL, turbinado de graça.',
+  mechDesc: 'Acerte dois especiais diferentes. Use um terceiro diferente antes que o Compasso expire para soltar o Final turbinado sem gastar Ginga.',
   colors: { skin: '#b9794c', top: '#d7b18e', top2: '#f2c318', bottom: '#39323e', accent: '#f321a5', hair: '#1c1512', shoe: '#f0f0f0' },
   look: { hair: 'cap', weapon: 'camera', sleeves: 'short', pants: 'long' },
   walkF: 7.2, walkB: 5.5, jumpScale: 1, hpScale: 1.16,

@@ -8,8 +8,8 @@ import { belemStageLoading, drawBelemStage } from '../render/belem-stage.js';
 import { createMenuAccess } from './menu-access.js';
 import { createPlaytestRecorder } from './playtest-recorder.js';
 import { loadPreferences, savePreferences } from './preferences.js';
-import { LESSONS, createLesson, advanceLesson, skipLesson } from './lessons.js';
-import { HERO_ENDINGS, CHAPTERS, BOSS_TALK } from '../data/story.js';
+import { LESSONS, createLesson, advanceLesson, skipLesson, lessonPrompt, TOUCH_LESSON_KEYS } from './lessons.js';
+import { HERO_ENDINGS, CHAPTERS, ENDING_PANELS, bossTactic } from '../data/story.js';
 import { SYS } from '../data/system.js';
 import { HEROES, BOSSES, ALL } from '../data/characters/index.js';
 import { createMatch, step, resetTraining, BAN_LABEL } from '../core/match.js';
@@ -36,13 +36,15 @@ import {drawComicScreen,drawComicPause,FOE_COLS} from './comic-screens.js';
 import {comicBackground} from '../render/comic-ui.js';
 import { titleItem, optionItem, heroCards, foeCards, chapterBox } from './retro-screens.js';
 import { RETRO as R, ptext, ptextWidth, pwrap, pixelBox, navyBackground, headerBar } from '../render/retro-ui.js';
-import { createRun, createRunAt, moveChapter, nextChapter, currentFight, fightLevel, winFight, continueFight, openingPages, closingPages, talkLines, loadProgress, saveCleared, saveCheckpoint, resumeRun } from './story.js';
+import { createRun, createRunAt, moveChapter, nextChapter, currentFight, fightLevel, winFight, continueFight, openingPages, closingPages, talkLines, loadProgress, saveCleared, saveCheckpoint, resumeRun, readSeenScenes, saveSeenScene, sceneKey, STORY_SCENE_LABELS } from './story.js';
 
 const W = SYS.VIEW_W;
 const H = SYS.VIEW_H;
 const MENU = [['story', 'MODO HISTÓRIA'], ['versus', 'VS'], ['training', 'TREINO'], ['settings', 'OPÇÕES']];
 // Dentro de OPÇÕES: dificuldade, acessibilidade e o que saiu do menu principal.
-const OPTIONS = [['diff', 'DIFICULDADE'], ['reducedEffects', 'REDUZIR TREMOR E CLARÕES'], ['leftHanded', 'CONTROLES PARA CANHOTOS'], ['largeButtons', 'BOTÕES MAIORES'], ['controls', 'CONTROLES'], ['gallery', 'FINAIS']];
+const OPTIONS = [['diff', 'DIFICULDADE'], ['reducedEffects', 'REDUZIR TREMOR E CLARÕES'], ['leftHanded', 'CONTROLES PARA CANHOTOS'], ['largeButtons', 'BOTÕES MAIORES'], ['controls', 'CONTROLES'], ['gallery', 'FINAIS E CENAS']];
+const comboCard = i => ({ y: 144 + i * 169, h: 157 });
+const STORY_SCENES = Object.keys(STORY_SCENE_LABELS);
 const DEFAULT_DIFF = 1; // MÉDIO
 const loadDiff = () => {
   try {
@@ -180,7 +182,10 @@ export function createApp(canvas, devices, opts = {}) {
     if (app.mode === 'vs2') return readInputFrom(devices, app.slots[1]);
     if (app.mode === 'tutorial') {
       const me = st.f[0], partner = st.f[1];
-      if (app.lesson?.index === 1 && Math.abs(me.x - partner.x) > 190) partner.x = Math.min(SYS.STAGE_W - SYS.WALL_PAD, me.x + 180);
+      if (app.lesson?.index === 1 && Math.abs(me.x - partner.x) > 190) {
+        const side = me.x + 180 <= SYS.STAGE_W - SYS.WALL_PAD ? 1 : -1;
+        partner.x = me.x + 180 * side;
+      }
       return app.lesson?.index === 1 && st.frame % 90 === 0 ? { ...EMPTY_INPUT, L: 1 } : EMPTY_INPUT;
     }
     if (app.mode !== 'training' || app.dummy === 2) return aiInput(st, 1, app.brain);
@@ -323,8 +328,41 @@ export function createApp(canvas, devices, opts = {}) {
     return false;
   }
 
+  function startFundamentals() {
+    app.mode = 'tutorial';
+    app.hero = 0;
+    app.stageId = 'belem';
+    pickFoe();
+    enterVs();
+  }
+
+  const seenScenes = readSeenScenes();
+  const seenCurrentScene = () => seenScenes.has(sceneKey(app.story, app.screen));
+  function finishStoryScene(next) {
+    if (app.storyReplay) {
+      app.storyReplay = false;
+      app.screen = 'sceneGallery';
+      return;
+    }
+    saveSeenScene(seenScenes, app.story, app.screen);
+    app.story.page = 0;
+    app.screen = next;
+  }
+
+  function replayScene() {
+    const id = HEROES[app.hero].id;
+    const run = createRunAt(id, app.sceneChapter, app.progress[id]);
+    app.story = run;
+    app.storyReplay = true;
+    app.screen = STORY_SCENES[app.sceneCursor];
+    app.storyPages = app.screen === 'storyEnd'
+      ? closingPages(run, shortName(HEROES[app.hero]))
+      : openingPages(run, shortName(HEROES[app.hero]));
+  }
+
   /** Modo História: começa a turnê com o herói escolhido. */
   function startStory() {
+    app.storyReplay = false;
     app.story = resumeRun(HEROES[app.hero].id, loadProgress());
     app.storyPages = openingPages(app.story, shortName(HEROES[app.hero]));
     app.screen = 'storyIntro';
@@ -333,11 +371,10 @@ export function createApp(canvas, devices, opts = {}) {
   const shortName = (ch) => ch.name.split(',')[0];
 
   /** Páginas de HQ (abertura e fechamento): Leve/Enter avança, Médio/Esc volta. */
-  function storyPagesTick(ok, back) {
+  function storyPagesTick(ok, back, skip) {
     const run = app.story;
-    if ((ok && run.page >= app.storyPages.length - 1)) {
-      run.page = 0;
-      app.screen = 'storyMap';
+    if (skip && seenCurrentScene() || ok && run.page >= app.storyPages.length - 1 || back && run.page === 0 && app.storyReplay) {
+      finishStoryScene('storyMap');
     } else if (ok) run.page++;
     else if (back && run.page > 0) run.page--;
   }
@@ -384,6 +421,7 @@ export function createApp(canvas, devices, opts = {}) {
     const nav = (n, len) => (app[n] = (app[n] + len + (pr.down || (horiz && pr.right) ? 1 : 0) - (pr.up || (horiz && pr.left) ? 1 : 0)) % len);
     const ok = pr.start || pr.L || pr.S || pr.ok;
     const back = pr.back || pr.M || pr.cancel;
+    const skipScene = !app.storyReplay && (pr.T || pr.skipScene);
     // Portrait freezes combat, but the pause menu must still allow controls,
     // move lists and Exit. Hidden tabs remain fully suspended.
     if (app.systemPaused && (document.hidden || app.screen !== 'fight' || !app.paused)) return;
@@ -405,11 +443,21 @@ export function createApp(canvas, devices, opts = {}) {
       if (back) { app.screen = 'title'; app.cur = MENU.findIndex(([m]) => m === 'settings'); }
       else if (id === 'diff' && (ok || pr.left || pr.right)) setDiff(app.diff + (pr.left ? -1 : 1));
       else if (ok && id === 'controls') { app.screen = 'controls'; app.kcur = 0; app.remap = 0; }
-      else if (ok && id === 'gallery') app.screen = 'gallery';
+      else if (ok && id === 'gallery') { app.hero = Math.max(0, HEROES.findIndex(hero => app.progress[hero.id] > 0)); app.screen = 'gallery'; }
       else if (ok) { preferences[id] = !preferences[id]; savePreferences(preferences); }
     } else if (app.screen === 'gallery') {
       app.hero = (app.hero + HEROES.length + (pr.right ? 1 : 0) - (pr.left ? 1 : 0)) % HEROES.length;
-      if (back || ok) { app.screen = 'settings'; app.kcur = OPTIONS.findIndex(([o]) => o === 'gallery'); }
+      if ((pr.T || pr.openScenes) && app.progress[HEROES[app.hero].id]) {
+        app.sceneChapter = 0;
+        app.sceneCursor = 0;
+        app.screen = 'sceneGallery';
+      } else if (back || ok) { app.screen = 'settings'; app.kcur = OPTIONS.findIndex(([o]) => o === 'gallery'); }
+    } else if (app.screen === 'sceneGallery') {
+      const count = app.progress[HEROES[app.hero].id];
+      if (pr.right || pr.left) app.sceneChapter = (app.sceneChapter + count + (pr.right ? 1 : -1)) % count;
+      if (pr.up || pr.down) app.sceneCursor = (app.sceneCursor + 3 + (pr.down ? 1 : -1)) % 3;
+      if (back) app.screen = 'gallery';
+      else if (ok) replayScene();
     } else if (app.screen === 'select2') {
       const r = select2Tick();
       if (r === 'back') {
@@ -426,15 +474,16 @@ export function createApp(canvas, devices, opts = {}) {
     } else if (app.screen === 'select') {
       const n = HEROES.length;
       app.hero = (app.hero + n + (pr.right ? 1 : 0) - (pr.left ? 1 : 0) + (pr.down ? 4 : 0) - (pr.up ? 4 : 0)) % n;
-      if (back) app.screen = app.mode === 'tutorial' ? 'settings' : 'title';
-      if (ok && ['versus', 'training'].includes(app.mode)) enterRivalSelect();
+      if (back) app.screen = 'title';
+      else if ((pr.T || pr.fundamentals) && app.mode === 'training') startFundamentals();
+      else if (ok && ['versus', 'training'].includes(app.mode)) enterRivalSelect();
       else if (ok && app.mode === 'story') startStory();
       else if (ok) {
         pickFoe();
         enterVs();
       }
     } else if (app.screen === 'storyIntro' || app.screen === 'storyEnd') {
-      storyPagesTick(ok, back);
+      storyPagesTick(ok, back, skipScene);
     } else if (app.screen === 'storyMap') {
       const run = app.story;
       if (pr.left || pr.right) moveChapter(run, pr.right ? 1 : -1);
@@ -457,7 +506,9 @@ export function createApp(canvas, devices, opts = {}) {
       }
     } else if (app.screen === 'storyTalk') {
       const n = talkLines(app.story).length;
-      if (ok && app.story.page >= n - 1) {
+      if (app.storyReplay && (ok && app.story.page >= n - 1 || back && app.story.page === 0)) finishStoryScene('sceneGallery');
+      else if (skipScene && seenCurrentScene() || ok && app.story.page >= n - 1) {
+        finishStoryScene('vs');
         pickFoe();
         enterVs();
       } else if (ok) app.story.page++;
@@ -516,7 +567,8 @@ export function createApp(canvas, devices, opts = {}) {
       app.vsT++;
       if (back) {
         app.vsToken++;
-        if (canChooseStage(app.mode)) app.screen = 'selectStage';
+        if (app.mode === 'tutorial') { app.mode = 'training'; app.screen = 'select'; }
+        else if (canChooseStage(app.mode)) app.screen = 'selectStage';
         else app.screen = app.mode === 'story' ? 'storyMap' : 'select';
       }
       else if (app.vsReady && app.arenaWarm && ((ok && app.vsT > 20) || app.vsT > 240)) startFight();
@@ -524,7 +576,7 @@ export function createApp(canvas, devices, opts = {}) {
       const st = app.st;
       if (pr.boxes) app.boxes = !app.boxes;
       if (pr.dummy) { app.dummy = (app.dummy + 1) % DUMMY.length; app.playtest.note(st, { t: 'dummyChanged', mode: DUMMY[app.dummy] }); }
-      if (pr.level) {
+      if (pr.level && app.mode !== 'tutorial') {
         app.level = (app.level + 1) % 3;
         app.brain.level = app.level;
         app.playtest.note(st, { t: 'cpuLevelChanged', level: app.level });
@@ -571,7 +623,7 @@ export function createApp(canvas, devices, opts = {}) {
         app.pcur = 0;
         return;
       }
-      if (app.mode === 'tutorial' && pr.skip) skipLesson(app.lesson);
+      if (app.mode === 'tutorial' && (pr.skip || pr.level)) skipLesson(app.lesson);
       if (pr.reset && st.training) { resetTraining(st); app.playtest.note(st, { t: 'trainingReset', source: 'manual' }); app.demo = null; app.trial = null; app.brain = createBrain(app.level); }
       // câmera lenta no nocaute
       if (st.phase === 'ko' && st.pf < 60 && app.frame % 2) return;
@@ -631,21 +683,6 @@ export function createApp(canvas, devices, opts = {}) {
 
   function backdrop() {
     comicBackground(c,app.frame,true);
-  }
-
-  function wrap(str, x, y, maxW, size, color) {
-    c.font = `italic 900 ${size}px Impact, 'Arial Black', sans-serif`;
-    let line = '';
-    let yy = y;
-    for (const w of str.split(' ')) {
-      if (c.measureText(line + w).width > maxW && line) {
-        text(c, line.trim(), x, yy, size, color, 'left', '#12080c', 5);
-        line = '';
-        yy += size * 1.25;
-      }
-      line += w + ' ';
-    }
-    text(c, line.trim(), x, yy, size, color, 'left', '#12080c', 5);
   }
 
   // Use current arena art; the embedded current poster covers loading failures.
@@ -733,26 +770,23 @@ export function createApp(canvas, devices, opts = {}) {
     fxDrawFront(c, fx, st);
     if (app.boxes) for (const f of st.f) drawBoxes(c, f);
     c.restore();
-    if (!app.mobilePortrait) drawHud(c, st, app.hud);
+    if (!app.mobilePortrait) drawHud(c, st, app.hud, app.touchUI);
     if (app.mode === 'vs2') {
       text(c, 'J1', 90, 168, 34, '#ffcf2a');
       text(c, 'J2', W - 90, 168, 34, '#35d6c0');
     }
     fxDrawScreen(c, fx, 'over');
-    if (app.mode === 'tutorial') {
+    if (app.mode === 'tutorial' && !document.documentElement.classList.contains('touch')) {
       const lesson = LESSONS[app.lesson.index];
+      const keys = glyphs(devices);
       slab(c, 350, 160, 1220, 130, '#17131b', 10);
       text(c, lesson?.title || 'PRÁTICA CONCLUÍDA', W / 2, 190, 32, '#ffcf2a');
-      text(c, lesson?.text || `Etapas cumpridas: ${app.lesson.passed.length}/4 · puladas: ${app.lesson.skipped.length}. Continue praticando ou volte ao menu.`, W / 2, 240, 25, '#fff');
+      text(c, lessonPrompt(app.lesson, keys), W / 2, 240, 25, '#fff');
     }
     if (app.mode === 'training') {
       drawTrial();
       drawInputLog();
       drawTrainingReadout(a.move);
-    }
-    if (app.foe?.boss && !app.st.training && st.pf < 240 && !app.paused) {
-      slab(c, 330, 160, 1260, 115, '#17131b', 8);
-      wrap(bossHint().replace('DICA: ', ''), 370, 194, 1180, 27, '#fff');
     }
     if (app.paused) drawPause();
   }
@@ -763,7 +797,7 @@ export function createApp(canvas, devices, opts = {}) {
     if (app.sub === 'moves') return drawMoveList();
     if (app.sub === 'combos') return drawComboList();
     if (app.sub === 'controls') return drawControls();
-    drawComicPause(c,app,pauseLabels());
+    drawComicPause(c, app, pauseLabels(), bossHint());
   }
 
   /** Lista de golpes: especiais e supers à esquerda, comandos básicos à direita. */
@@ -817,23 +851,27 @@ export function createApp(canvas, devices, opts = {}) {
     headerBar(c, 'LISTA DE COMBOS', ch.name);
     if (!list.length) ptext(c, 'ESTE PERSONAGEM AINDA NÃO TEM COMBOS NA LISTA.', W / 2, 500, 5, 'cream');
     list.forEach((cb, i) => {
-      const y = 160 + i * 205;
+      const { y, h } = comboCard(i);
       const sel = i === app.ccur;
-      pixelBox(c, 100, y, 1720, 185, sel ? '#14082c' : '#000428', sel ? R.yellow : '#5878ff', 6);
-      if (sel && app.frame % 30 < 20) ptext(c, '▶', 70, y + 42, 5, 'gold');
-      ptext(c, `${i + 1}. ${cb.name}`, 140, y + 42, 5, sel ? 'gold' : 'creamOut', 'left', 1300);
+      pixelBox(c, 100, y, 1720, h, sel ? '#14082c' : '#000428', sel ? R.yellow : '#5878ff', 6);
+      if (sel && app.frame % 30 < 20) ptext(c, '▶', 70, y + 33, 5, 'gold');
+      ptext(c, `${i + 1}. ${cb.name}`, 140, y + 33, 5, sel ? 'gold' : 'creamOut', 'left', 1300);
       const t = app.trial && app.trial.combo === cb ? app.trial : null;
-      if (t && t.done) ptext(c, '✓ COMPLETO', 1780, y + 42, 4, 'green', 'right');
+      if (t && t.done) ptext(c, '✓ COMPLETO', 1490, y + 33, 4, 'green', 'right');
+      if (app.st.training) {
+        pixelBox(c, 1520, y + 54, 270, 44, '#25184e', '#5878ff', 3);
+        ptext(c, 'DEMONSTRAR', 1655, y + 76, 3, 'cream');
+      }
       let x = 140;
       cb.steps.forEach((st, k) => {
         const lab = stepLabel(st, g).toUpperCase();
         const w = ptextWidth(lab, 4) + 36;
-        pixelBox(c, x, y + 78, w, 54, '#000', sel ? R.cream : '#8088b0', 4);
-        ptext(c, lab, x + w / 2, y + 105, 4, 'creamOut');
+        pixelBox(c, x, y + 66, w, 42, '#000', sel ? R.cream : '#8088b0', 4);
+        ptext(c, lab, x + w / 2, y + 87, 4, 'creamOut');
         x += w + 14;
-        if (k < cb.steps.length - 1) { ptext(c, '→', x + 14, y + 105, 3, 'yellow'); x += 42; }
+        if (k < cb.steps.length - 1) { ptext(c, '→', x + 14, y + 87, 3, 'yellow'); x += 42; }
       });
-      ptext(c, cb.tip, 140, y + 160, 3, 'dim', 'left', 1640);
+      ptext(c, cb.tip, 140, y + 130, 3, 'dim', 'left', 1640);
     });
     const back = devices.kind === 'controle' ? '○' : 'ESC';
     const hint = app.mode === 'training'
@@ -928,7 +966,7 @@ export function createApp(canvas, devices, opts = {}) {
     c.globalAlpha = 1;
   }
 
-  const bossHint = () => BOSS_TALK[app.foe?.id]?.find(line => line.say.startsWith('DICA:'))?.say || app.foe?.mechDesc || '';
+  const bossHint = () => bossTactic(app.foe?.id, glyphs(devices), document.documentElement.classList.contains('touch'));
 
   function syncAccessibleMenus() {
     const items = [], add = (id, label, x, y, w, h, activate, selected = false, focus) => items.push({ id, label, x, y, w, h, activate, selected, focus });
@@ -949,6 +987,7 @@ export function createApp(canvas, devices, opts = {}) {
         const item = items.at(-1); item.locked = blocked; item.chapter = chapter;
         if (!blocked) item.icon = globalThis.__COMIC_UI?.assets['icon-' + ch?.id]?.url;
       });
+      if (!rival && app.mode === 'training') add('fundamentals', 'Fundamentos com Franco', 640, 911, 640, 62, () => press('fundamentals'));
       add('confirm-selection', locked ? 'Chefe bloqueado' : 'Confirmar escolha', 660, 985, 600, 50, () => press('ok'));
       items.at(-1).disabled = locked;
     } else if (app.screen === 'selectStage') {
@@ -965,15 +1004,16 @@ export function createApp(canvas, devices, opts = {}) {
     } else if (['storyIntro', 'storyEnd', 'storyTalk', 'storyMap', 'storyLose'].includes(app.screen)) {
       const run = app.story; title = `Capítulo ${run.chapter + 1} · ${CHAPTERS[run.chapter].place}`;
       if (app.screen === 'storyIntro' || app.screen === 'storyEnd') description = app.storyPages[run.page] || '';
-      if (app.screen === 'storyTalk') { const line = talkLines(run)[run.page]; description = `${line?.who ? ALL[line.who].name + ': ' : ''}${line?.say || ''}`; }
+      if (app.screen === 'storyTalk') { const line = talkLines(run, glyphs(devices), document.documentElement.classList.contains('touch'))[run.page]; description = `${line?.who ? ALL[line.who].name + ': ' : ''}${line?.say || ''}`; }
       if (app.screen === 'storyLose') { title = 'A turnê não pode parar'; ['Continuar', 'Menu'].forEach((label, i) => add(`continue-${i}`, label, 880, 620 + i * 91, 850, 64, () => choose('cur', i))); }
       else {
         if (app.screen === 'storyMap') {
           description = run.cleared ? 'Capítulo concluído. Os aliados seguem juntos para a próxima parada.' : `Próximo confronto: ${CHAPTERS[run.chapter].bossName}. Sem duelos entre aliados.`;
           if (!run.cleared && run.idx === 0) CHAPTERS.forEach((ch, i) => { const r = chapterBox(i); if (i <= run.done) add(`chapter-${i}`, `${ch.n} · ${ch.bossName}`, r.x, r.y, r.w, r.h, () => { Object.assign(run, createRunAt(run.hero, i, run.done), { intro: -1 }); saveCheckpoint(run); }); });
         }
+        if (app.screen !== 'storyMap' && !app.storyReplay && seenCurrentScene()) add('skip-scene', 'Pular trecho já visto', 690, 1018, 555, 62, () => press('skipScene'));
         add('next', app.screen === 'storyMap' ? (run.cleared && !nextChapter(run) ? 'Voltar ao menu' : 'Seguir para o confronto') : 'Continuar', 1400, 1018, 480, 62, () => press('ok'));
-        add('previous', app.screen === 'storyMap' ? 'Menu' : 'Página anterior', 30, 1018, 650, 62, () => press('back'));
+        add('previous', app.screen === 'storyMap' ? 'Menu' : app.storyReplay && run.page === 0 ? 'Voltar às cenas' : 'Página anterior', 30, 1018, 650, 62, () => press('back'));
       }
     } else if (app.screen === 'vs') {
       title = `${HEROES[app.hero].name} × ${app.foe.name}`; description = `Mapa: ${stageName(encounterStage(app))}. ${app.mode === 'story' ? 'Os Salvadores lutam juntos contra os chefes da turnê.' : app.foe.mechDesc}`;
@@ -987,8 +1027,16 @@ export function createApp(canvas, devices, opts = {}) {
       title = 'Opções';
       OPTIONS.forEach(([id, label], i) => { const r = optionItem(i); add(id, optionLabel(id, label), r.x, r.y, r.w, r.h, () => choose('kcur', i), app.kcur === i, () => { app.kcur = i; }); });
     } else if (app.screen === 'gallery') {
-      title = `Finais · ${HEROES[app.hero].name}`; description = (loadProgress()[HEROES[app.hero].id] || 0) >= CHAPTERS.length ? HERO_ENDINGS[HEROES[app.hero].id] : 'Complete a História com este Salvador para liberar seu final.';
-      add('hero-previous', 'Salvador anterior', 80, 800, 700, 100, () => press('left')); add('hero-next', 'Próximo Salvador', 1100, 800, 700, 100, () => press('right'));
+      title = `Finais · ${HEROES[app.hero].name}`; description = (loadProgress()[HEROES[app.hero].id] || 0) >= CHAPTERS.length ? `${HERO_ENDINGS[HEROES[app.hero].id]} ${ENDING_PANELS[HEROES[app.hero].id].detail}` : 'Complete a História com este Salvador para liberar seu final.';
+      if (app.progress[HEROES[app.hero].id]) add('open-scenes', 'Rever cenas', 1050, 865, 480, 80, () => press('openScenes'));
+      add('hero-previous', 'Salvador anterior', 730, 755, 485, 105, () => press('left')); add('hero-next', 'Próximo Salvador', 1355, 755, 485, 105, () => press('right'));
+    } else if (app.screen === 'sceneGallery') {
+      const chapter = CHAPTERS[app.sceneChapter];
+      title = 'Cenas da turnê';
+      description = `${HEROES[app.hero].name} · Capítulo ${chapter.n} · ${chapter.place}`;
+      add('chapter-previous', 'Capítulo anterior', 100, 280, 440, 67, () => press('left'));
+      add('chapter-next', 'Próximo capítulo', 1380, 280, 440, 67, () => press('right'));
+      STORY_SCENES.forEach((scene, i) => add(`scene-${i}`, STORY_SCENE_LABELS[scene], 550, 365 + i * 150, 820, 105, () => choose('sceneCursor', i), i === app.sceneCursor));
     } else if (app.screen === 'controls' || (app.screen === 'fight' && app.paused && app.sub === 'controls')) {
       title = 'Controles'; description = 'Toque: direcional e botões na luta. Teclado: WASD/setas, J/K/L, I especial, U defesa, O agarrão, P super. Conecte um controle para remapear.';
       ACTIONS.forEach(([key, label], i) => { const r = controlRow(i); add(`control-${key}`, label, r.x, r.y, r.w, r.h, () => choose('kcur', i), app.kcur === i); });
@@ -998,7 +1046,12 @@ export function createApp(canvas, devices, opts = {}) {
       if (app.sub === 'moves') { title = 'Lista de golpes'; description = Object.entries(app.st.f[0].ch.moves).filter(([key]) => key !== 'click').map(([key, m]) => `${KEY_LABEL[key] || key}: ${m.name}`).join(' · '); }
       else if (app.sub === 'combos') {
         title = 'Lista de combos'; description = 'Escolha um combo para praticar ou peça uma demonstração.';
-        (COMBOS[app.st.f[0].ch.id] || []).forEach((combo, i) => { add(`combo-${i}`, `${combo.name}: ${combo.steps.join(' → ')}`, 100, 160 + i * 205, 1400, 185, () => { app.ccur = i; startCombo(combo, false); }); if (app.st.training) add(`demo-${i}`, `Demonstrar ${combo.name}`, 1520, 160 + i * 205, 300, 185, () => startCombo(combo, true)); });
+        const keys = document.documentElement.classList.contains('touch') ? TOUCH_LESSON_KEYS : glyphs(devices);
+        (COMBOS[app.st.f[0].ch.id] || []).forEach((combo, i) => {
+          const { y, h } = comboCard(i);
+          add(`combo-${i}`, `${combo.name}: ${combo.steps.map(step => stepLabel(step, keys)).join(' → ')}`, 100, y, app.st.training ? 1400 : 1720, h, () => { app.ccur = i; if (app.st.training) startCombo(combo, false); }, i === app.ccur, () => { app.ccur = i; });
+          if (app.st.training) add(`demo-${i}`, `Demonstrar ${combo.name}`, 1520, y + 50, 270, 52, () => startCombo(combo, true));
+        });
       } else pauseLabels().forEach((label, i) => add(`pause-${i}`, label, 750, 355 + i * 76, 650, 64, () => choose('pcur', i), app.pcur === i));
     } else if (app.screen === 'select2') {
       title = 'Versus 2 jogadores'; description = 'Cada jogador entra e escolhe com seu próprio controle. O teclado pode ser um dos jogadores.';
@@ -1007,6 +1060,8 @@ export function createApp(canvas, devices, opts = {}) {
     if (app.screen !== 'title' && (items.length || movesPage) && !['storyIntro', 'storyEnd', 'storyTalk', 'storyMap'].includes(app.screen)) add('back', 'Voltar', 20, 1018, 500, 62, () => press('back'));
     // A connected gamepad remains responsible for its own player slot; no synthetic joins.
     if (!items.length && app.screen === 'select2') add('back', 'Voltar', 20, 1018, 500, 62, () => press('back'));
+    const endingPanel = app.screen === 'gallery' && (loadProgress()[HEROES[app.hero].id] || 0) >= CHAPTERS.length
+      || app.screen === 'storyEnd' && app.story.chapter === CHAPTERS.length - 1 && app.story.page === 4;
     const selecting = app.screen === 'select' || app.screen === 'selectFoe';
     const preview = app.screen === 'selectFoe' && isRivalLocked(app.foes[app.foeCur], app.progress) ? null : app.screen === 'result' ? app.st.f[app.st.winner ?? 0].ch : selecting ? (app.screen === 'selectFoe' ? app.foes[app.foeCur] : HEROES[app.hero]) :
       ['vs', 'select2', 'gallery', 'storyIntro', 'storyEnd', 'storyTalk', 'storyMap', 'storyLose'].includes(app.screen) ? HEROES[app.hero] : null;
@@ -1020,7 +1075,8 @@ export function createApp(canvas, devices, opts = {}) {
       [app.hero, app.hero2].forEach((hero, i) => details.push({ label: `JOGADOR ${i + 1}`, value: `${HEROES[hero].name} · ${app.slots[i] == null ? 'Aguardando controle' : srcName(app.slots[i])} · ${app.ready[i] ? 'PRONTO' : 'Escolhendo'}` }));
     }
     if (app.screen === 'fight' && app.paused && app.sub === 'moves') {
-      description = 'Golpes e comandos do seu Salvador.';
+      const hero = app.st.f[0].ch;
+      description = `${hero.mechName}: ${hero.mechDesc}`;
       for (const [key, m] of Object.entries(app.st.f[0].ch.moves)) if (key !== 'click') details.push({ label: KEY_LABEL[key] || key, value: m.name });
     }
     if (app.screen === 'controls' || app.screen === 'fight' && app.sub === 'controls') {
@@ -1034,7 +1090,7 @@ export function createApp(canvas, devices, opts = {}) {
     if (app.systemPaused && app.screen === 'fight') for (const item of items) {
       if (['pause-0', 'pause-5'].includes(item.id) || item.id.startsWith('combo-') || item.id.startsWith('demo-')) item.disabled = true;
     }
-    return syncMenu(title, description, items, { screen: app.screen, sub: app.sub, selectionTheme: app.mode !== 'story' && ['select', 'selectFoe'].includes(app.screen) ? 'retro' : '', preview, opponent: app.screen === 'vs' ? app.foe : app.screen === 'select2' ? HEROES[app.hero2] : null, chapter: app.story?.chapter, details,
+    return syncMenu(title, description, items, { endingPanel, screen: app.screen, sub: app.sub, selectionTheme: app.mode !== 'story' && ['select', 'selectFoe'].includes(app.screen) ? 'retro' : '', preview, opponent: app.screen === 'vs' ? app.foe : app.screen === 'select2' ? HEROES[app.hero2] : null, chapter: app.story?.chapter, details,
       lockedChapter: app.screen === 'selectFoe' && isRivalLocked(app.foes[app.foeCur], app.progress) ? rivalUnlockChapter(app.foes[app.foeCur]) : 0,
       stagePreview: app.screen === 'selectStage' ? STAGES[app.stageCur]?.id || 'random' : null });
   }
@@ -1051,7 +1107,9 @@ export function createApp(canvas, devices, opts = {}) {
     // The responsive native menu fully covers the canvas; avoid rendering the
     // same PC menu underneath it on every frame.
     if (touchMenu) return;
-    if(drawComicScreen(c,app,{menu:MENU,options:OPTIONS.map(([id,label])=>[id,optionLabel(id,label)]),srcName,keys:{pad:devices.kind==='controle'}})){drawNotice();return;}
+    app.lessonKey = glyphs(devices).T || 'L1';
+    app.canSkipScene = !app.storyReplay && ['storyIntro', 'storyTalk', 'storyEnd'].includes(app.screen) && seenCurrentScene();
+    if(drawComicScreen(c,app,{menu:MENU,options:OPTIONS.map(([id,label])=>[id,optionLabel(id,label)]),srcName,keys:{pad:devices.kind==='controle', glyphs:glyphs(devices)}})){drawNotice();return;}
     if (app.screen === 'fight') drawFight();
     else if (app.screen === 'controls') drawControls();
     else backdrop();

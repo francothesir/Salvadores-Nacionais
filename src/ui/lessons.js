@@ -1,8 +1,8 @@
 export const LESSONS = [
-  { title: '1/4 · MOVIMENTO', text: 'Ande para os dois lados. Aproxime-se sem pular.', goal: 'Mova-se pelo menos 120 pontos.' },
-  { title: '2/4 · DEFESA', text: 'Segure DEF / U / R1. O parceiro vai dar um golpe leve.', goal: 'Defenda um golpe.' },
-  { title: '3/4 · COMBO BÁSICO', text: 'Perto do parceiro, emende Leve → Médio → Forte → Especial.', goal: 'Acerte um combo de pelo menos 4 golpes.' },
-  { title: '4/4 · COMBO AÉREO', text: 'Baixo + Forte levanta. Segure cima no acerto, então use Leve no ar.', goal: 'Acerte um golpe aéreo depois de lançar o parceiro.' },
+  { title: '1/4 · MOVIMENTO', text: 'Use o direcional para se aproximar do Belga sem pular.', goal: 'Mova-se pelo menos 120 pontos.' },
+  { title: '2/4 · DEFESA', text: 'Segure {G} para defender o golpe do Belga.', goal: 'Defenda um golpe.' },
+  { title: '3/4 · COMBO BÁSICO', text: 'Perto do Belga, use ↓ + {L} → {M} → {H} → → + {S} para fazer quatro acertos.', goal: 'Acerte um combo de pelo menos 4 golpes.' },
+  { title: '4/4 · COMBO AÉREO', text: 'Use ↓ + {H}. No acerto, segure ↑ e aperte {L} no ar.', goal: 'Acerte um golpe aéreo depois de lançar o parceiro.' },
 ];
 export function createLesson(x) { return { index: 0, startX: x, complete: false, lifted: false, passed: [], skipped: [] }; }
 export function advanceLesson(lesson, st) {
@@ -25,4 +25,12 @@ export function skipLesson(lesson) {
   if (!lesson || lesson.complete) return;
   lesson.skipped.push(lesson.index++); lesson.lifted = false;
   lesson.complete = lesson.index >= LESSONS.length;
+}
+
+export const TOUCH_LESSON_KEYS = { G: 'DEF', X: 'SUPER', L: 'LEVE', M: 'MÉDIO', H: 'FORTE', S: 'ESP' };
+
+export function lessonPrompt(lesson, keys) {
+  const text = LESSONS[lesson?.index]?.text;
+  if (!text) return `Etapas cumpridas: ${lesson?.passed.length || 0}/${LESSONS.length}. Continue praticando ou volte ao menu.`;
+  return text.replace(/\{([A-Z])\}/g, (_, key) => keys[key] || TOUCH_LESSON_KEYS[key]);
 }

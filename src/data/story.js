@@ -71,48 +71,49 @@ export const BOSS_TALK = {
     { who: 'zanata', say: 'Evento sem alvará, comida de graça, povo feliz? Isso aqui está INTIMADO.' },
     { who: '$hero', say: 'Aqui ninguém passa fome hoje. Nem que eu tenha que te tirar do palco no braço.' },
     { who: 'zanata', say: 'O Djabo mandou lembrança. Vem.' },
+    { who: null, say: 'DICA' },
   ],
   chupetinha: [
     { who: null, say: 'O show começa. Aí a música corta. Na frente do palco, o Chupetinha, de chupeta na boca e celular no alto.' },
     { who: 'chupetinha', say: 'Fala, galera da live! Olha só: estão distribuindo comida SEM a minha autorização.' },
     { who: '$hero', say: 'É comida pro povo, rapaz. Desliga isso e sai do palco.' },
     { who: 'chupetinha', say: 'Me bateu? ESTÃO ME CENSURANDO! Isso dá engajamento, sabia?' },
-    { who: null, say: 'DICA: acerte o celular sobre a cabeça dele (pulando ou com o Gancho) para derrubar a live e cortar a cura.' },
+    { who: null, say: 'DICA' },
   ],
   pavanassi: [
     { who: null, say: 'Uma cabine gigante despenca no meio da feira. Na frente dela, de terno e carimbo na mão, o vereador Pavanassi.' },
     { who: 'pavanassi', say: 'Por decreto meu, cada um no banheiro que EU mandar. Aqui quem decide quem é quem sou eu.' },
     { who: '$hero', say: 'Aqui todo mundo come, todo mundo canta e todo mundo usa o banheiro. Ninguém fica de fora.' },
     { who: 'pavanassi', say: 'Desacato! Carimbem esse aí! Documento, por favor!' },
-    { who: null, say: 'DICA: o carimbo proíbe golpes por alguns segundos. Cercas e cabine caem na porrada ou no pulo. Perto da cabine, GINGA + AGARRÃO faz A PERGUNTA.' },
+    { who: null, say: 'DICA' },
   ],
   fujao: [
     { who: null, say: 'Na pista, de óculos escuros e mala na mão, o Fujão corre para a escada do avião.' },
     { who: 'fujao', say: 'Vocês de novo? Eu só tô indo passar uns tempos fora. Uns anos. Pra sempre, talvez.' },
     { who: '$hero', say: 'Você vai é ficar e explicar quem manda em tudo isso.' },
     { who: 'fujao', say: 'Explicar? Eu não explico nada. Eu FUJO.' },
-    { who: null, say: 'DICA: longe do canto, ele foge no meio do combo. Encurrale perto da parede e não deixe ele sozinho perto da escada, ou ele embarca e recupera vida.' },
+    { who: null, say: 'DICA' },
   ],
   'pai-fujao': [
     { who: null, say: 'Na sala, debaixo do lustre, o Pai do Fujão desliga o telefone. Na parede, o retrato do filho.' },
     { who: 'pai-fujao', say: 'Vocês invadiram a minha casa. Aqui eu tenho foro, tenho advogado e tenho capanga.' },
     { who: '$hero', say: 'E a gente tem o povo do lado de fora. Acabou o mando por telefone.' },
     { who: 'pai-fujao', say: 'Ninguém encosta em mim. Segurança! ALÔ? Manda todo mundo!' },
-    { who: null, say: 'DICA: os 3 primeiros golpes de cada combo não fazem dano (Foro Privilegiado). Faça combos longos, agarre ou use o super. Empurre-o para fora da área da tornozeleira: ela dá choque.' },
+    { who: null, say: 'DICA' },
   ],
   laranjao: [
     { who: null, say: 'As portas do palácio se abrem. De terno azul, gravata vermelha e topete dourado, sai o Laranjão.' },
     { who: 'laranjao', say: 'Comida de graça para o mundo inteiro? Isso é a pior ideia da história. Talvez a pior de todas.' },
     { who: '$hero', say: 'Acabou, Laranjão. A fome não paga tarifa.' },
     { who: 'laranjao', say: 'Tudo paga tarifa. Até você. E se reclamar: YOU’RE FIRED!' },
-    { who: null, say: 'DICA: gastar Ginga e Super dá armadura para ele (Tarifa Suprema): use com cuidado. Nas Fake News, só o verdadeiro tem sombra. No You’re Fired!, pule ou defenda.' },
+    { who: null, say: 'DICA' },
   ],
   djabo: [
     { who: null, say: 'No trono, de terno preto e tridente na mão, o Djabo sorri. Ele parece um político como outro qualquer.' },
     { who: 'djabo', say: 'A fome é o meu melhor negócio. Povo com fome não canta, não pensa e não reclama.' },
     { who: '$hero', say: 'Hoje o povo canta. E come. A turnê acaba aqui, com você fora do trono.' },
     { who: 'djabo', say: 'Vocês derrubaram meus funcionários. Eu não sou funcionário. Venham.' },
-    { who: null, say: 'DICA: ele usa um golpe de cada chefe. Zerar a vida dele não basta: prepare-se para a segunda forma. No Inferno Nacional, corra para o trecho do chão sem fogo ou pule as chamas.' },
+    { who: null, say: 'DICA' },
   ],
 };
 
@@ -173,5 +174,50 @@ export const HERO_ENDINGS = {
   ryuchi: 'Ryuchi guarda a espada. O agudo final ecoa do inferno até o céu, e o mundo inteiro responde no refrão.',
   mdep: "M'Dep pendura as botas por um dia. Na passarela, em vez de grife, desfila a fila de quem já comeu.",
   chapuh: 'Chapuh picha o último muro da turnê: "A FOME ACABOU". O Pinscher assina com a pata.',
-  dney: 'Dney descarrega a última bala para o alto. Em vez de tiro, sai confete. O olhar laser acende a fogueira do churrasco do povo.',
+  dney: 'Dney acende a brasa do churrasco com o Olhar Laser. Da beira do palco, o pessoal joga confete enquanto a fila das mesas anda.',
+};
+
+/** Uma orientação por chefe, compartilhada entre diálogo e pausa. */
+const BOSS_TACTICS = {
+  zanata: 'Avance em etapas. Defenda a chicotada e bata na recuperação. Com pouca vida, ela acelera.',
+  chupetinha: 'Ataque o celular com um pulo ou Gancho. Quando a live cair, pressione enquanto ele estiver sem cura.',
+  pavanassi: 'O carimbo proíbe uma ação temporariamente. Destrua a cerca ou pule. Perto da cabine, use {questionar}.',
+  fujao: 'Se ele escapar do combo, leve-o para a parede. Impeça que fique sozinho perto da escada para não recuperar vida.',
+  'pai-fujao': 'O Foro absorve os três primeiros golpes de cada combo. Use agarrão, Super ou combos longos. Evite a área de choque.',
+  laranjao: 'Gastar Ginga ou Super dá armadura ao chefe. Entre os clones, só o verdadeiro tem sombra.',
+  djabo: 'Zere as duas formas em cada round. Quando o chão pegar fogo, procure o trecho sem chamas ou pule.',
+};
+
+export function bossTactic(id, keys = {}, touch = false) {
+  const text = BOSS_TACTICS[id];
+  if (!text) return '';
+  const command = touch ? 'QUESTIONAR' : keys.G && keys.T ? `${keys.G} + ${keys.T} (Defesa + Agarrão)` : 'Defesa + Agarrão';
+  return text.replace('{questionar}', command);
+}
+
+const HERO_REPLIES = {
+  franco: ['Pode tirar foto. Quero todo mundo vendo essas mesas cheias.', 'O retrato da noite vai ser do povo no palco. Você não sai na foto.'],
+  belga: ['Você entra no contrapé. Aqui o ritmo é o de quem está servindo.', 'Escuta o grave. É o mundo inteiro batendo fora do seu compasso.'],
+  majis: ['O meu amplificador já está ligado. Vai ouvir a feira inteira cantar.', 'Você ouviu o chão tremer. Agora escuta quem está lá em cima.'],
+  trunks: ['Já tem comida chegando por trás do palco. A gente vai manter o caminho aberto.', 'O caminho de volta está aberto. Ninguém vai ficar preso aqui.'],
+  ryuchi: ['Não preciso levantar a voz. O povo já disse por que veio.', 'Quem abriu o caminho foi o refrão. Minha lâmina só fecha a última porta.'],
+  mdep: ['O palco já está montado. Vou buscar quem ficou preso lá atrás.', 'A gente atravessou a cidade, cruzou o mundo e desceu até aqui. Agora é subir junto.'],
+  chapuh: ['Olha o muro atrás de você. Eu pintei bem grande: comida pra todo mundo.', 'No seu muro vai caber a última frase da turnê. Pode deixar tinta comigo.'],
+  dney: ['Você pode apagar as luzes. As cozinhas continuam abertas.', 'Dá pra ver a saída daqui. Quem você manteve no escuro vai sair primeiro.'],
+};
+
+export function heroReply(hero, boss) {
+  return HERO_REPLIES[hero]?.[boss === 'zanata' ? 0 : boss === 'djabo' ? 1 : -1];
+}
+
+/** Título, fundo e cor dos epílogos individuais. */
+export const ENDING_PANELS = {
+  franco: { title: 'A foto na parede', stage: 'belem', color: '#eab37a', detail: 'Na primeira cozinha, uma criança aponta para a foto. Ela estava naquela mesa. Franco entrega a câmera para ela registrar a próxima.' },
+  belga: { title: 'O lado B da turnê', stage: 'palco', color: '#f2bd54', detail: 'A última faixa acaba e a roda continua no pandeiro. Belga deixa os discos na mesa e entra na fila para servir o jantar.' },
+  majis: { title: 'O último acorde', stage: 'palco', color: '#e586bd', detail: 'Majis abaixa o volume. Da beira do rio, ouve a multidão devolver a melodia sem amplificador. É a primeira vez que deixa a última nota para outra pessoa.' },
+  trunks: { title: 'A última entrega', stage: 'aeroporto', color: '#b49cf2', detail: 'Na última parada, um menino divide a marmita e guarda um pouco para o cachorro ao lado. Trunks abre outra caixa e se senta para comer com eles.' },
+  ryuchi: { title: 'A voz do outro lado', stage: 'palco', color: '#e7a078', detail: 'Ryuchi espera o eco terminar e passa o microfone. A próxima voz treme no início. Aos poucos, toda a praça acompanha.' },
+  mdep: { title: 'A rua inteira', stage: 'belem', color: '#f77d68', detail: 'As botas descansam encostadas na caixa de som. Quando abrem a roda na praça, M’Dep entra descalço, entre aqueles que ajudaram a montar o palco.' },
+  chapuh: { title: 'A assinatura', stage: 'banheiros', color: '#f7ce60', detail: 'Chapuh deixa o último espaço livre no muro e empresta as tintas. Quando volta, a parede está coberta de nomes e de uma pata pequena no canto.' },
+  dney: { title: 'As luzes acesas', stage: 'belem', color: '#bd9ce0', detail: 'Dney põe a última panela no fogo. Quando a praça fica silenciosa, ele percebe que é só porque todo mundo se sentou para comer.' },
 };

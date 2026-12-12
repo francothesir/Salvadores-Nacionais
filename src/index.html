@@ -117,6 +117,8 @@
   .touch #accessible-menu .mobile-button-label {display:block;background:transparent;image-rendering:pixelated;max-width:100%;width:auto;height:auto;pointer-events:none;}
   .touch #accessible-menu button img {width:52px;height:52px;object-fit:contain;image-rendering:pixelated;flex-shrink:0;}
   .touch #accessible-menu .mobile-menu-art {display:block;width:clamp(120px,23vw,220px);flex-shrink:0;position:sticky;top:0;border:2px solid #526be1;background:linear-gradient(#1329ad,#080b51);box-shadow:inset 0 0 0 3px #030724;}
+  .touch #accessible-menu[data-ending-panel="true"] .mobile-menu-body {flex-direction:column;}
+  .touch #accessible-menu[data-ending-panel="true"] .mobile-menu-art {width:min(460px,100%);margin-inline:auto;}
   .touch #accessible-menu .mobile-menu-art canvas {width:100%;height:auto;background:transparent;image-rendering:pixelated;}
   .touch #accessible-menu .mobile-menu-actions {display:grid;grid-template-columns:minmax(100px,1fr) minmax(140px,2fr);gap:10px;padding:10px 4px 0;border-top:2px solid #526be1;background:#080b51;}
   .touch #accessible-menu .mobile-menu-actions button[data-role="back"] {grid-column:1;grid-row:1;}
@@ -147,6 +149,7 @@
   .touch #accessible-menu[data-selection-theme="retro"] .mobile-fighter-icon {width:46px!important;height:46px!important;image-rendering:pixelated!important;}
   .touch #accessible-menu[data-selection-theme="retro"] .mobile-button-label {max-height:24px;}
   .touch #accessible-menu[data-selection-theme="retro"] .mobile-menu-details {display:none;}
+  .touch #accessible-menu[data-selection-theme="retro"] button[data-action="fundamentals"] {grid-column:1/-1;}
   .touch #accessible-menu[data-selection-theme="retro"] .mobile-menu-actions {background:#08060d;border-top-color:#493655;}
   .touch #accessible-menu[data-selection-theme="retro"] .mobile-menu-actions button {background:#16101f;border-color:#6a507f;}
   .touch #accessible-menu[data-selection-theme="retro"] .mobile-menu-actions button[data-role="primary"] {background:#28172d;border-color:#f8c820;}

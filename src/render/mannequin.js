@@ -2,7 +2,8 @@ import { drawChupetinhaAttack } from './chupetinha-art.js';
 import {drawZanataAttack,drawZanataStatus} from './zanata-art.js';
 import { SYS } from '../data/system.js';
 import { drawPacifier } from './boss-art.js';
-import { hurtbox, worldBox } from '../core/fighter.js';
+import { worldBox } from '../core/fighter.js';
+import { hurtRegions, strikeBox } from '../core/contact.js';
 import { poseFor } from './poses.js';
 import { drawLaranjaoIdleFallback } from './laranjao-art.js';
 import { drawSprite, hasSprites, hasSpriteStrip } from './sprites.js';
@@ -560,8 +561,8 @@ export function drawBoxes(c, f) {
     c.fillRect(wb.l, gy - wb.t, wb.r - wb.l, wb.t - wb.b);
     c.strokeRect(wb.l, gy - wb.t, wb.r - wb.l, wb.t - wb.b);
   };
-  draw(worldBox(f, hurtbox(f)), '#35e06a');
+  for(const region of hurtRegions(f)) draw(worldBox(f,region), '#35e06a');
   if (f.state === 'attack') {
-    for (const h of f.move.hits) if (f.sf >= h.from && f.sf <= h.to) draw(worldBox(f, h.box), '#ff3344');
+    for (const h of f.move.hits) if (f.sf >= h.from && f.sf <= h.to) draw(worldBox(f,strikeBox(f,h)), '#ff3344');
   }
 }

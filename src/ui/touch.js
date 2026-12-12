@@ -1,7 +1,7 @@
 import { ptext, ptextWidth } from '../render/retro-ui.js';
 import { SYS } from '../data/system.js';
 import { createMobileHud } from './mobile-hud.js';
-import { LESSONS } from './lessons.js';
+import { lessonPrompt, TOUCH_LESSON_KEYS } from './lessons.js';
 const BUTTONS = [['G','DEFESA','tb-g'],['S','ESPECIAL','tb-s'],['X','SUPER','tb-x'],['L','LEVE','tb-l'],['M','MÉDIO','tb-m'],['H','FORTE','tb-h'],['T','AGARRAR','tb-t']];
 
 export function createTouch(devices, root = document.body) {
@@ -84,7 +84,9 @@ export function createTouch(devices, root = document.body) {
     wrap.querySelector('#training-tools').hidden=!(live&&app.mode==='training');
     const question=live&&app.st?.ents.some(e=>e.kind==='cabine');wrap.querySelector('#question').hidden=!question;
     const panel=wrap.querySelector('#lesson-panel'),lesson=app.lesson;panel.hidden=!(live&&app.mode==='tutorial');
-    panel.querySelector('span').textContent=LESSONS[lesson?.index]?.text||`Prática concluída: ${lesson?.passed.length||0} etapas cumpridas, ${lesson?.skipped.length||0} puladas.`;
+    const instruction = lessonPrompt(lesson, TOUCH_LESSON_KEYS);
+    const label = panel.querySelector('span');
+    if (label.textContent !== instruction) label.textContent = instruction;
     panel.querySelector('button').hidden=!!lesson?.complete;
   },reset};
 }

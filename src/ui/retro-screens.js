@@ -140,6 +140,10 @@ function selectClassic(c, a, keys) {
     fighterCard(c, ch, b.x, b.y, b.w, b.h, { cursor: i === a.hero ? R.red : null, nameU: 3, quiet: true });
   });
   selectionFooter(c, a, keys, 'ESCOLHA SEU SALVADOR');
+  if (a.mode === 'training') {
+    pixelBox(c, 640, 911, 640, 62, '#25184e', R.yellow, 4);
+    ptext(c, `${keys.pad ? a.lessonKey : 'O'} · FUNDAMENTOS`, W / 2, 942, 4, 'gold');
+  }
 }
 
 /** Complete roster with anonymous locks until each campaign chapter is cleared. */

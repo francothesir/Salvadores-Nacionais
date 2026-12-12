@@ -40,7 +40,7 @@ export default {
   name: 'MAJIS',
   style: 'Controle de média distância',
   mechName: 'TREMOR',
-  mechDesc: 'Especiais de guitarra acumulam tremor no rival e o deixam lento. Com 3 acúmulos, ele fica atordoado.',
+  mechDesc: 'Use o Riff de longe e a guitarra de perto. Os especiais acumulam Tremor e deixam o rival lento. O terceiro acúmulo abre uma janela de atordoamento.',
   colors: { skin: '#6b4630', top: '#e9e4da', bottom: '#3a3f5c', accent: '#b16afc', hair: '#141016', shoe: '#f0f0f0' },
   look: { hair: 'spikes', weapon: 'guitar' },
   walkF: 6.2, walkB: 4.8, jumpScale: 1, hpScale: 1,

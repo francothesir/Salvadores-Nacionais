@@ -3,6 +3,7 @@ import { comicAssetId, comicImageEl } from '../render/comic-ui.js';
 import { portraitId, portraitSourceAsset } from '../render/portrait-framing.js';
 import { faceFlip } from './retro-screens.js';
 import { drawStagePreview, stagePreviewKey } from './stage-select.js';
+import { drawHeroEnding } from './story-screens.js';
 
 // The touch menu uses the same pixel lettering, portraits and logo as the PC.
 // Canvases are decorative: the native headings/buttons remain the accessible UI.
@@ -38,7 +39,7 @@ export function createMobileMenu(root, heading, summary, list, actions) {
   root.replaceChildren(header, body, actions);
   let screenKey = '', detailKey = '', artKey = '', logoReady = false;
   return function sync(meta, titleText, items) {
-    const { screen = '', sub = '', preview, opponent, chapter, stagePreview, lockedChapter = 0, selectionTheme = '' } = meta;
+    const { screen = '', sub = '', preview, opponent, chapter, stagePreview, endingPanel, lockedChapter = 0, selectionTheme = '' } = meta;
     root.dataset.selectionTheme = selectionTheme;
     const key = `${screen}:${sub}`;
     if (key !== screenKey) { body.scrollTop = 0; artKey = ''; screenKey = key; }
@@ -64,16 +65,20 @@ export function createMobileMenu(root, heading, summary, list, actions) {
     const hintText = screen === 'fight' ? 'JOGUE EM PÉ OU DE LADO · RETOMAR CONTINUA A PARTIDA' : screen === 'title' ? 'JOGUE EM PÉ OU DE LADO · TOQUE PARA ESCOLHER' : '';
     if (hint.textContent !== hintText) hint.textContent = hintText;
     hint.hidden = !hint.textContent;
+    root.dataset.endingPanel = String(!!endingPanel);
     const showMap = screen === 'storyMap';
     art.hidden = !preview && !showMap && !stagePreview && !lockedChapter;
     const stageId = stagePreview === 'random' ? null : stagePreview;
-    const nextArt = stagePreview ? stagePreviewKey(stageId) : `${screen}|locked:${lockedChapter}|${portraitId(preview)}|${portraitId(opponent)}|${chapter ?? ''}`;
+    const nextArt = stagePreview ? stagePreviewKey(stageId) : `${screen}|locked:${lockedChapter}|${portraitId(preview)}|${portraitId(opponent)}|${chapter ?? ''}|ending:${!!endingPanel}`;
     if (!art.hidden && artKey !== nextArt) {
-      const width = stagePreview ? 640 : 220, height = stagePreview ? 360 : 220;
+      const width = stagePreview || endingPanel ? 640 : 220, height = stagePreview ? 360 : endingPanel ? 300 : 220;
       if (portrait.width !== width || portrait.height !== height) { portrait.width = width; portrait.height = height; }
       const c = portrait.getContext('2d'); c.clearRect(0, 0, portrait.width, portrait.height);
       if (stagePreview) {
         drawStagePreview(c, stageId, 0, 0, width, height); artKey = nextArt;
+      } else if (endingPanel && preview) {
+        drawHeroEnding(c, preview, 0, 0, width, height);
+        if (comicImageEl(portraitSourceAsset('portrait-' + preview.id))) artKey = nextArt;
       } else if (lockedChapter) {
         drawLockedPortrait(c, 0, 0, width, height); artKey = nextArt;
       } else if (showMap) {

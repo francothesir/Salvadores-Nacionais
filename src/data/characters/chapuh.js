@@ -68,7 +68,7 @@ export default {
   name: 'CHAPUH',
   style: 'Truques e armadilhas',
   mechName: 'TINTA E PINSCHER',
-  mechDesc: 'O spray deixa poças: o rival que andar por cima escorrega. O pinscher ataca sob comando e leva um tempo para voltar.',
+  mechDesc: 'Use o spray para deixar poças que derrubam quem passa. Acione Antônio para pressionar o rival. O indicador mostra quando ele pode voltar.',
   colors: { skin: '#d9a47a', top: '#6a4a2a', bottom: '#22222a', accent: '#ffb62a', hair: '#141016', hat: '#2a2525', shoe: '#d8d8d8' },
   look: { hair: 'cap', weapon: 'spray', sleeves: 'long' },
   walkF: 7.2, walkB: 5.5, jumpScale: 1.03, hpScale: 0.93,

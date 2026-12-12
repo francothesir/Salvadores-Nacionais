@@ -17,7 +17,8 @@ try{
  }
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
  async function page(options={},init){
-  const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,...options});
+  const android='Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
+  const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,userAgent:options.isMobile===false?undefined:android,...options});
   if(init)await ctx.addInitScript(init);
   const p=await ctx.newPage();p.setDefaultTimeout(90000);p.on('pageerror',e=>errors.push(e.message));
   await p.goto(base+(base.includes('?')?'&':'?')+'sprites=off&stage=off');
@@ -52,16 +53,22 @@ try{
  assert.equal(await p.locator('#install-guide').isVisible(),false);
  await p.locator('#install-game').tap();assert.equal(await p.locator('#install-guide').isVisible(),true,'a consumed install event is not reused');await p.locator('#close-install').tap();
  await p.evaluate(()=>dispatchEvent(new Event('appinstalled')));assert.equal(await p.locator('#install-game').isVisible(),false);check('manual guide, modal input isolation, dismiss and installation events');
- const simulated=await page({isMobile:false,hasTouch:false},()=>{
+ const simulated=await page({isMobile:false,hasTouch:false,viewport:{width:1280,height:720}},()=>{
   let active=null;Object.defineProperty(document,'fullscreenElement',{get:()=>active});Object.defineProperty(document,'fullscreenEnabled',{value:true});
   Element.prototype.requestFullscreen=function(){active=this;document.dispatchEvent(new Event('fullscreenchange'));return Promise.resolve();};
   document.exitFullscreen=()=>{active=null;document.dispatchEvent(new Event('fullscreenchange'));return Promise.resolve();};
  });
+ assert.equal(await simulated.locator('#install-game').isVisible(),false);
+ await simulated.evaluate(()=>dispatchEvent(new Event('beforeinstallprompt',{cancelable:true})));
+ assert.equal(await simulated.locator('#install-game').isVisible(),false);
+ const corner=await simulated.locator('#fullscreen').boundingBox();
+ assert.ok(corner.width<=42&&corner.x>1220&&corner.y>660,'desktop fullscreen is a compact corner icon');
  await simulated.locator('#fullscreen').focus();await simulated.keyboard.press('Enter');await simulated.waitForFunction(()=>!!document.fullscreenElement);assert.equal(await simulated.locator('#fullscreen').getAttribute('aria-pressed'),'true');
  await simulated.keyboard.press('Enter');await simulated.waitForFunction(()=>!document.fullscreenElement);assert.equal(await simulated.locator('#fullscreen').getAttribute('aria-pressed'),'false');
- check('simulated fullscreen success/change/exit and native keyboard activation');
+ check('desktop compact corner icon, keyboard activation and no install button');
  const ios=await page({userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'},()=>{Object.defineProperty(Element.prototype,'requestFullscreen',{value:undefined});});
- await ios.locator('#fullscreen').tap();await ios.locator('#install-guide').waitFor({state:'visible'});assert.match(await ios.locator('#install-guide').innerText(),/Compartilhar[\s\S]*Adicionar à Tela de Início[\s\S]*App da Web/);
+ assert.equal(await ios.locator('#fullscreen').isVisible(),false);
+ await ios.locator('#install-game').tap();await ios.locator('#install-guide').waitFor({state:'visible'});assert.match(await ios.locator('#install-guide').innerText(),/Compartilhar[\s\S]*Adicionar à Tela de Início[\s\S]*App da Web/);
  await ios.screenshot({path:out+'/iphone-guide.png'});await ios.locator('#close-install').tap();
  const tap=id=>ios.locator('[data-action="'+id+'"]').tap();
  await tap('training');await tap('pick-0');await tap('confirm-selection');await tap('pick-1');await tap('confirm-selection');await tap('stage-belem');await tap('confirm-stage');

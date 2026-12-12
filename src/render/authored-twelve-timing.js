@@ -60,7 +60,8 @@ export function authoredTwelveProgress(f, animation) {
     if (!h.drawings?.length || !Number.isInteger(h.sfPerDrawing) || h.sfPerDrawing < 1) return null;
     index = h.drawings[Math.floor(Math.max(0, f.holdT || 0) / h.sfPerDrawing) % h.drawings.length];
   } else {
-    const at = animation.loop && !attack ? sf % timeline.sfToDrawing.length : Math.min(sf, timeline.sfToDrawing.length - 1);
+    const clock = f.state === 'blockstun' && animation.name.startsWith('defesa-') ? sf + 3 : sf;
+    const at = animation.loop && !attack ? clock % timeline.sfToDrawing.length : Math.min(clock, timeline.sfToDrawing.length - 1);
     index = timeline.sfToDrawing[at];
   }
   // Interior point avoids floating-point rounding down at a cell boundary.

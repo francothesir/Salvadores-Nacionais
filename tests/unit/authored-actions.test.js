@@ -65,3 +65,15 @@ test('turbo and physical state variants cannot silently borrow an approved norma
   assert.equal(authoredActionView(fighter({ state: 'crumple', face: -1 }), 0, library).animation.name, 'tonto-colapso');
   assert.equal(authoredActionView(fighter({ state: 'techroll', rollDir: -1 }), 0, library), null);
 });
+
+test('forward-only native throws keep the unapproved backward grip and release on the complete legacy path', () => {
+  const timeline = {throwDirection:'forward',sfToDrawing:[0],phases:{throwing:{sfToDrawing:[4]},throwEnd:{sfToDrawing:[7]}}};
+  const throws = {majis:{'golpe-throw':{right:entry('majis-hd12',{timeline}),left:entry('majis-hd12-esquerda',{timeline})}}};
+  for (const face of [1,-1]) for (const state of ['throwing','throwEnd']) {
+    const f=fighter({face,state,sf:0,throwDir:-1});const before=structuredClone(f);
+    assert.equal(authoredActionView(f,0,throws),null);assert.deepEqual(f,before);
+    assert.ok(authoredActionView({...f,throwDir:1},0,throws));
+  }
+  const unmarked={majis:{'golpe-throw':{right:entry('majis-hd12',{timeline:{...timeline,throwDirection:undefined}})}}};
+  assert.ok(authoredActionView(fighter({state:'throwing',throwDir:-1}),0,unmarked),'independently approved unrestricted throw is not restricted globally');
+});

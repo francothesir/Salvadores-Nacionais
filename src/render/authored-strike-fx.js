@@ -2,11 +2,12 @@ import { getDrawnAuthoredAction, drawSpriteLayer } from './sprites.js';
 import { MAJIS_ART_CROPS } from '../data/majis-art.js';
 
 const heroes = new Set(['majis', 'chapuh', 'dney']);
+const normals = new Set(['5L','5M','5H','2L','2M','2H','3H','6M','jL','jM','jH','blindado']);
 
 /** Presentation only: the real hit window remains owned by the core. */
 export function authoredStrikeFxState(f) {
-  if (!heroes.has(f.ch.id) || f.state !== 'attack' || f.moveKey !== '5L') return null;
-  const sample = getDrawnAuthoredAction(f, 'golpe-5L');
+  if (!heroes.has(f.ch.id) || f.state !== 'attack' || !normals.has(f.moveKey)) return null;
+  const sample = getDrawnAuthoredAction(f, 'golpe-' + f.moveKey);
   if (!sample) return null;
   const hit = f.move.hits.find(h => f.sf >= h.from && f.sf <= h.to);
   // A delayed alternate palette may retain an earlier drawing. Do not attach
@@ -21,6 +22,9 @@ export function drawAuthoredStrikeFx(c, f) {
   const state = authoredStrikeFxState(f);
   if (!state) return false;
   if (!state.active) return true;
+  // Keep each normal's existing material/weapon effect inside its real active
+  // window. The false return continues the established character FX chain.
+  if (f.moveKey !== '5L') return false;
   const b = state.box, edge = b.x + b.w, y = -(b.y + b.h / 2);
   if (state.character === 'majis') {
     const w = Math.min(88, b.w);

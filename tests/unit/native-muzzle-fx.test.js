@@ -1,0 +1,20 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {ALL} from '../../src/data/characters/index.js';import {HERO_ART_ACTIONS} from '../../src/data/hero-art-actions.js';
+import {drawSprite,registerSprites} from '../../src/render/sprites.js';
+import {tagNativeMuzzle,resolveNativeMuzzle} from '../../src/render/native-muzzle-fx.js';
+const context=()=>({save(){},restore(){},translate(){},rotate(){},scale(){},drawImage(){}});
+for(const face of [1,-1])test(`native muzzle follows the exact composed drawing and preserves deferred fallback, facing${face}`,async t=>{
+ const Image=globalThis.Image,old=HERO_ART_ACTIONS.dney['golpe-5S'];globalThis.Image=class{width=9216;height=768;naturalWidth=9216;naturalHeight=768;set src(v){queueMicrotask(()=>this.onload());}};
+ t.after(()=>{globalThis.Image=Image;if(old)HERO_ART_ACTIONS.dney['golpe-5S']=old;else delete HERO_ART_ACTIONS.dney['golpe-5S'];});
+ const move=ALL.dney.moves['5S'],map=Array.from({length:move.total},(_,i)=>Math.min(11,Math.floor(i*12/move.total))),optical=face>0?[570,270]:[230,290],attachments=Array.from({length:12},()=>({muzzle:optical})),pack='muzzle-optical-'+face;
+ HERO_ART_ACTIONS.dney['golpe-5S']={[face<0?'left':'right']:{pack,runtimeScale:.768,timeline:{sfToDrawing:map},attachments}};
+ await registerSprites(pack,{'golpe-5S':'optical'},{trueAlpha:true,material:false,lazy:false,frames:12,cellSize:768,prefetch:false});
+ const f={side:0,ch:ALL.dney,state:'attack',sf:10,face,x:1200,y:100,vx:0,vy:0,move,moveKey:'5S'},st={frame:100,f:[f]},original=JSON.stringify(f);
+ const missing={x:1310,y:500};tagNativeMuzzle(missing,f,st.frame);resolveNativeMuzzle(missing,st);assert.deepEqual([missing.x,missing.y],[1310,500]);
+ drawSprite(context(),f,0);resolveNativeMuzzle(missing,st);assert.deepEqual([missing.x,missing.y],[1310,500],'late body must not teleport an already drawn flash');
+ const flash={x:1310,y:500},shell={x:1220,y:545};tagNativeMuzzle(flash,f,st.frame);tagNativeMuzzle(shell,f,st.frame,-90,45);resolveNativeMuzzle(flash,st);resolveNativeMuzzle(shell,st);
+ assert.ok(Math.abs(flash.x-(1200+(optical[0]-384)*.768))<1e-8);assert.ok(Math.abs(flash.y-(930-100+(optical[1]-700)*.768))<1e-8);
+ assert.equal(shell.x,flash.x-90*face);assert.equal(shell.y,flash.y+45);assert.equal(JSON.stringify(f),original);
+ const stale={x:1,y:2};tagNativeMuzzle(stale,f,st.frame);f.sf++;resolveNativeMuzzle(stale,st);assert.deepEqual([stale.x,stale.y],[1,2]);
+ f.sf--;const cancelled={x:1,y:2};tagNativeMuzzle(cancelled,f,st.frame);f.state='idle';resolveNativeMuzzle(cancelled,st);assert.deepEqual([cancelled.x,cancelled.y],[1,2]);
+});

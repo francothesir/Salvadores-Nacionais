@@ -1,3 +1,4 @@
+import { drawAuthoredSprayFx } from './authored-spray-fx.js';
 import { CHAPUH_ART_CROPS } from '../data/chapuh-art.js';
 import { SYS } from '../data/system.js';
 import { drawSpriteLayer } from './sprites.js';
@@ -20,6 +21,7 @@ export function chapuhAttackArt(f) {
 }
 
 export function drawChapuhAttack(c, f) {
+  if (drawAuthoredSprayFx(c, f)) return true;
   const art = chapuhAttackArt(f);
   return art ? draw(c, art.name, art.index, art.box) : false;
 }

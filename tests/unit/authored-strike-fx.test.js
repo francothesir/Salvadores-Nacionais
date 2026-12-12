@@ -41,3 +41,16 @@ test('unapproved facing and missing authored sample retain the complete legacy e
  assert.equal(authoredStrikeFxState(f),null);
  assert.equal(drawAuthoredStrikeFx(c,f),false);
 });
+
+// A held end-of-contact sample must not extend the generic trail by one SF.
+test('new normal art suppresses preparation/recovery trails while preserving active character FX',async t=>{
+ const previousImage=globalThis.Image;
+ globalThis.Image=class{width=9216;height=768;naturalWidth=9216;naturalHeight=768;set src(v){queueMicrotask(()=>this.onload());}};
+ t.after(()=>{globalThis.Image=previousImage;});
+ const ch=ALL.dney,move=ch.moves['6M'],item=HERO_ART_ACTIONS.dney['golpe-6M']?.right;
+ assert.ok(item,'the reviewed native6M must be present');
+ await registerSprites(item.pack,{'golpe-6M':'normal-fixture'},{lazy:false,prefetch:false,trueAlpha:true,material:false,frames:12,cellSize:768});
+ const f={ch,state:'attack',sf:0,face:1,y:0,vx:0,vy:0,move,moveKey:'6M'};
+ for(const sf of [20,21,23,24]){f.sf=sf;const c=context();assert.equal(drawSprite(c,f,100),true);const active=sf>=21&&sf<=23;assert.equal(authoredStrikeFxState(f).active,active);assert.equal(drawAuthoredStrikeFx(c,f),!active);assert.equal(c.strokes,0);}
+ f.sf=25;assert.equal(drawAuthoredStrikeFx(context(),f),false,'without a current drawn sample use the full legacy path');
+});

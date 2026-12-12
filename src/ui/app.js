@@ -159,7 +159,11 @@ export function createApp(canvas, devices, opts = {}) {
     app.arenaWarm = false;
     const stageId = encounterStage(app), loadingArena = stageId === 'belem' ? belemStageLoading() : requestStageArt(stageId);
     const arena = Promise.race([Promise.resolve(loadingArena), new Promise(resolve => setTimeout(resolve, 5000))]);
-    Promise.all([arena, prepareSprites(ids).then(() => prepareSprites(ids.filter(id => id.startsWith('zanata') && id.endsWith('-fx')), ['fx-estalo','fx-impacto','fx-defesa'], { activate: false }))]).then(() => { if (app.vsToken === token) app.vsReady = true; });
+    const effects = () => Promise.all([
+      prepareSprites(ids.filter(id => id.startsWith('zanata') && id.endsWith('-fx')), ['fx-estalo','fx-impacto','fx-defesa'], { activate: false }),
+      ids.includes('fx-dney') ? prepareSprites(['fx-dney'], ['disparo','recarga','impacto','projetil','laser-carga','laser-feixe','laser-impacto'], { activate: false }) : Promise.resolve(),
+    ]);
+    Promise.all([arena, prepareSprites(ids).then(effects)]).then(() => { if (app.vsToken === token) app.vsReady = true; });
   }
 
   function pickFoe() {
@@ -744,9 +748,7 @@ export function createApp(canvas, devices, opts = {}) {
     if (app.mode === 'training') {
       drawTrial();
       drawInputLog();
-      if (!app.touchUI) text(c, `F1 caixas: ${app.boxes ? 'SIM' : 'NÃO'}   F2 boneco: ${DUMMY[app.dummy]}   F3 nível CPU: ${app.level + 1}`, W / 2, 188, 24, '#fff', 'center', '#12080c', 4);
-      const m = a.move;
-      if (m) text(c, `${m.name}  preparo ${m.startup} · ativo ${m.active} · recuperação ${m.recovery}`, W / 2, 222, 22, '#ffe14a', 'center', '#12080c', 4);
+      drawTrainingReadout(a.move);
     }
     if (app.foe?.boss && !app.st.training && st.pf < 240 && !app.paused) {
       slab(c, 330, 160, 1260, 115, '#17131b', 8);
@@ -891,6 +893,20 @@ export function createApp(canvas, devices, opts = {}) {
       text(c, `${done ? '✔' : cur ? '▶' : '·'} ${stepLabel(s, g)}`, 70, y, 34, done ? '#7dff8a' : cur ? '#fff' : '#8a7a84', 'left', '#12080c', 5);
     });
     if (t.fails && !t.done && t.idx === 0) text(c, 'caiu: recomece do início', 60, top + 82 + t.combo.steps.length * 52, 24, '#ff8a7a', 'left', '#12080c', 4);
+  }
+
+  /** Leitura de treino abaixo da linha do chão. */
+  function drawTrainingReadout(move) {
+    if (app.touchUI && !app.boxes) return;
+    const center = W / 2;
+    slab(c, center - 190, 963, 380, 84, 'rgba(18,8,12,.86)', 9);
+    if (!app.touchUI) {
+      text(c, `F1 caixas ${app.boxes ? 'SIM' : 'NÃO'} · F2 ${DUMMY[app.dummy]} · F3 CPU ${app.level + 1}`, center, 982, 18, '#fff');
+    }
+    if (move) {
+      text(c, move.name, center, 1008, 22, '#ffe14a');
+      text(c, `Preparo ${move.startup} · Ativo ${move.active} · Recup. ${move.recovery}`, center, 1032, 18, '#fff');
+    }
   }
 
   /** Últimas entradas do jogador (Treino). */

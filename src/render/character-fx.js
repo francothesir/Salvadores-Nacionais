@@ -4,6 +4,7 @@ import { drawPavanassiAttack } from './pavanassi-art.js';
 import { drawFujaoAttack } from './fujao-art.js';
 import { drawPaiAttack } from './pai-fujao-art.js';
 import { drawDjaboAttack } from './djabo-art.js';
+import { drawAuthoredLaserFx } from './authored-laser-fx.js';
 
 // Pure presentation: hitboxes, damage and movement remain in the simulation.
 export function drawCharacterFx(c, f) {
@@ -39,6 +40,7 @@ export function drawCharacterFx(c, f) {
   }
   if (f.ch.id === 'dney') {
     if (key === 'SA3') {
+      if (drawAuthoredLaserFx(c, f)) return true;
       if (t < first) fx('laser-carga', -55, -490, 200, 200, t / first);
       else if (t <= last + 4) {
         fx('laser-carga', -55, -490, 200, 200, .75);

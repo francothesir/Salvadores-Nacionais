@@ -106,3 +106,14 @@ test('the held SF replaces rather than supplements the ordinary drawing for cove
  timeline.sfToDrawing[move.total-1]=11;
  assert.deepEqual(validate(timeline,move),[]);
 });
+
+test('a forward-only release is valid only for real throws with explicit post-grab phases', () => {
+  const t={sfToDrawing:Array.from({length:12},(_,i)=>i),throwDirection:'forward',phases:{throwing:{sfToDrawing:Array(14).fill(4)},throwEnd:{sfToDrawing:Array(22).fill(7)}}};
+  assert.deepEqual(validate(t,{total:12,type:'throw'}),[]);
+  assert.ok(validate({...t,throwDirection:'backward'},{total:12,type:'throw'}).length);
+  assert.ok(validate({...t,phases:undefined},{total:12,type:'throw'}).length);
+  assert.ok(validate({...t,phases:{}},{total:12,type:'throw'}).length);
+  assert.ok(validate({...t,phases:{throwing:t.phases.throwing}},{total:12,type:'throw'}).length);
+  assert.ok(validate({...t,phases:{throwEnd:t.phases.throwEnd}},{total:12,type:'throw'}).length);
+  assert.ok(validate(t,{total:12,type:'normal'}).length);
+});

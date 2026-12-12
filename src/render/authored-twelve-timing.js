@@ -9,6 +9,9 @@ export function validateAuthoredTwelveTimeline(timeline, durationOrMove) {
   const duration = move ? move.total : durationOrMove;
   if (!Number.isInteger(duration) || duration < 1) errors.push('Invalid simulation duration.');
   if (!Array.isArray(timeline?.sfToDrawing) || timeline.sfToDrawing.length !== duration || !Array.from(timeline.sfToDrawing).every(validDrawing)) errors.push('Expected one valid drawing index for each simulation frame.');
+  if (timeline?.endPosture != null && timeline.endPosture !== 'crouch') errors.push('Unknown authored recovery posture.');
+  if (timeline?.endPosture === 'crouch' && !move?.crouch) errors.push('Low recovery continuation requires a real crouching move.');
+  if (timeline?.throwDirection != null && (timeline.throwDirection !== 'forward' || move?.type !== 'throw' || !timeline.phases?.throwing || !timeline.phases?.throwEnd)) errors.push('A forward-only release requires a real throw and explicit grip/release phases.');
   const hold = timeline?.hold;
   if (hold && (!Array.isArray(hold.drawings) || !hold.drawings.length || !Array.from(hold.drawings).every(validDrawing) || !Number.isInteger(hold.sfPerDrawing) || hold.sfPerDrawing < 1)) errors.push('Invalid held drawing subcycle.');
   if (hold && !move) errors.push('A held drawing subcycle requires real move metadata.');

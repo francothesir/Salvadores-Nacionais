@@ -1,6 +1,6 @@
 import { spriteAttachmentPoint } from './sprite-attachments.js';
 import { HERO_ART_ACTIONS } from '../data/hero-art-actions.js';
-import { authoredActionPacks, authoredActionView, createAuthoredActionSelector } from './authored-actions.js';
+import { authoredActionPacks, authoredActionView, authoredCrouchHoldView, createAuthoredActionSelector } from './authored-actions.js';
 import { ALTERNATE_PALETTES } from '../data/alternate-palettes.js';
 import { animFor, CELL, FOOT } from './anim.js';
 import { characterSpriteBases } from './sprite-pack-ids.js';
@@ -483,6 +483,7 @@ export function spriteSetId(f) {
 const selectAuthoredAction = createAuthoredActionSelector();
 const LAST = new WeakMap(); // lutador → último quadro desenhado (só visual)
 const DRAWN = new WeakMap(); // landmarks of the exact sample that reached the canvas
+const CROUCH_CONTINUATION = new WeakMap(); // approved low endpoint → held stance
 
 /** The authored sample actually drawn this tick, never the requested/legacy pose. */
 export function getDrawnAuthoredAction(f, expectedAction) {
@@ -496,17 +497,35 @@ export function getSpriteAttachment(f, name, expectedAction) {
 }
 
 export function drawSprite(c, f, frame) {
-  DRAWN.delete(f.spriteSource || f);
-  const candidate = authoredActionView(f, frame, HERO_ART_ACTIONS);
+  const owner = f.spriteSource || f, previous = DRAWN.get(owner);
+  let low = CROUCH_CONTINUATION.get(owner);
+  if (f.state !== 'crouch' || low && f.sf < low.sf) {
+    CROUCH_CONTINUATION.delete(owner); low = null;
+  }
+  if (f.state === 'crouch' && previous?.state === 'attack' &&
+      previous.move?.crouch && previous.item.timeline?.endPosture === 'crouch') low = { action: previous.action, move: previous.move, sf: f.sf };
+  if (low) { low.sf = f.sf; CROUCH_CONTINUATION.set(owner, low); }
+  DRAWN.delete(owner);
+  const candidate = authoredCrouchHoldView(f, low, HERO_ART_ACTIONS) || authoredActionView(f, frame, HERO_ART_ACTIONS);
   const exact = candidate && REG[candidate.item.pack]?.[candidate.animation.name];
   // Request only the exact approved strip. Its loader never borrows another move.
   if (exact && !exact.cv) void loadStrip(exact);
   const selected = selectAuthoredAction(f, candidate, !!exact?.cv);
+  if (selected?.item.timeline?.endPosture === 'crouch') {
+    const crouch = REG[spriteSetId(f)]?.agachar;
+    if (crouch && !crouch.cv && !crouch.failed) void loadStrip(crouch);
+  }
   if (selected) f = selected.fighter;
   const set = REG[spriteSetId(f)];
   if (!set) return false;
-  const a = paiAnimation(f, frame, animFor(f, frame));
-  a.p = spriteProgress(f, a);
+  const a = selected?.holdingCrouch ? { ...selected.animation } : paiAnimation(f, frame, animFor(f, frame));
+  if (!selected?.holdingCrouch) a.p = spriteProgress(f, a);
+  // The simulation correctly resets crouch SF. A recovery that has already
+  // settled low must not replay the legacy standing→crouching descent.
+  if (low && !selected && a.name === 'agachar' && set.agachar?.n) {
+    const n = set.agachar.n, index = Math.min(n - 1, f.ch.spriteCrouchHoldFrame ?? n - 1);
+    a.p = (index + .001) / n;
+  }
   let pick = pickStrip(set, a, f);
   // Enquanto uma tira ainda decodifica, repete o último quadro desenhado em vez
   // de pular para a pose parada ou para o boneco desenhado em código.
@@ -568,7 +587,8 @@ export function drawSprite(c, f, frame) {
   // A delayed decode or alternate palette can retain an older frame; use its
   // metadata rather than the frame requested by the current simulation clock.
   if (!fx && authored && s.id === authored.pack) {
-    DRAWN.set(sampleOwner, { action: s.name, face: f.face, state: f.state, sf: f.sf, move: f.move, index: i, size,
+    DRAWN.set(sampleOwner, { action: selected?.holdingCrouch ? 'agachar' : s.name, sourceAction: s.name,
+      holdingCrouch: !!selected?.holdingCrouch, face: f.face, state: f.state, sf: f.sf, move: f.move, index: i, size,
       nativeLeft: f.face < 0 && !!f.ch.spriteFacingPacks?.left, attachments: authored.attachments, item: authored });
   }
   return true;

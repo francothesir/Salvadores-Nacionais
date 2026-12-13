@@ -6,6 +6,7 @@ import sharp from 'sharp';
 import {HERO_ART_ACTIONS} from '../src/data/hero-art-actions.js';
 import {HEROES} from '../src/data/characters/index.js';
 import {installSpriteDrawCapture} from './lib/sprite-draw-capture.mjs';
+import {locomotionPlan} from './smoke-locomotion-plan.mjs';
 const option=n=>process.argv.find(a=>a.startsWith('--'+n+'='))?.slice(n.length+3);
 const base=option('base'),out=option('output');if(!base||!out)throw Error('Use --base=http://localhost:port --output=evidence-directory');
 await fs.mkdir(out,{recursive:true});
@@ -38,13 +39,15 @@ try{
     a.render();
    },action);
    await p.waitForFunction(({pack,action})=>{__app.render();return __spriteLoadStatus(pack)[action]==='decoded';},{pack,action});
-   const seen=await p.evaluate(({action,cell,width,renderWidth,timeline,cycleFrames,timingMode})=>{
+   const stride=locomotionPlan(HEROES.find(ch=>ch.id===id),action,{frames:80,origin:1000});
+   const seen=await p.evaluate(({action,cell,width,renderWidth,timeline,cycleFrames,timingMode,stride})=>{
     const a=__app,f=a.st.f[0],indices=new Set(),sizes=new Set(),duration=f.move?.total||80;
     const expected=new Set();let layerDraws=0;
     // The first cold episode keeps its original artwork. Sample a fresh
     // presentation owner only after the requested texture has decoded.
-    f.spriteSource={};
+    f.spriteSource={x:f.x};
     for(let sf=0;sf<duration;sf++){
+     if(stride){f.x=stride[sf].x;f.vx=stride[sf].vx;f.spriteSource.x=f.x;}
      f.sf=sf;f.stun=Math.max(0,24-sf);if(action==='pulo'||action==='dano-no-ar')f.vy=36-sf*72/(duration-1);
      if(action==='pulo'&&timingMode==='physics') {
       // Observe the whole authored jump, not only its airborne middle drawings.
@@ -59,7 +62,7 @@ try{
       if(d.layer)layerDraws++;current.add(d.index);indices.add(d.index);sizes.add(d.width+','+d.height);
      }
      if(timeline){
-      const clock=action==='defesa-no-ar'?sf+3:sf;
+      const clock=stride?Math.floor(stride[sf].distanceClock):action==='defesa-no-ar'?sf+3:sf;
       const at=cycleFrames?clock%cycleFrames:Math.min(clock,timeline.sfToDrawing.length-1);
       const index=f.move?.hold?.at===sf&&timeline.hold?timeline.hold.drawings[0]:timeline.sfToDrawing[at];
       expected.add(index);
@@ -67,8 +70,8 @@ try{
      }
     }
     delete f.spriteSource;
-    return {indices:[...indices].sort((a,b)=>a-b),expected:[...expected].sort((a,b)=>a-b),sizes:[...sizes],layerDraws};
-   },{action,cell:meta.height,width:meta.width,renderWidth:768*(authored?.runtimeScale||1),timeline:authored?.timeline,cycleFrames:authored?.cycleFrames,timingMode:authored?.timingMode});
+    return {indices:[...indices].sort((a,b)=>a-b),expected:[...expected].sort((a,b)=>a-b),sizes:[...sizes],layerDraws,...(stride?{travel:stride.at(-1).x-stride[0].x,distanceClocks:stride.map(s=>s.distanceClock)}:{})};
+   },{action,cell:meta.height,width:meta.width,renderWidth:768*(authored?.runtimeScale||1),timeline:authored?.timeline,cycleFrames:authored?.cycleFrames,timingMode:authored?.timingMode,stride});
    const expected=authored?.timeline?seen.expected:Array.from({length:frames},(_,i)=>i).filter(i=>!(id==='dney'&&action==='agachar'&&i===3));
    assert.deepEqual(seen.indices,expected,id+'/'+action);assert.deepEqual(seen.sizes,[Array(2).fill(768*(authored?.runtimeScale||1)).join(',')],id+'/'+action+' fixed destination scale');scenes.push({id,action,frames,pack,...seen});
    if(action==='golpe-blindado')assert.ok(seen.layerDraws>0,id+' armored drawings were observed and composited');

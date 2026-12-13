@@ -31,9 +31,13 @@ Foram gerados 1.235 previews de 128 px por célula, contendo a sequência inteir
 
 O verificador do pacote distingue o poster estático legado do preview animado; verifica a derivação a partir do master original e mantém os limites de alpha e RGB da distribuição. Inventários continuam verificando quantidades e hashes dos atlas originais.
 
+A montagem compacta em Linux no commit `518adeb` validou 3.048 referências e 1.401 derivados, com alpha intacto e erro RGB máximo de 2. O pacote de entrega ocupa 838.490.925 bytes, abaixo do limite de 900.000.000 bytes.
+
+Os smokes de caminhada percorrem posições físicas em vez de alterar apenas o contador SF com o lutador parado. O oráculo mede a distância entre amostras e continua exigindo cada desenho e sua ordem, incluindo os dois lados nativos do Franco.
+
 ## Compatibilidade e validação
 
-- Suíte integrada: **1.242 testes aprovados**, sem falhas ou casos ignorados. Os testes incluem input/hitstop, defesa perfeita, Libera Tudo!, chip/armadura, replay, áudio, qualidade mobile e os novos contratos gráficos.
+- Suíte integrada: **1.280 testes aprovados**, sem falhas ou casos ignorados. Os testes incluem input/hitstop, defesa perfeita, Libera Tudo!, chip/armadura, replay, áudio, qualidade mobile e os novos contratos gráficos.
 - Sete PNGs originais e sete atlas conferidos contra o manifesto aprovado; nenhum master existente foi alterado.
 - Na revisão gráfica anterior: sete arenas, oito layouts de toque, 33 combos, 56 campanhas e 237 capturas de agarrão, incluindo nove duplas com portes variados.
 - Os validadores de geometria retiram backing, zoom e offset da câmera antes de comparar posições físicas. Os seis novos testes cobrem composição direta/offscreen, lado esquerdo, escala, sacudida e rejeição de deslocamento incorreto, além de pack, face, SF, pose e preview inválidos no agarrão.

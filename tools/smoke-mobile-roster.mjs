@@ -24,7 +24,9 @@ try{
   await p.waitForFunction(()=>__stageStatus().ready);
   assert.ok(await p.locator('#mobile-hud').isVisible());
   assert.ok(await p.locator('#mobile-hud').textContent().then(t=>t.includes(scene.hero.name)&&t.includes(scene.foe.name)));
-  const start=await p.evaluate(()=>__app.st.frame);await p.waitForTimeout(100);assert.ok(await p.evaluate(()=>__app.st.frame)>start);
+  const start=await p.evaluate(()=>{window.__rosterMatch=__app.st;return __app.st.frame;});
+  await p.waitForFunction(frame=>__app.st===window.__rosterMatch&&__app.st.frame>frame,start,{timeout:5000,polling:'raf'});
+  assert.ok(await p.evaluate(frame=>__app.st===window.__rosterMatch&&__app.st.frame>frame,start));
   const id=scene.hero.id+'-'+scene.foe.id;
   await p.screenshot({path:`${out}/${id}-portrait.png`});
   await p.setViewportSize({width:844,height:390});await p.waitForTimeout(100);

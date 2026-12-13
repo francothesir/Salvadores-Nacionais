@@ -4,7 +4,7 @@
   "parent": "f1cb4c17153d2eb8e6c36869771a3276022d5ecb",
   "scope": "18 graphical findings integrated while preserving audio, combat, replay and mobile quality",
   "localUnitTests": {
-    "passed": 1242,
+    "passed": 1280,
     "failed": 0,
     "skipped": 0
   },
@@ -18,7 +18,13 @@
     "mobileQualityCases": 4,
     "mobileRenderScale": 0.6,
     "javascriptErrors": 0,
-    "canonicalPreviewColdCases": 14
+    "canonicalPreviewColdCases": 14,
+    "compactSmokeLocal": {
+      "passed": true,
+      "scripts": 7,
+      "environment": "Chrome headless macOS local; external local build with native asset paths and legacy redirect; NOT the optimized compact package",
+      "optimizedPackageCoveredBy": "PR CI"
+    }
   },
   "campaign": {
     "passed": true,
@@ -59,6 +65,21 @@
     "tools/validate-authored-5l-browser.mjs": "42c97e0795115c4c486108329118623d06bffb6e22518cb235e86fb1a8f5e182",
     "tools/lib/motion-preview.mjs": "5adb3dad840bdc3788caed315c39d80732a8c2bd8d05f2c1937d9541db23dfbb",
     "tools/generate-motion-previews-18points.mjs": "1750d252ad589672f833753c2ca4b53a93a5591f14a996cecd796b8ede6921fd",
-    "production/sprites/preview-delivery-18points/manifest.json": "10a0e557daf298aa545df863c84a277a059245eb1de5d8d687fec796852c35f1"
+    "production/sprites/preview-delivery-18points/manifest.json": "10a0e557daf298aa545df863c84a277a059245eb1de5d8d687fec796852c35f1",
+    "tools/smoke-locomotion-plan.mjs": "96d00392f04ffe67ca534be487c85ef29e19bed04a3d09d38e94f6cff3799b5d",
+    "tools/smoke-franco.mjs": "907b6c4cfd4281ba011175ba5d43a74cfb73d78de348a07be285f82f082971fc",
+    "tools/smoke-reviewed-heroes.mjs": "c0a516ddfad6d8e631d99e539909a8085f2fdad79d1ee584b87083751c75f170",
+    "tools/smoke-motion-states.mjs": "39409f5557a6d63110cadb255ef22d99dd92d63612ee0e904fb3c250ec8dd3c5",
+    "tools/smoke-mobile-roster.mjs": "010bd8ac3c819dfeddf39c04753ccfd342810a92a0b9811f60908869e77f3093"
+  },
+  "compactDelivery": {
+    "verifiedBuildCommit": "518adeb318921f33bbb1ab9c81f8ef981d9502fe",
+    "publishedBytes": 838490925,
+    "budgetBytes": 900000000,
+    "checkedReferences": 3048,
+    "optimizedAssets": 1401,
+    "maxRGBError": 2,
+    "alphaChanges": 0,
+    "allDrawingsPreserved": true
   }
 }

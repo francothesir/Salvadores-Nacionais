@@ -1155,6 +1155,16 @@
         "simulated iPhone fallback and fight pause/close/resume"
       ],
       "errors": []
+    },
+    "reviewedHeroArt": {
+      "passed": true,
+      "sequences": 122,
+      "scope": "Chrome headless; native delivery assets; compact encoding verified separately by CI",
+      "checks": [
+        "122 actions: authored cycle wrap, real blockstun offset, full jump phases and dizzy/forward recovery states",
+        "fixed destination scale, native left idles and alternate costumes, eight seconds of real combat for each reviewed hero"
+      ],
+      "errors": []
     }
   }
 }

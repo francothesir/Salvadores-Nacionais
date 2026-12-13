@@ -31,14 +31,14 @@ try{
    const action=file.slice(0,-5),authored=HERO_ART_ACTIONS[id]?.[action]?.right,pack=authored?.pack||id,meta=await sharp('production/sprites/final/'+pack+'/'+file).metadata(),frames=meta.width/meta.height;
    await p.evaluate(action=>{
     const a=__app,f=a.st.f[0],o=a.st.f[1],key=action.replace('golpe-',''),move=f.ch.moves[key];
-    const states={parado:'idle',andar:'walk','andar-tras':'walk',correr:'run',agachar:'crouch',pulo:'air',recuo:'backdash','escape-agarrao':'tech','recuperacao-rolamento':'techroll','defesa-em-pe':'guard','defesa-agachado':'guard','defesa-no-ar':'blockstun','dano-alto':'hitstun','dano-baixo':'hitstun','dano-no-ar':'air_hit',caido:'knockdown',levantar:'wakeup',tonto:'crumple',vitoria:'win'};
+    const states={parado:'idle',andar:'walk','andar-tras':'walk',correr:'run',agachar:'crouch',pulo:'air',recuo:'backdash','escape-agarrao':'tech','recuperacao-rolamento':'techroll','defesa-em-pe':'guard','defesa-agachado':'guard','defesa-no-ar':'blockstun','dano-alto':'hitstun','dano-baixo':'hitstun','dano-no-ar':'air_hit',caido:'knockdown',levantar:'wakeup',tonto:'dizzy',vitoria:'win'};
     a.st.phase='fight';a.st.freeze=0;a.st.ents=[];a.fx.parts=[];a.fx.pops=[];a.fx.big=null;a.fx.banner=null;a.fx.shake=0;a.fx.flash=0;
     Object.assign(o,{x:1900,y:0,state:'idle',sf:0,move:null,moveKey:null});
-    Object.assign(f,{x:1000,y:['pulo','defesa-no-ar','dano-no-ar'].includes(action)?260:0,vy:0,vx:action==='andar-tras'?-5:5,face:1,alt:false,state:move?'attack':states[action],sf:0,stun:24,move:move||null,moveKey:move?key:null,hitstop:0,holdT:0,crouchBlock:['dano-baixo','defesa-agachado'].includes(action),airGuard:false,comboHits:2});
+    Object.assign(f,{x:1000,y:['pulo','defesa-no-ar','dano-no-ar'].includes(action)?260:0,vy:0,vx:action==='andar-tras'?-5:5,face:1,alt:false,state:move?'attack':states[action],sf:0,stun:24,move:move||null,moveKey:move?key:null,hitstop:0,holdT:0,crouchBlock:['dano-baixo','defesa-agachado'].includes(action),airGuard:false,rollDir:1,sj:false,comboHits:2});
     a.render();
    },action);
    await p.waitForFunction(({pack,action})=>{__app.render();return __spriteLoadStatus(pack)[action]==='decoded';},{pack,action});
-   const seen=await p.evaluate(({action,cell,width,renderWidth,timeline})=>{
+   const seen=await p.evaluate(({action,cell,width,renderWidth,timeline,cycleFrames,timingMode})=>{
     const a=__app,f=a.st.f[0],indices=new Set(),sizes=new Set(),duration=f.move?.total||80;
     const expected=new Set();let layerDraws=0;
     // The first cold episode keeps its original artwork. Sample a fresh
@@ -46,6 +46,12 @@ try{
     f.spriteSource={};
     for(let sf=0;sf<duration;sf++){
      f.sf=sf;f.stun=Math.max(0,24-sf);if(action==='pulo'||action==='dano-no-ar')f.vy=36-sf*72/(duration-1);
+     if(action==='pulo'&&timingMode==='physics') {
+      // Observe the whole authored jump, not only its airborne middle drawings.
+      if(sf<4)Object.assign(f,{state:'prejump',sf,y:0,vy:0});
+      else if(sf<duration-3)Object.assign(f,{state:'air',sf:sf-4,y:260,vy:36-(sf-4)*72/(duration-8)});
+      else Object.assign(f,{state:'land',sf:sf-(duration-3),y:0,vy:0,landFrames:3});
+     }
      window.__heroDraws=[];window.__heroCompositedLayers.clear();a.render();
      const current=new Set();
      for(const d of __heroDraws)if(d.cell===cell&&d.sourceWidth===width&&Math.abs(d.width-renderWidth)<.001){
@@ -53,14 +59,16 @@ try{
       if(d.layer)layerDraws++;current.add(d.index);indices.add(d.index);sizes.add(d.width+','+d.height);
      }
      if(timeline){
-      const index=f.move?.hold?.at===sf&&timeline.hold?timeline.hold.drawings[0]:timeline.sfToDrawing[Math.min(sf,timeline.sfToDrawing.length-1)];
+      const clock=action==='defesa-no-ar'?sf+3:sf;
+      const at=cycleFrames?clock%cycleFrames:Math.min(clock,timeline.sfToDrawing.length-1);
+      const index=f.move?.hold?.at===sf&&timeline.hold?timeline.hold.drawings[0]:timeline.sfToDrawing[at];
       expected.add(index);
       if(current.size!==1||!current.has(index))throw Error(action+' SF '+sf+' should draw '+index+', got '+[...current]);
      }
     }
     delete f.spriteSource;
     return {indices:[...indices].sort((a,b)=>a-b),expected:[...expected].sort((a,b)=>a-b),sizes:[...sizes],layerDraws};
-   },{action,cell:meta.height,width:meta.width,renderWidth:768*(authored?.runtimeScale||1),timeline:authored?.timeline});
+   },{action,cell:meta.height,width:meta.width,renderWidth:768*(authored?.runtimeScale||1),timeline:authored?.timeline,cycleFrames:authored?.cycleFrames,timingMode:authored?.timingMode});
    const expected=authored?.timeline?seen.expected:Array.from({length:frames},(_,i)=>i).filter(i=>!(id==='dney'&&action==='agachar'&&i===3));
    assert.deepEqual(seen.indices,expected,id+'/'+action);assert.deepEqual(seen.sizes,[Array(2).fill(768*(authored?.runtimeScale||1)).join(',')],id+'/'+action+' fixed destination scale');scenes.push({id,action,frames,pack,...seen});
    if(action==='golpe-blindado')assert.ok(seen.layerDraws>0,id+' armored drawings were observed and composited');

@@ -20,13 +20,17 @@ O transporte limita concorrência, reserva capacidade para desenhos essenciais e
 
 Workers têm fila e prazo de decodificação. Um worker sem resposta é encerrado, trabalhos pendentes são liberados e o caminho principal pode entregar o bitmap nativo. Resultados tardios são descartados e seus bitmaps fechados. Cancelar ou trocar a seleção impede que a geração antiga reative sprites.
 
+O cache protege a ação demandada e o corpo realmente visível, inclusive enquanto a próxima animação aguarda. Conclusões opcionais não expulsam o corpo atual e o limite de memória não aumenta. Uma falha de aquecimento em segundo plano permite uma única nova rodada quando o jogador demanda aquela ação; falha persistente dessa rodada não reinicia a cada render.
+
+A primeira CI desta atualização encontrou um timeout de atlas nativo na bateria de heróis. O mesmo bundle passou nas 122 ações localmente, por isso a causa exata daquela ocorrência não foi presumida. Regressões separadas reproduziram falhas concretas de recência/evicção e promoção de prioridade no cache, que foram corrigidas. A bateria registra agora checkpoints e o diagnóstico do atlas em caso de erro, mantendo o prazo e a exigência de arte nativa.
+
 O versus exige desenho nativo ou preview próprio da face correta de cada lutador, além de arena pintada ou poster atual. Prefere a preparação completa e permite fallback válido após cinco segundos. Se os desenhos essenciais não estiverem disponíveis, o prazo de 20 segundos termina em uma tela com **Tentar novamente** e **Voltar**; o relógio sozinho não libera a luta. Diagnósticos preservam falhas persistentes. Imagens, fontes e decodificação de cenários também têm limites e recuperação.
 
 `tools/qa-asset-recovery.mjs` injeta 503, worker sem resposta, falha persistente e cancelamento. Verifica recuperação nativa, erro recuperável, retentativa pelo botão e avanço do mesmo combate. As respostas HTTP injetadas ficam separadas de falhas inesperadas.
 
 ## Reprodução
 
-Validação local: **1.355 testes unitários aprovados**, sem falhas ou casos ignorados; **17 cenários de toque/layout**, **quatro cenários de recuperação de carregamento** e regressão raster em **15 combinações** aprovados. Capturas do céu foram repetidas com a arena nativa pronta, incluindo a câmera exata da emenda anterior. A primeira captura ainda usando poster e a primeira tentativa de oráculo de diagnóstico ficaram preservadas como histórico, sem serem apresentadas como prova nativa ou execução final aprovada.
+Validação local: **1.365 testes unitários aprovados**, sem falhas ou casos ignorados; **17 cenários de toque/layout**, **quatro cenários de recuperação de carregamento** e regressão raster em **15 combinações** aprovados. As 122 ações de heróis também passaram com os atlas nativos após a correção de cache. Capturas do céu foram repetidas com a arena nativa pronta, incluindo a câmera exata da emenda anterior. A primeira captura ainda usando poster e a primeira tentativa de oráculo de diagnóstico ficaram preservadas como histórico, sem serem apresentadas como prova nativa ou execução final aprovada.
 
 ```sh
 npm test

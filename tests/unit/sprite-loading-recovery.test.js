@@ -41,3 +41,31 @@ test('an explicit native retry retains a valid preview and rejects stale complet
  const native=images.images.filter(i=>i.url==='retry-native').at(-1);native.onload();await Promise.all([old,retry]);assert.deepEqual(decodedSpriteNames(id),['parado']);
  assert.ok(spriteLoadingDiagnostics().transport.maxConcurrent<=6);
 });
+
+test('a background warm failure cannot poison the first real demand, which gets one bounded recovery episode',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});let healthy=false;
+ const images=fixture(t,()=>healthy?'ready':'error');const id='warm-demand-recovery';
+ await registerSprites(id,{andar:'warm-failed-native'},options);
+ const warming=prepareSprites([id],['andar']);await flush();t.mock.timers.tick(250);await flush();t.mock.timers.tick(1000);await warming;
+ assert.equal(images.requests.filter(s=>s==='warm-failed-native').length,3);
+ healthy=true;assert.equal(hasSpriteStrip(id,'andar'),false);await flush();assert.equal(hasSpriteStrip(id,'andar'),true);
+ assert.equal(images.requests.filter(s=>s==='warm-failed-native').length,4,'first real demand must have its own finite request episode');
+});
+test('a failed first demand after warm failure remains failed across renders instead of retrying endlessly',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});const images=fixture(t,()=> 'error');const id='warm-demand-still-failed';
+ await registerSprites(id,{andar:'still-failed-native'},options);
+ const warming=prepareSprites([id],['andar']);await flush();t.mock.timers.tick(250);await flush();t.mock.timers.tick(1000);await warming;
+ assert.equal(images.requests.filter(s=>s==='still-failed-native').length,3);
+ hasSpriteStrip(id,'andar');await flush();t.mock.timers.tick(250);await flush();t.mock.timers.tick(1000);await flush();
+ assert.equal(images.requests.filter(s=>s==='still-failed-native').length,6);
+ for(let i=0;i<20;i++)assert.equal(hasSpriteStrip(id,'andar'),false);await flush();assert.equal(images.requests.filter(s=>s==='still-failed-native').length,6);
+});
+
+test('demanding an in-flight warm request adopts its bounded attempt instead of gaining endless extra episodes',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});let first=true;
+ const images=fixture(t,()=>first?'hold':'error'),id='adopted-warm-request';
+ await registerSprites(id,{andar:'adopted-native'},options);
+ const warming=prepareSprites([id],['andar']);await flush();assert.equal(hasSpriteStrip(id,'andar'),false);
+ first=false;images.images.find(img=>img.url==='adopted-native').onerror();await flush();t.mock.timers.tick(250);await flush();t.mock.timers.tick(1000);await warming;
+ for(let i=0;i<20;i++)assert.equal(hasSpriteStrip(id,'andar'),false);await flush();assert.equal(images.requests.filter(s=>s==='adopted-native').length,3,'the real demand already participated in the failed three-attempt episode');
+});

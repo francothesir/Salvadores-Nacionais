@@ -47,3 +47,14 @@ test('a stalled worker falls back to a decoded main-thread body without declarin
  t.mock.timers.tick(8000);await flush();await preparing;
  const summary=spriteReadiness(['worker-fallback']);assert.equal(summary.ready,true);assert.equal(summary.packs[0].native,true);assert.ok(summary.packs[0].errors.some(e=>e.code==='worker-timeout'));
 });
+
+test('a warm fetch promoted before completion enters the decoder as essential without cloning its priority callback',async t=>{
+ const workers=install(t);let finishFetch,priority='background';
+ globalThis.fetch=async url=>{if(url.endsWith('/promoted'))await new Promise(resolve=>finishFetch=resolve);return {ok:true,blob:async()=>new Blob(['unchanged']),arrayBuffer:async()=>new ArrayBuffer(0)};};
+ const first=decodeStripOffThread('first'),second=decodeStripOffThread('second');await flush();
+ const promoted=decodeStripOffThread('promoted',{priority,getPriority:()=>priority});
+ const background=decodeStripOffThread('background',{priority:'background'});await flush();
+ priority='essential';finishFetch();await flush();workers[0].complete(0);await flush();
+ assert.ok(workers[0].messages[2].url.endsWith('/promoted'));assert.equal('getPriority' in workers[0].messages[2],false,'callbacks never enter worker structured-clone payload');
+ workers[0].complete(1);await flush();workers[0].complete(2);workers[0].complete(3);await Promise.all([first,second,promoted,background]);
+});

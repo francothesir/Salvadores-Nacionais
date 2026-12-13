@@ -215,9 +215,9 @@ export function promoteSpriteDecode(url) {
 async function decode(url,options={}) {
   if(!spriteWorkerAvailable())throw Object.assign(Error('worker'),{code:'worker'});
   const absolute=url.startsWith('data:')?url:new URL(url,document.baseURI).href;
-  const {signal,timeoutMs=8000,priority='essential',fetchOptions,...art}=options;
+  const {signal,timeoutMs=8000,priority='essential',fetchOptions,getPriority,...art}=options;
   const blob=await fetchAssetBlob(absolute,{...fetchOptions,signal,priority});
-  return call({type:'strip',url:absolute,blob,...art},[],{signal,timeoutMs,priority});
+  return call({type:'strip',url:absolute,blob,...art},[],{signal,timeoutMs,priority:getPriority?.()||priority});
 }
 /** Same alpha/key-out/material contract; only transport and scheduling changed. */
 export function decodeStripOffThread(url,{strength=0,keyOut=false,...options}={}) {

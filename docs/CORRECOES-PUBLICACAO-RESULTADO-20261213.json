@@ -9,7 +9,7 @@
   "simulationChanged": false,
   "approvedMasterAssetsChanged": false,
   "localUnitTests": {
-    "passed": 1355,
+    "passed": 1365,
     "failed": 0,
     "skipped": 0
   },
@@ -31,7 +31,7 @@
   "constantFPSCertified": false,
   "sha256": {
     ".github/workflows/compact-site.yml": "4f50c4137065f0b111c044afaffdfc7caf4175f1cbf2da66bd99249fce28d1ff",
-    "src/main.js": "65e1e56dea5a23da40ed7ae84a77bb5d6a953e6fe83f4d6de6dbd0204de8c9ee",
+    "src/main.js": "9da0aed42849ac9bd9d04d7bc2e02d9fcb18fe5fe28338e204bdb63cdb1951e8",
     "src/render/asset-loading.js": "290a0f29d964da443a302f4c564046ae72cf2d5e2657d26b35a4c6618f741275",
     "src/render/belem-sky.js": "1a1529f7bcbcf4ef1ac1d9f58ebdb3f3cf0e83ad0b19d847975d21b681e63f81",
     "src/render/belem-stage.js": "d26a365b01d3100887651b24b5b7f1256ee7643542d812e5b25466713acb2ee5",
@@ -39,8 +39,8 @@
     "src/render/fight-camera.js": "9025e4f9ab03212022e6e8824629c90a47bf8afea5bf94b846f5012a42d670a9",
     "src/render/fx.js": "e4130346e632c81baf7d7a133bdbb7f6dd32edf46e503d5d31b7931a411e1a12",
     "src/render/persistent-image.js": "a3530fe375eba4a8b3d51b98f3db264cc36630517639e022632adf08642ebe16",
-    "src/render/sprite-worker.js": "d4b2ab2aeced268c8bcd50e00147a45bc15d5e2fa2b0fbc9de49e14f87cfa058",
-    "src/render/sprites.js": "911f7f68d0f1329ade910185b90f498921a862de8312d24e711e517131fda3a8",
+    "src/render/sprite-worker.js": "bf0f119fce3e882ebe4bcda37b94804b0ae08b740c77c96c8219b1511216fb70",
+    "src/render/sprites.js": "f2f471133656275af8c4d971d68e3770904fa596a885d2e0f797015ac9ed7f4b",
     "src/render/stage-packs.js": "0d3a178f5dfa0218de405c790aff7773b76f21e9b17910904dc92c7603f65345",
     "src/render/stage-posters.js": "387243c7087016582e7c87f6d74c76813c2c68287554bfeb267f84230300eb81",
     "src/ui/app.js": "8c905bccb53545f045be7bfd33e12db4c1df3f4c9f955932cdc0b585ec1801b1",
@@ -58,12 +58,25 @@
     "tests/unit/published-landscape-layout.test.js": "c95ec5d535beb192b9a48701cc6ea6f64059a5b8b82d4de8ccfce60b311f8dda",
     "tests/unit/qa-camera-normalization.test.js": "41722f71032336693a13c173dc524d2a5ea5fa18c7b76767539f7f3a4d328ec8",
     "tests/unit/revision-stability.test.js": "01e4f0fed0f46b414d471d1edc1cd11d4e8d261c7abaec6ebc97471b186e041d",
-    "tests/unit/sprite-loading-recovery.test.js": "f85b340923a3b4c045d2dc30637a1c1c2ecf845923275a4a0216ef439aca33c0",
-    "tests/unit/sprite-worker-loading.test.js": "895289550b09f2f556a51d28b3a0a897c20bef8322b94eb928f8b738b9d5e63b",
+    "tests/unit/sprite-cache-completion.test.js": "df685c6193a36a988ed61a1b80dc5e41c6065c298bc901d12f5a76d12c909a09",
+    "tests/unit/sprite-loading-recovery.test.js": "96b3f18232c71f2011ce78309e02be27bea5d0470e8dca6167e9cf1c39290a80",
+    "tests/unit/sprite-worker-loading.test.js": "9d287c75729c30c684e83adf0fcc530217b71aabbe81a5117c9a4b06612d020f",
     "tests/unit/stage-request-retry.test.js": "61c67c4c258c621da0bb8305854f9cd81cd503c376bc6b1171485045a54ba6ac",
     "tools/qa-asset-recovery.mjs": "a9fbef469157059ed966776034289d68a8930104e67e4a7743d94f77a976f1e1",
     "tools/qa-touch-safe-arena.mjs": "d36b53f03a93a542d5cd5f060c6e5bd69960f38a2279d0994b21d446c03557b6",
     "tools/smoke-compact-site.mjs": "f143c6aa5d3aacbd30697ea43c85f7e372463d327ee0e31b7a959c17ca06b757",
+    "tools/smoke-reviewed-heroes.mjs": "adac767bb939ae69cc4f287367a4130982511c74ec9f4e4304a4eed68b99eb80",
     "tools/validate-authored-attacks-browser.mjs": "4a4a9b6b18b92f1e72451a2c4fd27b2386cdb17d4e27e233d7392dc1dcf159fe"
+  },
+  "cacheRegression": {
+    "cases": 6,
+    "passed": 6,
+    "sameCasesAgainstFirstCandidate": {
+      "passed": 0,
+      "failed": 6
+    },
+    "nativeHeroActionsAfterFix": 122,
+    "firstCIStatus": "failed native atlas wait; exact occurrence not reproduced locally",
+    "diagnosticAssertionsRelaxed": false
   }
 }

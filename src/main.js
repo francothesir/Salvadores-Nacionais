@@ -1,7 +1,7 @@
 import { spritePresentationStatus } from './render/sprites.js';
 import { createApp } from './ui/app.js';
 import { createDevices } from './ui/devices.js';
-import { registerSprites, spriteLoadStatus } from './render/sprites.js';
+import { registerSprites, spriteLoadStatus, spriteLoadingDiagnostics } from './render/sprites.js';
 import { loadStagePosters, stagePosterStatus } from './render/stage-posters.js';
 import { loadBelemStage, belemStageStatus, expectBelemStage } from './render/belem-stage.js';
 import { configureStageAudio, stageAudioStatus, sfx } from './ui/audio.js';
@@ -91,6 +91,7 @@ if(window.__COMIC_UI)void comicUiLoaded().then(()=>prewarmPixelArt([...HEROES,..
 
 // Sprites embutidos pelo empacotador (production/sprites/final). ?sprites=off força o manequim.
 window.__spriteLoadStatus = spriteLoadStatus;
+window.__spriteLoadingDiagnostics = spriteLoadingDiagnostics;
 const packs = q.get('sprites') === 'off' ? {} : window.__SPRITES || {};
 const belemPack = (window.__STAGEPACKS || {}).belem;
 window.__stageStatus = belemStageStatus;

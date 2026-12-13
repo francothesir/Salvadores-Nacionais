@@ -4,6 +4,8 @@ import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {installSpriteDrawCapture} from './lib/sprite-draw-capture.mjs';
+import franco from '../src/data/characters/franco.js';
+import {locomotionPlan} from './smoke-locomotion-plan.mjs';
 const out=process.env.FRANCO_ARTIFACT_DIR;
 if(!out)throw Error('Set FRANCO_ARTIFACT_DIR to the temporary art/evidence directory.');
 await mkdir(out,{recursive:true});
@@ -33,21 +35,25 @@ try{
    f.res.finale=false;a.render();
   },{face,action});
   await p.waitForFunction(({pack,action})=>{window.__app.render();return window.__spriteLoadStatus(pack)[action]==='decoded';},{pack,action});
-  const sample=await p.evaluate(action=>{
+  const stride=locomotionPlan(franco,action,{frames:franco.spriteCycleFrames[action],face});
+  const sample=await p.evaluate(({action,stride,cycle})=>{
    const a=window.__app,f=a.st.f[0],baseState=f.state,seen=new Set(),size=new Set();let draws=0,layerDraws=0;
    const duration=f.move?.total||({parado:80,andar:36,'andar-tras':36,correr:24,agachar:13,pulo:60,recuo:22,'escape-agarrao':21,'recuperacao-rolamento':25,'defesa-em-pe':13,'defesa-agachado':13,'defesa-no-ar':13,'dano-alto':25,'dano-baixo':25,'dano-no-ar':49,caido:19,levantar:15,tonto:63,vitoria:37}[action]);
+   f.spriteSource={x:f.x};
    for(let sf=0;sf<duration;sf++){
     f.sf=sf;f.state=baseState;f.stun=Math.max(0,24-sf);
+    if(stride){f.x=stride[sf].x;f.vx=stride[sf].vx;f.spriteSource.x=f.x;}
     if(action==='dano-no-ar')f.vy=24-sf;
     if(action==='pulo'){if(sf<4){f.state='prejump';f.y=0;}else if(sf<57){f.state='air';f.y=260;f.vy=36-(sf-4)*72/52;}else{f.state='land';f.y=0;f.sf=sf-57;f.landFrames=3;}}
     window.__francoDraws=[];window.__francoCompositedLayers.clear();a.render();
     for(const d of window.__francoDraws){
      if(d.layer&&!window.__francoCompositedLayers.has(d.layer))throw Error(action+' body layer never reached the game canvas');
-     if(d.sourceWidth===9216){seen.add(d.index);draws++;if(d.layer)layerDraws++;}size.add(d.width+','+d.height);
+     if(d.sourceWidth===9216){if(stride&&d.index!==Math.floor((stride[sf].distanceClock%cycle)/cycle*12))throw Error(action+' distance-based drawing mismatch at SF'+sf);seen.add(d.index);draws++;if(d.layer)layerDraws++;}size.add(d.width+','+d.height);
     }
    }
-   return{indices:[...seen].sort((a,b)=>a-b),sizes:[...size],draws,layerDraws};
-  },action);
+   delete f.spriteSource;
+   return{indices:[...seen].sort((a,b)=>a-b),sizes:[...size],draws,layerDraws,...(stride?{travel:stride.at(-1).x-stride[0].x,distanceClocks:stride.map(s=>s.distanceClock)}:{})};
+  },{action,stride,cycle:franco.spriteCycleFrames[action]});
   assert.deepEqual(sample.indices,Array.from({length:12},(_,i)=>i),pack+'/'+action+' uses every authored drawing');assert.equal(sample.sizes.length,1,action+' fixed size');assert.ok(sample.draws>0);
   if(action==='golpe-blindado')assert.ok(sample.layerDraws>0,pack+' armored drawings were observed and composited');
   scenes.push({pack,action,...sample});

@@ -1,3 +1,4 @@
+import { drawFighterShadow, bodyCompression } from './scene-presentation.js';
 import { drawChupetinhaAttack } from './chupetinha-art.js';
 import {drawZanataAttack,drawZanataStatus} from './zanata-art.js';
 import { SYS } from '../data/system.js';
@@ -376,7 +377,7 @@ function withGlow(c, f, tint, draw) {
  * @param {object} f lutador
  * @param {number} frame quadro global (para animações cíclicas)
  */
-export function drawFighter(c, f, frame) {
+export function drawFighter(c, f, frame, options = {}) {
   const ch = f.ch;
   const col = ch.colors;
   const { pose, flip, tint } = poseFor(f, frame);
@@ -384,16 +385,18 @@ export function drawFighter(c, f, frame) {
   const gy = SYS.GROUND_Y;
   const shake = f.hitstop > 0 && ['hitstun', 'air_hit', 'crumple', 'blockstun', 'ko'].includes(f.state) ? (frame % 2 ? 5 : -5) : 0;
 
-  // sombra (cópias falsas do Laranjão não têm sombra: é a pista para achar o verdadeiro)
-  if (!f.ghost) {
-    c.fillStyle = 'rgba(10,5,15,.38)';
-    c.beginPath();
-    c.ellipse(f.x, gy + 6, 105 - Math.min(50, f.y * 0.12), 16, 0, 0, Math.PI * 2);
-    c.fill();
-  }
+  // Height/pose-aware contact shadow; false clones retain their intentional clue.
+  drawFighterShadow(c, f, options.presentation);
 
   c.save();
-  c.translate(f.x + shake, gy - f.y);
+  const presentation = options.presentation;
+  c.translate((presentation?.x ?? f.x) + shake, gy - (presentation?.y ?? f.y));
+  if (presentation) {
+    c.translate(0, presentation.pivotY || 0);
+    c.rotate(presentation.rotation || 0);
+    c.scale(presentation.scaleX ?? 1, presentation.scaleY ?? 1);
+    c.translate(0, -(presentation.pivotY || 0));
+  }
   c.scale(f.face * (flip && !((ch.spriteStatePhases || ch.spriteProfile === 'ten-frame' || ch.spriteProfile === 'twelve-frame') && hasSprites(ch.id)) ? -1 : 1), 1);
   const look = ch.look;
   const sleeve = look.sleeves === 'long' ? col.top : null;
@@ -403,7 +406,7 @@ export function drawFighter(c, f, frame) {
 
   const drawBody = (c) => {
     drawZanataStatus(c, f, frame);
-    const sprite = drawSprite(c, f, frame) || drawLaranjaoIdleFallback(c, f, frame);
+    const sprite = drawSprite(c, f, frame, options.presentation) || drawLaranjaoIdleFallback(c, f, frame);
     if (!sprite) {
     hair(c, J, ch, false);
     // braço e perna de trás
@@ -444,7 +447,12 @@ export function drawFighter(c, f, frame) {
   };
   // Brilho de armadura/atordoamento: um único desfoque sobre o corpo inteiro. Com
   // shadowBlur direto, cada membro do boneco ganhava o próprio desfoque (~30 por quadro).
+  c.save();
+  if (options.lighting && 'filter' in c) c.filter = options.lighting.filter;
+  const compression = bodyCompression(f);
+  c.scale(compression.x, compression.y);
   const sprite = tint ? withGlow(c, f, tint, drawBody) : drawBody(c);
+  c.restore();
 
   // rastro do golpe; as novas tiras usam os efeitos separados de tinta.
   if (sprite) drawMajisStatus(c, f, frame);

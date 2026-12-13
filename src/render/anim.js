@@ -10,6 +10,7 @@
  */
 import { SYS } from '../data/system.js';
 import { djaboTransformAnimation } from './djabo-timing.js';
+import { locomotionClock } from './locomotion-clock.js';
 
 export const CELL = 768; // tamanho da célula do guia, em pixels
 export const FOOT = { x: 0.5, y: 700 / 768 }; // ponto do pé dentro da célula
@@ -69,6 +70,10 @@ const byVy = (list, vy) => {
  * @returns {{name: string, index: number}}
  */
 export function animFor(f, frame) {
+  if(f.spriteThrowPose){const a=f.spriteThrowPose;return{name:a.name,index:a.index,p:(a.index+.001)/a.frames};}
+  // A held fighter braces their arms at the grip instead of replaying a punch
+  // reaction. Pair positioning/lift belongs to throw-presentation.js only.
+  if (f.state === 'thrown') return { name: 'dano-baixo', index: 1, p: .38, gripped: true };
   if (f.ch?.spriteProfile === 'twelve-frame') {
     const transformation = djaboTransformAnimation(f);
     if (transformation) return transformation;
@@ -80,9 +85,10 @@ export function animFor(f, frame) {
   const A = STATE_ANIMS;
   // p: progresso de 0 a 1 dentro da tira, para tiras com outro número de quadros
   const cyc = (name) => {
-    const clock = f.ch?.spriteLocalCycles ? Math.max(0,f.sf||0) : frame;
+    const mobile = ['walk','run','dash','rush','runstop','backdash'].includes(f.state);
+    const clock = mobile ? locomotionClock(f) : f.ch?.spriteLocalCycles ? Math.max(0,f.sf||0) : frame;
     const t = clock / (A[name].cycle * A[name].frames.length);
-    return { name, index: Math.floor(clock / A[name].cycle) % A[name].frames.length, p: t - Math.floor(t), loop: true };
+    return { name, index: Math.floor(clock / A[name].cycle) % A[name].frames.length, p: t - Math.floor(t), loop: true, ...(mobile ? {clock} : {}) };
   };
   const one = (name, index = 0) => {
     const len = A[name] ? A[name].frames.length : 1;

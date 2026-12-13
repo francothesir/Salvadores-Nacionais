@@ -20,7 +20,7 @@ const base=new URL('../../',import.meta.url);
 const manifest=JSON.parse(readFileSync(new URL('production/sprites/source/pai-fujao-v1/runtime-manifest.json',base)));
 test('Pai has 40 complete six-frame strips and 20 separate alpha FX, without aliases', async () => {
   const required = [...Object.keys(STATE_ANIMS), 'reacao-tornozeleira', 'furia-paterna', ...Object.keys(pai.moves).map(k => 'golpe-' + k), ...pai.spriteTurboMoves.map(k => 'golpe-' + k + '-turbo')].sort();
-  const files = readdirSync(new URL('production/sprites/final/pai-fujao', base)).map(f => f.replace('.webp', '')).sort();
+  const files = readdirSync(new URL('production/sprites/final/pai-fujao', base)).filter(f=>!f.startsWith('__first-')).map(f => f.replace('.webp', '')).sort();
   assert.deepEqual(files, required); assert.equal(files.length, 40); assert.equal(pai.spriteAlias, undefined);
   assert.deepEqual(readdirSync(new URL('production/sprites/final/pai-fujao-fx', base)).map(f=>f.replace('.webp','')).sort(), manifest.effects.map(a=>a.name).sort());
   assert.ok([...manifest.sequences,...manifest.effects].every(a=>a.frames.length===6));

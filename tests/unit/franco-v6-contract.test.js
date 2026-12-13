@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import sharp from 'sharp';
+import {createMotionPreview} from '../../tools/lib/motion-preview.mjs';
 import franco from '../../src/data/characters/franco.js';
 import {STATE_ANIMS} from '../../src/render/anim.js';
 import {spriteLoadOptions} from '../../src/render/sprite-profile.js';
@@ -21,9 +22,15 @@ test('Franco runtime contains the exact approved 88 body strips and eighteen eff
   assert.deepEqual((await fs.readdir(dir)).filter(n=>n.endsWith('.webp')&&!n.startsWith('__first-')).map(n=>n.slice(0,-5)).sort(),names);
   assert.equal(spriteSetId({ch:franco,face:direction==='right'?1:-1}),pack);
   for(const e of entries){
-   const b=await fs.readFile(new URL(e.action+'.webp',dir)),m=await sharp(b).metadata(),first=await fs.readFile(new URL('__first-'+e.action+'.webp',dir)),p=await sharp(first).metadata();
-   assert.equal(sha(b),e.webpSha256,e.action);assert.equal(sha(first),e.firstSha256,e.action);
-   assert.equal(m.width,9216);assert.equal(m.height,768);assert.ok(m.hasAlpha);assert.equal(p.width,768);assert.equal(p.height,768);assert.ok(p.hasAlpha);
+   const b=await fs.readFile(new URL(e.action+'.webp',dir)),m=await sharp(b).metadata(),preview=await fs.readFile(new URL('__first-'+e.action+'.webp',dir)),p=await sharp(preview).metadata();
+   assert.equal(sha(b),e.webpSha256,e.action);
+   // The approved native first drawing is unchanged. __first- now contains a
+   // complete bounded animation preview, not the previous 768px static poster.
+   const approvedFirst=await sharp(b).extract({left:0,top:0,width:768,height:768}).webp({lossless:true,effort:5}).toBuffer();
+   assert.equal(sha(approvedFirst),e.firstSha256,e.action+' approved first drawing');
+   const expectedPreview=(await createMotionPreview(b)).bytes;
+   assert.equal(sha(preview),sha(expectedPreview),e.action+' complete preview derived from approved pixels');
+   assert.equal(m.width,9216);assert.equal(m.height,768);assert.ok(m.hasAlpha);assert.equal(p.width,128*12);assert.equal(p.height,128);assert.ok(p.hasAlpha);
    assert.deepEqual(e.foot,[384,700]);assert.equal(e.frames,12);assert.equal(new Set(e.frameSha256).size,12);
    assert.equal(e.status,'approved');assert.ok(e.visualReview.reviewedAt);
    for(const d of e.drawings){assert.equal(d.scale,.86);assert.equal(d.source.clipped,false);assert.ok(d.placement[0]>=0&&d.placement[1]>=0&&d.placement[0]+d.placement[2]<=768&&d.placement[1]+d.placement[3]<=768);if(e.action==='parado')assert.ok(d.placement[3]>=500);}

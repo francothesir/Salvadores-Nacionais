@@ -1,5 +1,6 @@
 import { ptext, ptextWidth } from '../render/retro-ui.js';
 import { SYS } from '../data/system.js';
+import { captureCombatInput } from './devices.js';
 import { createMobileHud } from './mobile-hud.js';
 import { lessonPrompt, TOUCH_LESSON_KEYS } from './lessons.js';
 const BUTTONS = [['G','DEFESA','tb-g'],['S','ESPECIAL','tb-s'],['X','SUPER','tb-x'],['L','LEVE','tb-l'],['M','MÉDIO','tb-m'],['H','FORTE','tb-h'],['T','AGARRAR','tb-t']];
@@ -15,9 +16,9 @@ export function createTouch(devices, root = document.body) {
   root.append(wrap); const syncHud = createMobileHud(wrap); devices.touch = {};
   const superButton = wrap.querySelector('[data-k="X"]');
   const active = new Map(); let padPointer = null, app = null;
-  const set = (key, value) => { if (value && !devices.touch[key]) devices.pressed[key] = true; devices.touch[key] = value; };
+  const set = (key, value, capture = true) => { if (value && !devices.touch[key]) devices.pressed[key] = true; devices.touch[key] = value; if (capture) captureCombatInput(devices); };
   const keys = key => key === 'question' ? ['G','T'] : [key];
-  const reset = () => { active.clear(); devices.touch = {}; padPointer = null; wrap.querySelectorAll('.on').forEach(el=>el.classList.remove('on')); wrap.querySelector('#knob').style.transform=''; };
+  const reset = () => { active.clear(); devices.touch = {}; captureCombatInput(devices); padPointer = null; wrap.querySelectorAll('.on').forEach(el=>el.classList.remove('on')); wrap.querySelector('#knob').style.transform=''; };
   const orientation = () => {
     if (!app) return;
     reset();
@@ -51,7 +52,7 @@ export function createTouch(devices, root = document.body) {
   const pad=wrap.querySelector('#dpad'),knob=wrap.querySelector('#knob');
   const dirs=e=>{
     const r=pad.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2),len=Math.hypot(dx,dy),on=len>.22,nx=on?dx/len:0,ny=on?dy/len:0;
-    set('left',nx<-.38);set('right',nx>.38);set('up',ny<-.38);set('down',ny>.38);
+    set('left',nx<-.38,false);set('right',nx>.38,false);set('up',ny<-.38,false);set('down',ny>.38,false);captureCombatInput(devices);
     knob.style.transform=`translate(${nx*Math.min(1,len)*32}%, ${ny*Math.min(1,len)*32}%)`;
   };
   pad.addEventListener('pointerdown',e=>{if(padPointer!==null||wrap.dataset.live!=='true')return;e.preventDefault();padPointer=e.pointerId;pad.setPointerCapture(e.pointerId);dirs(e);});
@@ -76,7 +77,8 @@ export function createTouch(devices, root = document.body) {
     if(wasLive&&!live)reset();wasLive=live;
     if(wrap.dataset.live!==String(live))wrap.dataset.live=String(live);
     syncHud(app);
-    const ready=!!app.st&&app.st.f[0].super>=SYS.SUPER.stock;
+    const fighter=app.st?.f[0];
+    const ready=!!fighter&&(fighter.super>=SYS.SUPER.max||fighter.super>=SYS.SUPER.stock&&(!fighter.ch.mech?.canStart||fighter.ch.mech.canStart(app.st,fighter,'SA1')));
     if(ready!==lastReady){lastReady=ready;superButton.classList.toggle('ready',ready);
       superButton.setAttribute('aria-label',ready?'Super disponível':'Super: carregue a barra atacando');}
     document.documentElement.classList.toggle('left-handed',app.preferences.leftHanded);

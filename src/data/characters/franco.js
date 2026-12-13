@@ -34,7 +34,7 @@ const moves = {
   c2: mv({ name: 'Voadora Nacional', startup: 12, active: 8, recovery: 14, box: bx(20, 60, 240, 210), dmg: 900, launch: [9, 16], anim: ['prejump', 'jKick'],
     motion: [{ from: 6, to: 20, vx: 14 }, { from: 6, to: 8, vy: 19 }], flags: { landEnds: true, landRecovery: 10 }, tags: ['mid', 'advance'] }),
   SA1: mv({ name: 'Libera Tudo!', btn: 'X', startup: 9, active: 20, recovery: 38, anim: ['superWind', 'burst'], fx: 'burst', cost: { super: 1000 },
-    hits: [{ from: 10, to: 12, box: bx(-240, 0, 480, 500), dmg: 700, hitstun: 30, launch: [0, 10] }, { from: 22, to: 26, box: bx(-320, 0, 640, 620), dmg: 1300, launch: [12, 28], kd: 'hard' }],
+    hits: [{ from: 10, to: 12, box: bx(-240, 0, 480, 500), dmg: 700, hitstun: 30, launch: [0, 22] }, { from: 22, to: 26, box: bx(-320, 0, 640, 620), dmg: 1300, launch: [12, 28], kd: 'hard' }],
     inv: [{ from: 1, to: 14, type: 'all' }], tags: ['super'] }),
   // Pinta o adversário com o pincel e joga ele para dentro de uma tela.
   SA3: mv({ name: 'Obra-Prima', btn: 'X', startup: 10, active: 52, recovery: 40, anim: ['castWind', 'flurry'], fx: 'paint', cost: { super: 3000 },

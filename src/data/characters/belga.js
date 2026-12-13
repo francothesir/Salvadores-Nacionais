@@ -52,10 +52,9 @@ export default {
   walkF: 6.8, walkB: 5.2, jumpScale: 1, hpScale: 1.05,
   moves,
   // Qual tira do kit de sprites cada animação usa (production/sprites/final/belga)
-  // Reuso explícito de socos existentes, todos com apoio no chão.
-  // Pending indica ausência de tira exclusiva por chave; não são desenhos inéditos.
-  spriteAlias: { 'golpe-6H': 'golpe-6S', 'golpe-4H': 'golpe-2H', 'golpe-5LL': 'golpe-c2', 'golpe-5LLL': 'golpe-2H' },
-  spritePending: ['golpe-6H', 'golpe-4H', 'golpe-5LL', 'golpe-5LLL'],
+  // Cruzado, Gancho Curto e finais da sequência têm desenhos exclusivos.
+  spriteAlias: {},
+  spritePending: [],
   spriteProfile: 'six-frame', spriteScale: 0.7631, spriteRecovery: true,
   spriteStatePhases: true, spritePhasedMoves: Object.keys(moves),
   spriteHitFrames: { c1: [2, 4] },

@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import belga from '../../src/data/characters/belga.js';
+import { FIGHTER_EXCLUSIVE_ART } from '../../src/data/fighter-exclusive-art.js';
 import { STATE_ANIMS, animFor, moveArtWindow } from '../../src/render/anim.js';
 import { spriteProgress } from '../../src/render/sprite-timing.js';
 import { belgaEntityArt, belgaAttackArt } from '../../src/render/belga-art.js';
@@ -14,14 +15,22 @@ import { fight } from './helpers.js';
 
 const frame = f => Math.floor(spriteProgress(f, animFor(f, 0)) * 6);
 test('Belga has dedicated six-frame art for every state and move', async () => {
-  // golpes com arte pendente usam uma tira existente pelo spriteAlias
+  // Keep the approved base kit and verify the four new independent action sheets.
   const pending = belga.spritePending || [];
+  const exclusive = FIGHTER_EXCLUSIVE_ART.belga;
+  assert.deepEqual(pending,[]);
+  assert.deepEqual(Object.keys(exclusive).sort(),['golpe-4H','golpe-5LL','golpe-5LLL','golpe-6H']);
   assert.deepEqual(Object.keys(belga.spriteAlias).sort(), [...pending].sort());
-  const required = [...Object.keys(STATE_ANIMS), ...Object.keys(belga.moves).map(k => 'golpe-' + k)].filter(n => !pending.includes(n)).sort();
+  const required = [...Object.keys(STATE_ANIMS), ...Object.keys(belga.moves).map(k => 'golpe-' + k)].filter(n => !pending.includes(n)&&!exclusive[n]).sort();
   const folder = new URL('../../production/sprites/final/belga/', import.meta.url);
-  const files = readdirSync(folder).map(f => f.replace('.webp', '')).sort();
+  const files = readdirSync(folder).filter(f=>f.endsWith('.webp')&&!f.startsWith('__first-')).map(f => f.replace('.webp', '')).sort();
   assert.deepEqual(files, required);
   for (const n of pending) assert.ok(files.includes(belga.spriteAlias[n]), n);
+  for(const [name,a]of Object.entries(exclusive)){
+    const webp=await sharp(new URL(`../../production/sprites/final/${a.pack}/${a.strip}.webp`,import.meta.url).pathname).metadata();
+    assert.deepEqual([webp.format,webp.width,webp.height,webp.hasAlpha],['webp',4608,768,true],name);
+    assert.equal(a.frames,6);assert.equal(a.timeline.nativeDrawingCount,6);
+  }
   const root = new URL('../../', import.meta.url);
   const manifest = JSON.parse(readFileSync(new URL('production/sprites/source/belga-v2/manifest.json', root)));
   assert.equal(manifest.sequences.length, 40); assert.equal(manifest.effects.length, 8);

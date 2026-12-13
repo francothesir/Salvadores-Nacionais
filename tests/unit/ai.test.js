@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { HEROES, ALL } from '../../src/data/characters/index.js';
 import { createMatch, step } from '../../src/core/match.js';
 import { createBrain, aiInput } from '../../src/core/ai.js';
+import { startMove } from '../../src/core/fighter.js';
 import { SYS } from '../../src/data/system.js';
 
 const hero = (id) => HEROES.find((h) => h.id === id);
@@ -68,4 +69,19 @@ test('a dificuldade sobe nos dois sentidos: nível da CPU e dano contra heróis'
   assert.ok(D[1].dmg[1] > D[0].dmg[1], 'Normal: CPU bate mais que no Fácil');
   for (const d of D) assert.ok(d.bossDmg, `${d.name}: dano contra chefes definido`);
   assert.ok(Object.values(ALL).filter((c) => c.boss).length === 7);
+});
+
+test('M’Dep CPU spends Embalo by issuing a real different special after a confirmed hit',()=>{
+ const st=createMatch({chars:[ALL.mdep,ALL.franco],seed:3});st.phase='fight';st.f[0].x=1000;st.f[1].x=1200;
+ const f=st.f[0];startMove(st,f,'5S');f.sf=12;f.connected='hit';f.res.embalo=1;
+ const brain=createBrain(2);brain.comboRoll=0;
+ for(let i=0;i<35&&f.moveKey==='5S';i++)step(st,aiInput(st,0,brain));
+ assert.equal(f.moveKey,'6S');assert.equal(f.res.embalo,0);
+});
+test('CPU can jump toward the visible safe lane after its reaction delay, without reading boss resources',()=>{
+ const st=createMatch({chars:[ALL.franco,ALL.djabo],seed:3});st.phase='fight';st.f[0].x=400;
+ st.ents=[{owner:1,kind:'chao-fogo',life:200,x:500,w:800},{owner:1,kind:'chao-fogo',life:200,x:2000,w:1000}];
+ const brain=createBrain(2);brain.fireSeen=10;
+ const input=aiInput(st,0,brain);assert.equal(input.x,1);assert.equal(input.y,1);
+ assert.equal(st.f[1].res.safe,null);
 });

@@ -194,9 +194,9 @@ for(const item of attackCatalog().filter(i=>i.id==='dney'&&['5S','6S','4S','jS']
   assert.equal(r.trace.find(row=>row.fighters[0].state==='attack').fighters[0].moveKey,'click');assert.equal(r.trace.flatMap(row=>row.events).filter(e=>e.t==='spawn').length,0);
   assert.ok(r.trace.flatMap(row=>row.events).some(e=>e.t==='pop'&&e.str==='SEM BALA!'));
 });
-for(const face of [1,-1])for(const ammo of [0,1])test(`[empty-super] dney/SA1/${face}/ammo${ammo}: super spends stock but only available bullets spawn`,()=>{
+for(const face of [1,-1])for(const ammo of [0,1])test(`[empty-super] dney/SA1/${face}/ammo${ammo}: empty ammunition preserves stock; available bullets determine shots`,()=>{
   const r=coreAttackOracle({id:'dney',key:'SA1',face,gap:180,setup:{ammo,super:3000},followTicks:140});
-  assert.equal(r.trace[0].fighters[0].super,2000);assert.equal(r.trace.flatMap(row=>row.events).filter(e=>e.t==='spawn').length,ammo);
+  assert.equal(r.trace[0].fighters[0].super,ammo===0?3000:2000);assert.equal(r.trace.flatMap(row=>row.events).filter(e=>e.t==='spawn').length,ammo);
 });
 for(const id of ['majis','chapuh','dney'])for(const face of [1,-1])test(`[held-2L-core] ${id}/${face}: keep down through recovery, then release`,()=>{
   const st=fixture(id,face,1000),trace=[];actuate(st,attackRecipe(id,'2L',face),logicalInput(),trace);

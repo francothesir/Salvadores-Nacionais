@@ -1,0 +1,1229 @@
+{
+  "version": 1,
+  "date": "2026-12-12",
+  "generator": "Built-in image_gen; reference-preserving six native drawings per action",
+  "canvas": {
+    "cellWidth": 768,
+    "cellHeight": 768,
+    "frames": 6,
+    "atlasColumns": 6,
+    "atlasRows": 1,
+    "foot": {
+      "x": 384,
+      "y": 700
+    }
+  },
+  "import": "Technical alpha remap: <=64 becomes0; >=240 becomes255; linear alpha between64 and240, RGB cleared when alpha0. Uniform 1.5x export from512px source cells. Source first-frame sole center defines fixed horizontal origin; each planted sole aligned to700. No source-pose duplication or interpolation.",
+  "facing": "Independent right-facing source; runtime mirror follows the existing Belga/Mdep facing contract. No asymmetrical weapon added.",
+  "actions": [
+    {
+      "ch": "mdep",
+      "key": "6H",
+      "file": "exec-771ea11c-e789-4f9a-a231-d219fbc69f82.png",
+      "name": "Cruzado",
+      "contact": [
+        3
+      ],
+      "pack": "mdep-exclusive-20261212",
+      "strip": "golpe-6H",
+      "frames": 6,
+      "cellSize": 768,
+      "runtimeScale": 0.831123,
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "contactDrawings": [
+          3
+        ],
+        "hitWindows": [
+          [
+            13,
+            16
+          ]
+        ],
+        "endPosture": "stand",
+        "nativeDrawingCount": 6,
+        "interpolatedDrawings": 0
+      },
+      "provenance": "production/sprites/source/correcao-18-20261212/manifest.json",
+      "source": "production/sprites/source/correcao-18-20261212/originals/mdep-golpe-6H-original.png",
+      "sourceSha256": "a26329fccbef7022415be8e5564a481408940d1a5fa9d76bf9d8a828533a7592",
+      "runtime": "production/sprites/final/mdep-exclusive-20261212/golpe-6H.webp",
+      "runtimeSha256": "20360051d658598169c1b7dd20480fb4115c64f24103c0657289cc3f17b0fa47",
+      "sourceFrames": [
+        {
+          "bounds": {
+            "l": 164,
+            "t": 90,
+            "r": 338,
+            "b": 466,
+            "count": 39011
+          },
+          "technicalTranslation": {
+            "dx": 8,
+            "dy": 1
+          },
+          "sha256": "ff92520638caac9e2291620a4a2ac5ccb85261b1cf84a2a8123c560f9eb6ffc2"
+        },
+        {
+          "bounds": {
+            "l": 138,
+            "t": 93,
+            "r": 343,
+            "b": 466,
+            "count": 43004
+          },
+          "technicalTranslation": {
+            "dx": 8,
+            "dy": 1
+          },
+          "sha256": "1868de9e32cbd5d554e8a36e52286ed2e5a146de3cda15859090df17a65120a0"
+        },
+        {
+          "bounds": {
+            "l": 126,
+            "t": 91,
+            "r": 345,
+            "b": 466,
+            "count": 40640
+          },
+          "technicalTranslation": {
+            "dx": 8,
+            "dy": 1
+          },
+          "sha256": "14342319f5b8160e72c441db2652c5d6591ec8818bf09f7366afaee4be4ff8ee"
+        },
+        {
+          "bounds": {
+            "l": 128,
+            "t": 90,
+            "r": 422,
+            "b": 466,
+            "count": 41446
+          },
+          "technicalTranslation": {
+            "dx": 8,
+            "dy": 1
+          },
+          "sha256": "cbf7c75839d950760af6990433de11bb7b9755711533d4e21c6d1167676813ae"
+        },
+        {
+          "bounds": {
+            "l": 135,
+            "t": 90,
+            "r": 344,
+            "b": 465,
+            "count": 41653
+          },
+          "technicalTranslation": {
+            "dx": 8,
+            "dy": 3
+          },
+          "sha256": "cf094cb64fa76190f716a266a612bd1a4048f36a1cfb2a9d285b28ec84264f8c"
+        },
+        {
+          "bounds": {
+            "l": 159,
+            "t": 90,
+            "r": 344,
+            "b": 466,
+            "count": 40262
+          },
+          "technicalTranslation": {
+            "dx": 8,
+            "dy": 1
+          },
+          "sha256": "1b4544baeac45d99ead75fa8c24a0da2faa280234ecdf2034dc1079833263701"
+        }
+      ],
+      "review": {
+        "anatomy": "six full-body poses inspected; no extra limbs",
+        "identity": "approved idle sheet used as image_gen reference",
+        "motion": "distinct preparation, contact and recovery; double jab has two native contact drawings",
+        "static": "Passed: decoded atlas dimensions, alpha, all six unique frames, sole and470px guard scale; qa-export.json",
+        "inGame": "pending integration and review by coordinator",
+        "browserPreview": "Passed: technical 60Hz timeline preview, right and mirrored left, light/dark backgrounds; qa-browser.json. Does not certify gameplay."
+      },
+      "promptFile": "production/sprites/source/correcao-18-20261212/prompts.json"
+    },
+    {
+      "ch": "mdep",
+      "key": "4H",
+      "file": "exec-336395ea-fdc5-4228-a66a-3b430d7022ed.png",
+      "name": "Upper de Esquerda",
+      "contact": [
+        3
+      ],
+      "pack": "mdep-exclusive-20261212",
+      "strip": "golpe-4H",
+      "frames": 6,
+      "cellSize": 768,
+      "runtimeScale": 0.820244,
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "contactDrawings": [
+          3
+        ],
+        "hitWindows": [
+          [
+            9,
+            13
+          ]
+        ],
+        "endPosture": "stand",
+        "nativeDrawingCount": 6,
+        "interpolatedDrawings": 0
+      },
+      "provenance": "production/sprites/source/correcao-18-20261212/manifest.json",
+      "source": "production/sprites/source/correcao-18-20261212/originals/mdep-golpe-4H-original.png",
+      "sourceSha256": "761e7cbabb139c80d0c2e108d98ca8aaf6ba69068a2cff3b293c8b4a32e91899",
+      "runtime": "production/sprites/final/mdep-exclusive-20261212/golpe-4H.webp",
+      "runtimeSha256": "7a85e87daad468d726376fa744833108a715454dec0c76f8e703224836b4abf4",
+      "sourceFrames": [
+        {
+          "bounds": {
+            "l": 162,
+            "t": 89,
+            "r": 347,
+            "b": 470,
+            "count": 40614
+          },
+          "technicalTranslation": {
+            "dx": 0,
+            "dy": -5
+          },
+          "sha256": "afa9ba62ebe1b8023ebf8bda6053714910dd68ac3e0a1d97a54202734fb4ded3"
+        },
+        {
+          "bounds": {
+            "l": 147,
+            "t": 140,
+            "r": 345,
+            "b": 470,
+            "count": 39513
+          },
+          "technicalTranslation": {
+            "dx": 0,
+            "dy": -5
+          },
+          "sha256": "61ee86b8d257066561891ba4c01be0f92de16b21e52f878835006fe49c43f22d"
+        },
+        {
+          "bounds": {
+            "l": 149,
+            "t": 93,
+            "r": 345,
+            "b": 470,
+            "count": 40172
+          },
+          "technicalTranslation": {
+            "dx": 0,
+            "dy": -5
+          },
+          "sha256": "6e4f2df4e711b7b55cc2c3845fcfeca8dd4c81268c7e620da3557c1cff8a6d0b"
+        },
+        {
+          "bounds": {
+            "l": 128,
+            "t": 60,
+            "r": 348,
+            "b": 470,
+            "count": 45079
+          },
+          "technicalTranslation": {
+            "dx": 0,
+            "dy": -5
+          },
+          "sha256": "0798b8254f5363991ebe34afd9501db5a927ffacb2811b142b3f97ad3a74d186"
+        },
+        {
+          "bounds": {
+            "l": 135,
+            "t": 87,
+            "r": 346,
+            "b": 470,
+            "count": 42086
+          },
+          "technicalTranslation": {
+            "dx": 0,
+            "dy": -5
+          },
+          "sha256": "b95b8e1d7d3c797292a2a5245cedc47e7ed283b7ba1f1522eeb5b3860f5c681d"
+        },
+        {
+          "bounds": {
+            "l": 162,
+            "t": 89,
+            "r": 346,
+            "b": 470,
+            "count": 40455
+          },
+          "technicalTranslation": {
+            "dx": 0,
+            "dy": -5
+          },
+          "sha256": "fd9cc26a7cb1dd5087688f443f69cda97d696ea30ef911cb1954dd89bf11a6ad"
+        }
+      ],
+      "review": {
+        "anatomy": "six full-body poses inspected; no extra limbs",
+        "identity": "approved idle sheet used as image_gen reference",
+        "motion": "distinct preparation, contact and recovery; double jab has two native contact drawings",
+        "static": "Passed: decoded atlas dimensions, alpha, all six unique frames, sole and470px guard scale; qa-export.json",
+        "inGame": "pending integration and review by coordinator",
+        "browserPreview": "Passed: technical 60Hz timeline preview, right and mirrored left, light/dark backgrounds; qa-browser.json. Does not certify gameplay."
+      },
+      "promptFile": "production/sprites/source/correcao-18-20261212/prompts.json"
+    },
+    {
+      "ch": "mdep",
+      "key": "4M",
+      "file": "exec-b585ff0d-b9a0-49a2-bf1c-89646d421e0b.png",
+      "name": "Jab Duplo",
+      "contact": [
+        1,
+        3
+      ],
+      "pack": "mdep-exclusive-20261212",
+      "strip": "golpe-4M",
+      "frames": 6,
+      "cellSize": 768,
+      "runtimeScale": 0.779436,
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "contactDrawings": [
+          1,
+          3
+        ],
+        "hitWindows": [
+          [
+            7,
+            8
+          ],
+          [
+            12,
+            14
+          ]
+        ],
+        "endPosture": "stand",
+        "nativeDrawingCount": 6,
+        "interpolatedDrawings": 0
+      },
+      "provenance": "production/sprites/source/correcao-18-20261212/manifest.json",
+      "source": "production/sprites/source/correcao-18-20261212/originals/mdep-golpe-4M-original.png",
+      "sourceSha256": "0cd24530bbcf15a03b0d4575607b5149f6bb04798724abe93581d3f7abd67fba",
+      "runtime": "production/sprites/final/mdep-exclusive-20261212/golpe-4M.webp",
+      "runtimeSha256": "bb325ced74938f39d0eef214a1548f9558bb5bcc6c92a22f37dfa5bb2ea51b46",
+      "sourceFrames": [
+        {
+          "bounds": {
+            "l": 147,
+            "t": 74,
+            "r": 335,
+            "b": 475,
+            "count": 43098
+          },
+          "technicalTranslation": {
+            "dx": 20,
+            "dy": -12
+          },
+          "sha256": "bf96fa30e082ba9cdf756dc0dd9dc5c523ef33cae90d6c3c0ddf0bbaeb3b97ca"
+        },
+        {
+          "bounds": {
+            "l": 136,
+            "t": 74,
+            "r": 407,
+            "b": 474,
+            "count": 47514
+          },
+          "technicalTranslation": {
+            "dx": 20,
+            "dy": -11
+          },
+          "sha256": "504fd30721dec4ec6d5af21cb9dca569133dd906e5fe6254ef347cef48b13343"
+        },
+        {
+          "bounds": {
+            "l": 142,
+            "t": 74,
+            "r": 331,
+            "b": 475,
+            "count": 43654
+          },
+          "technicalTranslation": {
+            "dx": 20,
+            "dy": -12
+          },
+          "sha256": "c192fbb948383c0faa37c5711a3a34fcd16db02d683514c456441ea9a6903767"
+        },
+        {
+          "bounds": {
+            "l": 107,
+            "t": 76,
+            "r": 442,
+            "b": 475,
+            "count": 50794
+          },
+          "technicalTranslation": {
+            "dx": 20,
+            "dy": -12
+          },
+          "sha256": "53b83141a8ff7d17b2ee229fb2e3c71934f178af8289ab5fd8e17a2e4646772b"
+        },
+        {
+          "bounds": {
+            "l": 125,
+            "t": 75,
+            "r": 341,
+            "b": 475,
+            "count": 46631
+          },
+          "technicalTranslation": {
+            "dx": 20,
+            "dy": -12
+          },
+          "sha256": "fcfb5f444dd9ab92691fdae28f7ca2e0224c495d05ad7de72afe2b9bd61fdcbf"
+        },
+        {
+          "bounds": {
+            "l": 140,
+            "t": 74,
+            "r": 337,
+            "b": 475,
+            "count": 44576
+          },
+          "technicalTranslation": {
+            "dx": 20,
+            "dy": -12
+          },
+          "sha256": "b2c3c154f7afd2f2c6737beefa45225a22969b66d9d7986e7d5ebf4e78faa0d1"
+        }
+      ],
+      "review": {
+        "anatomy": "six full-body poses inspected; no extra limbs",
+        "identity": "approved idle sheet used as image_gen reference",
+        "motion": "distinct preparation, contact and recovery; double jab has two native contact drawings",
+        "static": "Passed: decoded atlas dimensions, alpha, all six unique frames, sole and470px guard scale; qa-export.json",
+        "inGame": "pending integration and review by coordinator",
+        "browserPreview": "Passed: technical 60Hz timeline preview, right and mirrored left, light/dark backgrounds; qa-browser.json. Does not certify gameplay."
+      },
+      "promptFile": "production/sprites/source/correcao-18-20261212/prompts.json"
+    },
+    {
+      "ch": "belga",
+      "key": "6H",
+      "file": "exec-0b594c3e-feb1-486c-a30b-a10f7019e7b5.png",
+      "name": "Cruzado de Alcance",
+      "contact": [
+        3
+      ],
+      "pack": "belga-exclusive-20261212",
+      "strip": "golpe-6H",
+      "frames": 6,
+      "cellSize": 768,
+      "runtimeScale": 0.753205,
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "contactDrawings": [
+          3
+        ],
+        "hitWindows": [
+          [
+            18,
+            21
+          ]
+        ],
+        "endPosture": "stand",
+        "nativeDrawingCount": 6,
+        "interpolatedDrawings": 0
+      },
+      "provenance": "production/sprites/source/correcao-18-20261212/manifest.json",
+      "source": "production/sprites/source/correcao-18-20261212/originals/belga-golpe-6H-original.png",
+      "sourceSha256": "8af10e7d42fd60d62d3f00c8b32ef2c80f3241d8edabf8dc2e78d97919d5a993",
+      "runtime": "production/sprites/final/belga-exclusive-20261212/golpe-6H.webp",
+      "runtimeSha256": "94cdfd21ae12746994b1b7a89bf4cb689c5b46e2bb70a1873ed72ef02d5ed9a2",
+      "sourceFrames": [
+        {
+          "bounds": {
+            "l": 153,
+            "t": 55,
+            "r": 348,
+            "b": 470,
+            "count": 52004
+          },
+          "technicalTranslation": {
+            "dx": 8,
+            "dy": -5
+          },
+          "sha256": "3ddb3e5b86ec284de90ec76a9d6dadc23b00c98896cebcbf916c46b7d7808859"
+        },
+        {
+          "bounds": {
+            "l": 122,
+            "t": 57,
+            "r": 361,
+            "b": 470,
+            "count": 58138
+          },
+          "technicalTranslation": {
+            "dx": 8,
+            "dy": -5
+          },
+          "sha256": "d1fd96e92b853337767fe29d58fef17729ac6a34ac3e8b34aab2b4c8250e8431"
+        },
+        {
+          "bounds": {
+            "l": 71,
+            "t": 64,
+            "r": 429,
+            "b": 469,
+            "count": 60035
+          },
+          "technicalTranslation": {
+            "dx": 8,
+            "dy": -3
+          },
+          "sha256": "196af50e712b6e2efa70cb4f619920df524736107db030a064f4d8ccc0ed7913"
+        },
+        {
+          "bounds": {
+            "l": 69,
+            "t": 61,
+            "r": 474,
+            "b": 473,
+            "count": 61389
+          },
+          "technicalTranslation": {
+            "dx": 8,
+            "dy": -9
+          },
+          "sha256": "3ac3a0934bec902f2622f3f277634f3b353d078faeb46470c58bf732a193ba73"
+        },
+        {
+          "bounds": {
+            "l": 84,
+            "t": 56,
+            "r": 421,
+            "b": 471,
+            "count": 62575
+          },
+          "technicalTranslation": {
+            "dx": 8,
+            "dy": -6
+          },
+          "sha256": "398334e1e7c4b6da1107c305607be868b95aa6d4174c88dbc44b8c254b6354f9"
+        },
+        {
+          "bounds": {
+            "l": 146,
+            "t": 54,
+            "r": 368,
+            "b": 469,
+            "count": 54206
+          },
+          "technicalTranslation": {
+            "dx": 8,
+            "dy": -3
+          },
+          "sha256": "f2dfb577a6eddcfa998048d54e1f48259140f93d5cec79b6f86112c0a470d9cd"
+        }
+      ],
+      "review": {
+        "anatomy": "six full-body poses inspected; no extra limbs",
+        "identity": "approved idle sheet used as image_gen reference",
+        "motion": "distinct preparation, contact and recovery; double jab has two native contact drawings",
+        "static": "Passed: decoded atlas dimensions, alpha, all six unique frames, sole and470px guard scale; qa-export.json",
+        "inGame": "pending integration and review by coordinator",
+        "browserPreview": "Passed: technical 60Hz timeline preview, right and mirrored left, light/dark backgrounds; qa-browser.json. Does not certify gameplay."
+      },
+      "promptFile": "production/sprites/source/correcao-18-20261212/prompts.json"
+    },
+    {
+      "ch": "belga",
+      "key": "4H",
+      "file": "exec-6dc7df38-1a19-46e4-9502-ba70abc00190.png",
+      "name": "Gancho Curto",
+      "contact": [
+        3
+      ],
+      "pack": "belga-exclusive-20261212",
+      "strip": "golpe-4H",
+      "frames": 6,
+      "cellSize": 768,
+      "runtimeScale": 0.749601,
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "contactDrawings": [
+          3
+        ],
+        "hitWindows": [
+          [
+            9,
+            13
+          ]
+        ],
+        "endPosture": "stand",
+        "nativeDrawingCount": 6,
+        "interpolatedDrawings": 0
+      },
+      "provenance": "production/sprites/source/correcao-18-20261212/manifest.json",
+      "source": "production/sprites/source/correcao-18-20261212/originals/belga-golpe-4H-original.png",
+      "sourceSha256": "bc1e279f12e0f6038197527243541fd04fec80bdd9563c46594f4087fe86ec94",
+      "runtime": "production/sprites/final/belga-exclusive-20261212/golpe-4H.webp",
+      "runtimeSha256": "48da466c61e25d9c0dc1b9bdf5523bd29c23ceb69d8a7084aed0d1aba71464c0",
+      "sourceFrames": [
+        {
+          "bounds": {
+            "l": 157,
+            "t": 51,
+            "r": 356,
+            "b": 468,
+            "count": 51857
+          },
+          "technicalTranslation": {
+            "dx": -1,
+            "dy": -2
+          },
+          "sha256": "d56a206ebc1bf039067dab87fd0ce17f387751d852ae0d89802de264ab02b5eb"
+        },
+        {
+          "bounds": {
+            "l": 147,
+            "t": 71,
+            "r": 355,
+            "b": 468,
+            "count": 53421
+          },
+          "technicalTranslation": {
+            "dx": -1,
+            "dy": -2
+          },
+          "sha256": "ff68feac1c9bdaaa8b50a7e47aa9d27903736c563fb18622c0c4d4528af1d936"
+        },
+        {
+          "bounds": {
+            "l": 145,
+            "t": 50,
+            "r": 352,
+            "b": 468,
+            "count": 51392
+          },
+          "technicalTranslation": {
+            "dx": -1,
+            "dy": -2
+          },
+          "sha256": "bff1aeed94661f49a1c0ea68527ee5bcc83e18ac3458338510d95f3e3f92755c"
+        },
+        {
+          "bounds": {
+            "l": 151,
+            "t": 51,
+            "r": 355,
+            "b": 469,
+            "count": 49149
+          },
+          "technicalTranslation": {
+            "dx": -1,
+            "dy": -3
+          },
+          "sha256": "802d5fe1b9ed064a7b6260207a8b5e814c47fc2ef7285ee2f6c2e5185658de64"
+        },
+        {
+          "bounds": {
+            "l": 147,
+            "t": 50,
+            "r": 356,
+            "b": 467,
+            "count": 52243
+          },
+          "technicalTranslation": {
+            "dx": -1,
+            "dy": 0
+          },
+          "sha256": "2c249ee78364c4cbab59e516d75f3ca9a2cf408bb1ff05a7788bfe72c817d4b9"
+        },
+        {
+          "bounds": {
+            "l": 158,
+            "t": 52,
+            "r": 356,
+            "b": 468,
+            "count": 52247
+          },
+          "technicalTranslation": {
+            "dx": -1,
+            "dy": -2
+          },
+          "sha256": "e8d5455debe6e46b133f94f4659c73b97b21c062b825f71a8af3743e03c8e6d2"
+        }
+      ],
+      "review": {
+        "anatomy": "six full-body poses inspected; no extra limbs",
+        "identity": "approved idle sheet used as image_gen reference",
+        "motion": "distinct preparation, contact and recovery; double jab has two native contact drawings",
+        "static": "Passed: decoded atlas dimensions, alpha, all six unique frames, sole and470px guard scale; qa-export.json",
+        "inGame": "pending integration and review by coordinator",
+        "browserPreview": "Passed: technical 60Hz timeline preview, right and mirrored left, light/dark backgrounds; qa-browser.json. Does not certify gameplay."
+      },
+      "promptFile": "production/sprites/source/correcao-18-20261212/prompts.json"
+    },
+    {
+      "ch": "belga",
+      "key": "5LL",
+      "file": "exec-ed0b1b11-06d6-478d-8ae9-29fed389d7af.png",
+      "name": "Golpe no Corpo",
+      "contact": [
+        3
+      ],
+      "pack": "belga-exclusive-20261212",
+      "strip": "golpe-5LL",
+      "frames": 6,
+      "cellSize": 768,
+      "runtimeScale": 0.74426,
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "contactDrawings": [
+          3
+        ],
+        "hitWindows": [
+          [
+            8,
+            10
+          ]
+        ],
+        "endPosture": "stand",
+        "nativeDrawingCount": 6,
+        "interpolatedDrawings": 0
+      },
+      "provenance": "production/sprites/source/correcao-18-20261212/manifest.json",
+      "source": "production/sprites/source/correcao-18-20261212/originals/belga-golpe-5LL-original.png",
+      "sourceSha256": "f1fc56923e5acbe051d4ea61865a934200c7049b99b980aea77b1aba58fd4396",
+      "runtime": "production/sprites/final/belga-exclusive-20261212/golpe-5LL.webp",
+      "runtimeSha256": "59bb4ca333c3e5b356c9b1ba20257bc754e05f8fe6deb7b881c91a657c8bd645",
+      "sourceFrames": [
+        {
+          "bounds": {
+            "l": 157,
+            "t": 51,
+            "r": 358,
+            "b": 471,
+            "count": 52863
+          },
+          "technicalTranslation": {
+            "dx": -3,
+            "dy": -6
+          },
+          "sha256": "adb8246831552fd88aa84d8ac1e9c742ed45a963a3f2efb8da0736df37ea970a"
+        },
+        {
+          "bounds": {
+            "l": 128,
+            "t": 90,
+            "r": 363,
+            "b": 473,
+            "count": 54484
+          },
+          "technicalTranslation": {
+            "dx": -3,
+            "dy": -9
+          },
+          "sha256": "da4ffdca3f24e3bca8099c3d32aa4cf0ce5d13c5b62b80048ab6b4481393bf69"
+        },
+        {
+          "bounds": {
+            "l": 121,
+            "t": 94,
+            "r": 373,
+            "b": 472,
+            "count": 53835
+          },
+          "technicalTranslation": {
+            "dx": -3,
+            "dy": -8
+          },
+          "sha256": "1748460e43ea5fe11ccc6291cca24c793610b7c6e24722138c157fb34dc5b13e"
+        },
+        {
+          "bounds": {
+            "l": 120,
+            "t": 105,
+            "r": 437,
+            "b": 472,
+            "count": 55532
+          },
+          "technicalTranslation": {
+            "dx": -3,
+            "dy": -8
+          },
+          "sha256": "bcc9fb28fec4af2d2177c9992190cf4bc49d1b8a699e0f601d3647d404a6eba9"
+        },
+        {
+          "bounds": {
+            "l": 130,
+            "t": 74,
+            "r": 361,
+            "b": 471,
+            "count": 57759
+          },
+          "technicalTranslation": {
+            "dx": -3,
+            "dy": -6
+          },
+          "sha256": "185eff5df0d79418f39869381bbe12dc2af1cda84b35b57e3d916212868bc3d6"
+        },
+        {
+          "bounds": {
+            "l": 153,
+            "t": 51,
+            "r": 362,
+            "b": 471,
+            "count": 56115
+          },
+          "technicalTranslation": {
+            "dx": -3,
+            "dy": -6
+          },
+          "sha256": "0a793ab6828d9fa1944b201adc0762355a77d081c7d6a7d761c905c8e9e7e500"
+        }
+      ],
+      "review": {
+        "anatomy": "six full-body poses inspected; no extra limbs",
+        "identity": "approved idle sheet used as image_gen reference",
+        "motion": "distinct preparation, contact and recovery; double jab has two native contact drawings",
+        "static": "Passed: decoded atlas dimensions, alpha, all six unique frames, sole and470px guard scale; qa-export.json",
+        "inGame": "pending integration and review by coordinator",
+        "browserPreview": "Passed: technical 60Hz timeline preview, right and mirrored left, light/dark backgrounds; qa-browser.json. Does not certify gameplay."
+      },
+      "promptFile": "production/sprites/source/correcao-18-20261212/prompts.json"
+    },
+    {
+      "ch": "belga",
+      "key": "5LLL",
+      "file": "exec-925dfaa1-e877-4649-bd0a-a5ccc07664f0.png",
+      "name": "Gancho Final",
+      "contact": [
+        3
+      ],
+      "pack": "belga-exclusive-20261212",
+      "strip": "golpe-5LLL",
+      "frames": 6,
+      "cellSize": 768,
+      "runtimeScale": 0.762368,
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "contactDrawings": [
+          3
+        ],
+        "hitWindows": [
+          [
+            13,
+            17
+          ]
+        ],
+        "endPosture": "stand",
+        "nativeDrawingCount": 6,
+        "interpolatedDrawings": 0
+      },
+      "provenance": "production/sprites/source/correcao-18-20261212/manifest.json",
+      "source": "production/sprites/source/correcao-18-20261212/originals/belga-golpe-5LLL-original.png",
+      "sourceSha256": "8a30fa6e93b448142991dd2f2d7b005cf4e8e4bc770f99a0a5040311add1173f",
+      "runtime": "production/sprites/final/belga-exclusive-20261212/golpe-5LLL.webp",
+      "runtimeSha256": "3fcae6f9ffd325315a003c379fdace792f20a0fbb929c63d9cccf5a16e2e596c",
+      "sourceFrames": [
+        {
+          "bounds": {
+            "l": 159,
+            "t": 57,
+            "r": 351,
+            "b": 467,
+            "count": 49836
+          },
+          "technicalTranslation": {
+            "dx": 2,
+            "dy": 0
+          },
+          "sha256": "3df825e526f7de4b47eabcd7ba6f65c978a9a634efb19af471666aeaf0cde6a7"
+        },
+        {
+          "bounds": {
+            "l": 145,
+            "t": 120,
+            "r": 356,
+            "b": 466,
+            "count": 49563
+          },
+          "technicalTranslation": {
+            "dx": 2,
+            "dy": 1
+          },
+          "sha256": "ab2c1f0cd7f388a6c85a33656f327ba0bb752391cc1e5f8222d95ca898d2bf36"
+        },
+        {
+          "bounds": {
+            "l": 136,
+            "t": 65,
+            "r": 354,
+            "b": 467,
+            "count": 49495
+          },
+          "technicalTranslation": {
+            "dx": 2,
+            "dy": 0
+          },
+          "sha256": "ba3fed24f560340fde02f2135dc77135ae0af09a5dceafba11bf611fe58e1c6d"
+        },
+        {
+          "bounds": {
+            "l": 144,
+            "t": 42,
+            "r": 353,
+            "b": 468,
+            "count": 50745
+          },
+          "technicalTranslation": {
+            "dx": 2,
+            "dy": -2
+          },
+          "sha256": "112e9956f11833b1275bad7c768aac43c29ba9900663852afb065047842ddc50"
+        },
+        {
+          "bounds": {
+            "l": 136,
+            "t": 65,
+            "r": 354,
+            "b": 467,
+            "count": 50142
+          },
+          "technicalTranslation": {
+            "dx": 2,
+            "dy": 0
+          },
+          "sha256": "091b3eec45fc2b4d38321547bb3ad9dcfe99ab2be47e5c3678938f95aaa7bf38"
+        },
+        {
+          "bounds": {
+            "l": 160,
+            "t": 59,
+            "r": 354,
+            "b": 468,
+            "count": 50081
+          },
+          "technicalTranslation": {
+            "dx": 2,
+            "dy": -2
+          },
+          "sha256": "09e81d4dcddeb77aa8393f6877520249203e0ae19ee60b0837fecfbb38158f0d"
+        }
+      ],
+      "review": {
+        "anatomy": "six full-body poses inspected; no extra limbs",
+        "identity": "approved idle sheet used as image_gen reference",
+        "motion": "distinct preparation, contact and recovery; double jab has two native contact drawings",
+        "static": "Passed: decoded atlas dimensions, alpha, all six unique frames, sole and470px guard scale; qa-export.json",
+        "inGame": "pending integration and review by coordinator",
+        "browserPreview": "Passed: technical 60Hz timeline preview, right and mirrored left, light/dark backgrounds; qa-browser.json. Does not certify gameplay."
+      },
+      "promptFile": "production/sprites/source/correcao-18-20261212/prompts.json"
+    }
+  ],
+  "validation": {
+    "export": true,
+    "browserPreview": true,
+    "gameplay": "Coordinator pending final integrated build validation",
+    "reader": "poses_e_carregamento reported all7realmetadata maps passing; see its18points-motion-previews tests"
+  },
+  "origin": {
+    "kind": "original-source-document",
+    "date": "2026-12-12",
+    "originalManifestSha256": "bceebe7853d54a995df56a7f594783820c95b1e8fa0fcb3697f13e695d35ac52",
+    "sourceMetadataSha256": {
+      "manifest.json": "bceebe7853d54a995df56a7f594783820c95b1e8fa0fcb3697f13e695d35ac52",
+      "prompts.json": "1aa3f251421e0cad89622665bdc209bcd188972d95456cc647a4cc6549a25870",
+      "qa-export.json": "5aadaef2463e3392696cb6331debb2a9d8b5ea13cc74ddcf2289680eafb7cd38",
+      "qa-browser.json": "fc4eed8e0dd57c42de1eef9db1d767629a94dd59da9b849b0a6e3a5ad30435cc",
+      "references.json": "8162d36b83f0344e08c08e05d4765455a5f7ab9b76d2b3d54efbbe86b71028fe",
+      "import-plan.json": "9fa0f8a11751bb8d08da196ea3be08ceb10a585d9c84efe8fe84aeafcfc2d89e"
+    },
+    "handling": "Original generated PNG bytes and runtime atlas hashes preserved. Metadata paths made portable; original document hashes identify the pre-portability records."
+  },
+  "sourceCanvas": {
+    "width": 1536,
+    "height": 1024,
+    "cellWidth": 512,
+    "cellHeight": 512,
+    "columns": 3,
+    "rows": 2,
+    "readingOrder": "left-to-right then top-to-bottom",
+    "alpha": "RGBA, original ImageGen bytes preserved"
+  },
+  "package": {
+    "format": "portable-project-relative-paths",
+    "originalPngCount": 7,
+    "auxiliaryPreviewsPackaged": false,
+    "sourceLocation": "originals/",
+    "sourceQaScope": "Historical source export and technical browser-preview checks. Gameplay acceptance belongs to the integrated build QA and is not asserted by this package."
+  }
+}

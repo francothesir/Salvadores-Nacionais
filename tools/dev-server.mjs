@@ -7,7 +7,7 @@ const arg = (name, fallback) => process.argv.find(a => a.startsWith(`--${name}=`
 const port = Number(arg('port', '8000'));
 const host = arg('host', '127.0.0.1');
 const file = arg('out', 'dist/salvadores-nacionais.html');
-const types = { '.webmanifest':'application/manifest+json', '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.json':'application/json', '.webp':'image/webp', '.png':'image/png', '.svg':'image/svg+xml', '.ogg':'audio/ogg', '.ttf':'font/ttf' };
+const types = { '.webmanifest':'application/manifest+json', '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.json':'application/json', '.webp':'image/webp', '.png':'image/png', '.svg':'image/svg+xml', '.ogg':'audio/ogg', '.wav':'audio/wav', '.ttf':'font/ttf' };
 createServer((req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);

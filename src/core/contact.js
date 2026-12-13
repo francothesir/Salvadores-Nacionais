@@ -29,7 +29,8 @@ const regions = new Map([
 
 export function strikeBox(f, hit) {
   if (hit.guard === 'throw' || f.move?.isTurbo) return hit.box;
-  const direction = f.face < 0 ? 'left' : 'right';
+  // One timed gameplay envelope for both facings, preserving independent artwork.
+  const direction = 'right';
   const samples = HERO_CONTACT[f.ch.id]?.[f.moveKey]?.[direction];
   if (!samples) return hit.box;
   const timeline = HERO_ART_ACTIONS[f.ch.id]?.['golpe-' + f.moveKey]?.[direction]?.timeline;

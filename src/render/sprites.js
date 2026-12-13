@@ -1,5 +1,6 @@
 import { spriteAttachmentPoint } from './sprite-attachments.js';
 import { HERO_ART_ACTIONS } from '../data/hero-art-actions.js';
+import { FIGHTER_EXCLUSIVE_ART } from '../data/fighter-exclusive-art.js';
 import { authoredActionPacks, authoredActionView, authoredCrouchHoldView, createAuthoredActionSelector } from './authored-actions.js';
 import { ALTERNATE_PALETTES } from '../data/alternate-palettes.js';
 import { animFor, CELL, FOOT } from './anim.js';
@@ -136,6 +137,8 @@ function loadPoster(s) {
       try {
         if (s.inactive) return;
         s.posterCv = s.material === false ? img : applyFighterMaterial(img,s.id);
+        s.posterSize = img.naturalHeight || img.height;
+        s.posterFrames = Math.max(1, Math.round((img.naturalWidth || img.width) / s.posterSize));
         s.posterState = null;
       } catch { s.posterFailed = true; }
       finally { s.posterLoading = null; resolve(); }
@@ -148,7 +151,7 @@ function loadPoster(s) {
 
 function posterSource(s, alt) {
   if (!alt) return s.posterCv;
-  s.posterState ??= { cv: s.posterCv, id: s.id, size: s.size };
+  s.posterState ??= { cv: s.posterCv, id: s.id, size: s.posterSize || s.size };
   s.posterState.used = ++access;
   const output = altCanvas(s.posterState);
   const older = Object.values(REG[s.id]).filter(p => p !== s && p.posterState?.cvAlt)
@@ -172,7 +175,7 @@ function keyOut(img) {
 }
 
 const DEFAULT_ALT = { rotation: 150, neutralHue: 205, saturation: .42 };
-const paletteFor = (id = '') => ALTERNATE_PALETTES[id] || ALTERNATE_PALETTES[id.replace(/-hd12(?:-esquerda)?$/, '').replace(/-esquerda$/, '')] || DEFAULT_ALT;
+const paletteFor = (id = '') => ALTERNATE_PALETTES[id] || ALTERNATE_PALETTES[id.replace(/-exclusive-\d+$/, '').replace(/-hd12(?:-esquerda)?$/, '').replace(/-esquerda$/, '')] || DEFAULT_ALT;
 
 /**
  * Paleta alternativa para a luta espelhada (mesmo personagem dos dois lados).
@@ -300,7 +303,7 @@ export function prepareSprites(ids, names = ['parado', 'andar', 'golpe-5L', 'def
     for (const s of first) s.prefetched = true;
     for (const s of Object.values(set)) {
       s.posterFailed = false;
-      if (s.posterUrl && s.preloadPoster) jobs.push(loadPoster(s));
+      if (s.posterUrl && s.preloadPoster) jobs.push(optionalWarmup(loadPoster(s)));
     }
     const warming = cacheFiles(first.map(s => s.url), id);
     if (warmAll) jobs.push(warming);
@@ -336,7 +339,8 @@ function optionalWarmup(job) {
 
 /** Pacotes de sprite de um personagem: arte, efeitos e arte própria de cada lado. */
 export function spritePacksFor(ch) {
-  const bases = [...characterSpriteBases(ch), ...authoredActionPacks(ch, HERO_ART_ACTIONS)];
+  const exclusive = Object.values(FIGHTER_EXCLUSIVE_ART[ch.id] || {}).map(item => item.pack);
+  const bases = [...characterSpriteBases(ch), ...authoredActionPacks(ch, HERO_ART_ACTIONS), ...exclusive];
   return [...new Set(bases.flatMap(id => [id, id + '-fx', 'fx-' + id]))];
 }
 
@@ -446,7 +450,7 @@ function pickStrip(set, a, f) {
   const baseStrip = base !== a.name && (!set[a.name] || set[a.name].failed) && readyStrip(set, base);
   if (baseStrip) return { s: baseStrip, p: a.p, fx: null };
   const requested = set[f.ch.spriteAlias?.[a.name]] || set[a.name] || (base !== a.name && set[base]);
-  if (requested?.posterCv) return { s: requested, p: 0, i: 0, fx: null, poster: true };
+  if (requested?.posterCv) return { s: requested, p: a.p, fx: null, poster: true };
   if (set[a.name]?.lazy) {
     const idle = readyStrip(set, 'parado');
     return idle ? { s: idle, p: 0, fx: null, waiting: true } : { waiting: true };
@@ -481,8 +485,10 @@ export function spriteSetId(f) {
 }
 
 const selectAuthoredAction = createAuthoredActionSelector();
+const selectExclusiveAction = createAuthoredActionSelector();
 const LAST = new WeakMap(); // lutador → último quadro desenhado (só visual)
 const DRAWN = new WeakMap(); // landmarks of the exact sample that reached the canvas
+const PRESENTATION = new WeakMap(); // read-only QA: the atlas/cell actually painted
 const CROUCH_CONTINUATION = new WeakMap(); // approved low endpoint → held stance
 
 /** The authored sample actually drawn this tick, never the requested/legacy pose. */
@@ -496,7 +502,13 @@ export function getSpriteAttachment(f, name, expectedAction) {
   return spriteAttachmentPoint(getDrawnAuthoredAction(f, expectedAction), name);
 }
 
-export function drawSprite(c, f, frame) {
+export function drawSprite(c, f, frame, presentation) {
+  const callerFace=f.face;
+  if(presentation?.sprite){
+    const pose=presentation.sprite;
+    f={...f,face:pose.face??f.face,spriteSource:f.spriteSource||f,spriteThrowPose:pose,
+      ...(pose.forwardArt?{throwDir:1}:{})};
+  }
   const owner = f.spriteSource || f, previous = DRAWN.get(owner);
   let low = CROUCH_CONTINUATION.get(owner);
   if (f.state !== 'crouch' || low && f.sf < low.sf) {
@@ -510,16 +522,33 @@ export function drawSprite(c, f, frame) {
   const exact = candidate && REG[candidate.item.pack]?.[candidate.animation.name];
   // Request only the exact approved strip. Its loader never borrows another move.
   if (exact && !exact.cv) void loadStrip(exact);
-  const selected = selectAuthoredAction(f, candidate, !!exact?.cv);
+  const selected = selectAuthoredAction(f, candidate, !!(exact?.cv || exact?.posterCv));
   if (selected?.item.timeline?.endPosture === 'crouch') {
     const crouch = REG[spriteSetId(f)]?.agachar;
     if (crouch && !crouch.cv && !crouch.failed) void loadStrip(crouch);
   }
   if (selected) f = selected.fighter;
-  const set = REG[spriteSetId(f)];
+  let exclusive;
+  if (f.state === 'attack') {
+    const item = FIGHTER_EXCLUSIVE_ART[f.ch.id]?.['golpe-' + f.moveKey];
+    const valid = item?.timeline?.sfToDrawing?.length > 0 && item.frames > 0;
+    const name = item?.strip || 'golpe-' + f.moveKey;
+    const strip = valid && REG[item.pack]?.[name];
+    if (strip && !strip.cv) void loadStrip(strip);
+    const candidate = valid ? { item, animation: { name } } : null;
+    const chosen = selectExclusiveAction(f, candidate, !!(strip?.cv || strip?.posterCv));
+    exclusive = chosen?.item;
+  }
+  const set = REG[exclusive?.pack || spriteSetId(f)];
   if (!set) return false;
-  const a = selected?.holdingCrouch ? { ...selected.animation } : paiAnimation(f, frame, animFor(f, frame));
+  const a = exclusive ? { name: exclusive.strip || 'golpe-' + f.moveKey, p: 0 }
+    : selected?.holdingCrouch ? { ...selected.animation } : paiAnimation(f, frame, animFor(f, frame));
   if (!selected?.holdingCrouch) a.p = spriteProgress(f, a);
+  if (exclusive) {
+    const timeline = exclusive.timeline?.sfToDrawing;
+    const sf = Math.max(0, Math.min(timeline.length - 1, Math.floor(f.sf || 0)));
+    a.p = (timeline[sf] + .001) / exclusive.frames;
+  }
   // The simulation correctly resets crouch SF. A recovery that has already
   // settled low must not replay the legacy standing→crouching descent.
   if (low && !selected && a.name === 'agachar' && set.agachar?.n) {
@@ -533,9 +562,22 @@ export function drawSprite(c, f, frame) {
   const last = LAST.get(sampleOwner);
   if ((!pick || pick.waiting) && last?.set === set && last.s.cv) pick = last;
   if (!pick?.s) return false;
-  let i = pick.i ?? Math.min(pick.s.n - 1, Math.max(0, Math.floor(pick.p * pick.s.n)));
+  let count = pick.poster ? pick.s.posterFrames || 1 : pick.s.n;
+  let i = pick.i ?? Math.min(count - 1, Math.max(0, Math.floor(pick.p * count)));
   let denseAlt = !pick.poster && f.alt && pick.s.n >= 12 && pick.s.material === false && typeof document !== 'undefined' && !altOffThread(pick.s);
   let source = pick.poster ? posterSource(pick.s, f.alt) : denseAlt ? denseAltFrame(pick.s, i) : f.alt ? altSource(pick.s) : pick.s.cv;
+  // An alternate-color native bitmap can arrive later than its normal one.
+  // Keep advancing this action's recolored preview rather than showing the
+  // previous move while that worker request is pending.
+  if (!source && f.alt && !pick.poster && pick.s.posterCv) {
+    const preview = posterSource(pick.s, true);
+    if (preview) {
+      pick = { ...pick, poster: true };
+      count = pick.s.posterFrames || 1;
+      i = Math.min(count - 1, Math.max(0, Math.floor(pick.p * count)));
+      denseAlt = false; source = preview;
+    }
+  }
   // Paleta do espelho ainda no worker: mantém o último quadro já colorido.
   // (Um ImageBitmap liberado fica com largura 0 e não pode mais ser desenhado.)
   if (!source && last?.set === set && last.source?.width > 0) {
@@ -546,8 +588,11 @@ export function drawSprite(c, f, frame) {
   const authored = pick === last ? last.authored : selected?.item;
   if (!pick.waiting && pick !== last) LAST.set(sampleOwner, { set, s, i, p: pick.p, fx, poster: pick.poster, source, denseAlt, authored });
   // correção por tira: algumas pranchas vieram desenhadas maiores ou menores
-  const size = CELL * (f.ch.spriteScale || 1) * (f.ch.spriteStripScale?.[s.id]?.[s.name] || 1);
+  const size = CELL * (exclusive?.runtimeScale || f.ch.spriteScale || 1) * (exclusive ? 1 : f.ch.spriteStripScale?.[s.id]?.[s.name] || 1);
   c.save();
+  // A visual turn uses the actual lateral pack when one exists. Correct the
+  // caller's physical mirror before the existing native-left cancellation.
+  if(f.face!==callerFace)c.scale(-1,1);
   if (f.ch.spriteProfile === 'ten-frame' && f.state === 'attack' && f.move?.weapon === 'ak') {
     const at = f.move.spawn.filter(shot => shot.at <= f.sf).at(-1)?.at;
     const recoil = at == null ? 0 : Math.max(0, 1 - (f.sf - at) / 4);
@@ -571,7 +616,10 @@ export function drawSprite(c, f, frame) {
   }
   // Cancel the caller's facing mirror for independently drawn left-facing art.
   if (f.face < 0 && f.ch.spriteFacingPacks?.left) c.scale(-1, 1);
-  c.drawImage(source, denseAlt ? 0 : i * s.size, 0, s.size, s.size, -size * FOOT.x, -size * FOOT.y, size, size);
+  const sourceCell = pick.poster ? s.posterSize || s.size : s.size;
+  c.drawImage(source, denseAlt ? 0 : i * sourceCell, 0, sourceCell, sourceCell, -size * FOOT.x, -size * FOOT.y, size, size);
+  PRESENTATION.set(owner, { pack: s.id, action: s.name, index: i, preview: !!pick.poster,
+    requested: a.name, state: f.state, sf: f.sf, face: f.face, cell: sourceCell,gripPhase:presentation?.phase });
   attackEffects(c, f);
   if (fx === 'guard') {
     // escudo de defesa desenhado pelo jogo
@@ -596,3 +644,6 @@ export function drawSprite(c, f, frame) {
 
 /** Read-only diagnostics for art QA; never alters loading or simulation. */
 export function spriteLoadStatus(id) { return Object.fromEntries(Object.entries(REG[id] || {}).map(([name,s]) => [name, s.failed ? 'failed' : s.cv ? 'decoded' : s.loading ? 'loading' : 'registered'])); }
+
+/** The image that reached the canvas, including coherent low-resolution clips. */
+export function spritePresentationStatus(f) { const v=PRESENTATION.get(f.spriteSource || f);return v?{...v}:null; }

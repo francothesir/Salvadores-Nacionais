@@ -16,7 +16,7 @@ test('Trunks has dedicated art for every state and move; old aliases cannot over
   assert.deepEqual(trunks.spriteAlias, {});
   const required = [...Object.keys(STATE_ANIMS), ...Object.keys(trunks.moves).map(k => 'golpe-' + k)].sort();
   const folder = new URL('../../production/sprites/final/trunks/', import.meta.url);
-  const names = readdirSync(folder).map(f => f.replace('.webp', '')).sort();
+  const names = readdirSync(folder).filter(f=>!f.startsWith('__first-')).map(f => f.replace('.webp', '')).sort();
   assert.deepEqual(names, required);
   const hashes = names.map(n => createHash('sha256').update(readFileSync(new URL(n + '.webp', folder))).digest('hex'));
   assert.equal(new Set(hashes).size, 40);

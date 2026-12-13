@@ -57,9 +57,9 @@ export default {
   look: { hair: 'bandana', weapon: null, sleeves: 'long', bigBoots: true },
   walkF: 7.1, walkB: 5.3, jumpScale: 1.04, hpScale: 1.12, airJumps: 1,
   moves,
-  // Socos novos ainda sem tira própria: usam a tira mais parecida até a arte chegar
-  spriteAlias: { 'golpe-6H': 'golpe-blindado', 'golpe-4H': 'golpe-2H', 'golpe-4M': 'golpe-blindado' },
-  spritePending: ['golpe-6H', 'golpe-4H', 'golpe-4M'],
+  // Cruzado, Upper e Jab Duplo têm tiras exclusivas em fighter-exclusive-art.js.
+  spriteAlias: {},
+  spritePending: [],
   spriteProfile: 'ten-frame',
   spriteRecovery: true,
   spriteScale: 0.85,

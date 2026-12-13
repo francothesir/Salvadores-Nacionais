@@ -13,7 +13,7 @@ import { spawnEntity } from '../../src/core/entities.js';
 test('Chapuh has 40 dedicated strips and 8 separate effects, without duplicate placeholders', () => {
   for (const [id,count] of [['chapuh',40],['chapuh-fx',8]]) {
     const folder=new URL('../../production/sprites/final/'+id+'/',import.meta.url);
-    const files=readdirSync(folder).filter(f=>f.endsWith('.webp'));
+    const files=readdirSync(folder).filter(f=>f.endsWith('.webp')&&!f.startsWith('__first-'));
     assert.equal(files.length,count);
     const hashes=new Set(files.map(f=>{const b=readFileSync(new URL(f,folder));assert.equal(b.toString('ascii',0,4),'RIFF');return createHash('sha256').update(b).digest('hex')}));
     assert.equal(hashes.size,count);

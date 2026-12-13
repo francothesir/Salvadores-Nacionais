@@ -1,3 +1,6 @@
+import { fightCameraView } from '../render/fight-camera.js';
+import { arenaLighting } from '../render/scene-presentation.js';
+import { throwPresentation } from '../render/throw-presentation.js';
 import { drawStageBackdrop } from '../render/stage-posters.js';
 import { encounterStage, STAGES, stageName, canChooseStage } from '../data/stages.js';
 import { stageCard, stageConfirm } from './stage-select.js';
@@ -7,6 +10,7 @@ import { drawStageArt, requestStageArt } from '../render/stage-packs.js';
 import { belemStageLoading, drawBelemStage } from '../render/belem-stage.js';
 import { createMenuAccess } from './menu-access.js';
 import { createPlaytestRecorder } from './playtest-recorder.js';
+import { createFrameBudget } from './frame-budget.js';
 import { loadPreferences, savePreferences } from './preferences.js';
 import { LESSONS, createLesson, advanceLesson, skipLesson, lessonPrompt, TOUCH_LESSON_KEYS } from './lessons.js';
 import { HERO_ENDINGS, CHAPTERS, ENDING_PANELS, bossTactic } from '../data/story.js';
@@ -27,13 +31,14 @@ import { PAI } from '../data/characters/pai-fujao.js';
 import { createFx, fxEvents, fxUpdate, fxDrawBack, fxDrawFront, fxDrawScreen, drawEntities } from '../render/fx.js';
 import { createHud, drawHud } from '../render/hud.js';
 import { text, slab, halftone } from '../render/draw.js';
-import { readInput, takePressed, pollPad, glyphs, rumble, remapPad, resetPad, PS_NAMES, readInputFrom, takePressedFrom, clearPressed, rumbleOn, padLabel } from './devices.js';
+import { readInput, takePressed, pollPad, clearCombatInput, glyphs, rumble, remapPad, resetPad, PS_NAMES, readInputFrom, takePressedFrom, clearPressed, rumbleOn, padLabel } from './devices.js';
 import { COMBOS } from '../data/combos.js';
 import { createTracker, trackCombo, createRunner, runnerInput, runnerDone, stepLabel } from '../core/combos.js';
-import { audioEvents, sfx, setStageAudioActive, selectStageAudio, warmAudio } from './audio.js';
+import { audioEvents, audioVolume, adjustAudioVolume, sfx, setMenuAudioActive, setStageAudioActive, selectStageAudio, warmAudio } from './audio.js';
 import { banterEvents } from './banter.js';
 import {drawComicScreen,drawComicPause,FOE_COLS} from './comic-screens.js';
 import {comicBackground} from '../render/comic-ui.js';
+import { AUDIO_CHANNELS } from './audio-settings.js';
 import { titleItem, optionItem, heroCards, foeCards, chapterBox } from './retro-screens.js';
 import { RETRO as R, ptext, ptextWidth, pwrap, pixelBox, navyBackground, headerBar } from '../render/retro-ui.js';
 import { createRun, createRunAt, moveChapter, nextChapter, currentFight, fightLevel, winFight, continueFight, openingPages, closingPages, talkLines, loadProgress, saveCleared, saveCheckpoint, resumeRun, readSeenScenes, saveSeenScene, sceneKey, STORY_SCENE_LABELS } from './story.js';
@@ -42,7 +47,10 @@ const W = SYS.VIEW_W;
 const H = SYS.VIEW_H;
 const MENU = [['story', 'MODO HISTÓRIA'], ['versus', 'VS'], ['training', 'TREINO'], ['settings', 'OPÇÕES']];
 // Dentro de OPÇÕES: dificuldade, acessibilidade e o que saiu do menu principal.
-const OPTIONS = [['diff', 'DIFICULDADE'], ['reducedEffects', 'REDUZIR TREMOR E CLARÕES'], ['leftHanded', 'CONTROLES PARA CANHOTOS'], ['largeButtons', 'BOTÕES MAIORES'], ['controls', 'CONTROLES'], ['gallery', 'FINAIS E CENAS']];
+const OPTIONS = [['diff', 'DIFICULDADE'], ['reducedEffects', 'REDUZIR TREMOR E CLARÕES'], ['leftHanded', 'CONTROLES PARA CANHOTOS'], ['largeButtons', 'BOTÕES MAIORES'], ['controls', 'CONTROLES'], ['audio', 'SOM'], ['gallery', 'FINAIS E CENAS']];
+const menuMusicScreens = new Set(['title', 'settings', 'audioSettings', 'controls', 'select', 'select2', 'selectFoe', 'selectStage', 'gallery', 'sceneGallery']);
+const audioOptionIndex = OPTIONS.findIndex(([id]) => id === 'audio');
+const audioRow = i => ({ x: 360, y: 300 + i * 120, w: 1200, h: 98 });
 const comboCard = i => ({ y: 144 + i * 169, h: 157 });
 const STORY_SCENES = Object.keys(STORY_SCENE_LABELS);
 const DEFAULT_DIFF = 1; // MÉDIO
@@ -121,6 +129,7 @@ export function createApp(canvas, devices, opts = {}) {
   }
 
   function startFight() {
+    clearCombatInput(devices);
     const hero = HEROES[app.hero];
     const D = SYS.DIFFICULTY[app.diff];
     app.level = app.mode === 'story' && app.story ? fightLevel(app.story, D.level) : D.level;
@@ -408,6 +417,7 @@ export function createApp(canvas, devices, opts = {}) {
 
   /** Um passo lógico (1/60 s). */
   function tick() {
+    if (app.screen !== 'fight' || app.paused || app.st?.phase !== 'fight') clearCombatInput(devices);
     if (app.uiBlocked) { takePressed(devices); clearPressed(devices); return; }
     app.frame++;
     app.playtest.transition(app.screen);
@@ -443,8 +453,17 @@ export function createApp(canvas, devices, opts = {}) {
       if (back) { app.screen = 'title'; app.cur = MENU.findIndex(([m]) => m === 'settings'); }
       else if (id === 'diff' && (ok || pr.left || pr.right)) setDiff(app.diff + (pr.left ? -1 : 1));
       else if (ok && id === 'controls') { app.screen = 'controls'; app.kcur = 0; app.remap = 0; }
+      else if (ok && id === 'audio') { app.screen = 'audioSettings'; app.kcur = 0; }
       else if (ok && id === 'gallery') { app.hero = Math.max(0, HEROES.findIndex(hero => app.progress[hero.id] > 0)); app.screen = 'gallery'; }
       else if (ok) { preferences[id] = !preferences[id]; savePreferences(preferences); }
+    } else if (app.screen === 'audioSettings') {
+      if (back) { app.screen = 'settings'; app.kcur = audioOptionIndex; }
+      else {
+        if (pr.up || pr.down) app.kcur = (app.kcur + AUDIO_CHANNELS.length + (pr.down ? 1 : -1)) % AUDIO_CHANNELS.length;
+        if (Boolean(pr.left) !== Boolean(pr.right)) {
+          adjustAudioVolume(AUDIO_CHANNELS[app.kcur][0], pr.left ? -10 : 10);
+        }
+      }
     } else if (app.screen === 'gallery') {
       app.hero = (app.hero + HEROES.length + (pr.right ? 1 : 0) - (pr.left ? 1 : 0)) % HEROES.length;
       if ((pr.T || pr.openScenes) && app.progress[HEROES[app.hero].id]) {
@@ -624,7 +643,7 @@ export function createApp(canvas, devices, opts = {}) {
         return;
       }
       if (app.mode === 'tutorial' && (pr.skip || pr.level)) skipLesson(app.lesson);
-      if (pr.reset && st.training) { resetTraining(st); app.playtest.note(st, { t: 'trainingReset', source: 'manual' }); app.demo = null; app.trial = null; app.brain = createBrain(app.level); }
+      if (pr.reset && st.training) { resetTraining(st); audioEvents(st, app.mode); app.playtest.note(st, { t: 'trainingReset', source: 'manual' }); app.demo = null; app.trial = null; app.brain = createBrain(app.level); }
       // câmera lenta no nocaute
       if (st.phase === 'ko' && st.pf < 60 && app.frame % 2) return;
       let in0 = app.p1brain ? aiInput(st, 0, app.p1brain) : app.mode === 'vs2' ? readInputFrom(devices, app.slots[0]) : readInput(devices);
@@ -634,6 +653,7 @@ export function createApp(canvas, devices, opts = {}) {
       }
       logInput(in0);
       const in1 = p2Input();
+      app.playtest.beforeStep(st);
       step(st, in0, in1);
       app.playtest.recordStep(st, in0, in1);
       advanceLesson(app.lesson, st);
@@ -652,7 +672,7 @@ export function createApp(canvas, devices, opts = {}) {
         else if (e.t === 'super' && e.side === 0) rumble(devices, 0.5, 0.8, 220);
       }
       fxEvents(app.fx, st);
-      audioEvents(st.events);
+      audioEvents(st, app.mode);
       fxUpdate(app.fx);
       for (const e of st.events) {
         if (e.t === 'hit' && e.side === 0) {
@@ -686,10 +706,10 @@ export function createApp(canvas, devices, opts = {}) {
   }
 
   // Use current arena art; the embedded current poster covers loading failures.
-  function drawArena(stage, frame, warm = false) {
-    const ready = stage === 'belem' ? drawBelemStage(c, app.cam, frame, warm)
-      : drawStageArt(c, stage, app.cam, frame, { reducedEffects: preferences.reducedEffects, warm });
-    if (!ready) drawStageBackdrop(c, stage);
+  function drawArena(stage, frame, warm = false, viewport, cameraX = app.cam) {
+    const ready = stage === 'belem' ? drawBelemStage(c, cameraX, frame, warm, { viewport })
+      : drawStageArt(c, stage, cameraX, frame, { reducedEffects: preferences.reducedEffects, warm, viewport });
+    if (!ready) drawStageBackdrop(c, stage, 0, viewport?.top || 0, viewport?.width || W, (viewport?.bottom || H) - (viewport?.top || 0));
     return ready;
   }
 
@@ -707,18 +727,35 @@ export function createApp(canvas, devices, opts = {}) {
   }
 
   function drawFight() {
+    // Opaque base prevents a fractional camera/alpha edge from retaining pixels
+    // from the previous frame, even while scenery assets are loading.
+    c.save(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    c.filter = 'none'; c.fillStyle = '#14101e'; c.fillRect(0, 0, W, H); c.restore();
     const st = app.st;
     const [a, b] = st.f;
-    const target = Math.max(0, Math.min(SYS.STAGE_W - W, (a.x + b.x) / 2 - W / 2));
-    app.cam += (target - app.cam) * 0.16;
+    if (app.cameraMatch !== st) { app.camera = null; app.cameraMatch = st; }
+    const poses = throwPresentation(st);
+    const cameraFighters = st.f.map(f => { const p=poses.get(f); return p ? {...f,x:p.x,y:p.y} : f; });
+    const camera = app.camera = fightCameraView(cameraFighters, app.camera, app.presentationDeltaMs,
+      { compactHud: app.touchUI && !app.mobilePortrait, portrait: app.mobilePortrait });
+    app.cam = camera.x;
+    const lighting = arenaLighting(encounterStage(app), preferences.reducedEffects);
     const fx = app.fx;
     if (preferences.reducedEffects) { fx.shake = 0; fx.flash = 0; }
     const sx = fx.shake ? (Math.random() - 0.5) * fx.shake * 2 : 0;
     const sy = fx.shake ? (Math.random() - 0.5) * fx.shake * 2 : 0;
-    drawArena(encounterStage(app), st.frame);
+    // Arena and actors share the exact same camera shake and zoom; HUD stays still.
+    c.save(); c.translate(sx, sy + camera.offsetY); c.scale(camera.zoom, camera.zoom);
+    // A wider scenery window supplies fresh pixels on every edge during shake.
+    // The floor projection uses that wider centre, then shifts back by padding.
+    const padding = 128;
+    c.translate(-padding, 0);
+    drawArena(encounterStage(app), st.frame, false,
+      { ...camera, width: camera.width + padding * 2, top: camera.top - padding, bottom: camera.bottom + padding },
+      app.cam - padding); c.restore();
     fxDrawScreen(c, fx, 'under');
-    c.save();
-    c.translate(-app.cam + sx, sy);
+    c.save(); c.translate(sx, sy + camera.offsetY); c.scale(camera.zoom, camera.zoom);
+    c.translate(-app.cam, 0);
     fxDrawBack(c, fx);
     for (const f of st.f) if (f.ch.id === 'pai-fujao') drawAnkleZone(c, f, PAI.zoneX, PAI.zoneR, app.frame);
     const order = b.state === 'attack' || a.state === 'hitstun' || a.state === 'thrown' ? [a, b] : [b, a];
@@ -729,11 +766,13 @@ export function createApp(canvas, devices, opts = {}) {
       if (e.dead || owner.status.banished > 0) continue;
       const clone = laranjaoClone(owner, e, app.frame);
       drawLaranjaoStatus(c, clone.fighter, app.frame, 'back');
-      drawFighter(c, clone.fighter, clone.frame);
+      drawFighter(c, clone.fighter, clone.frame, { lighting });
       drawLaranjaoStatus(c, clone.fighter, app.frame, 'front');
       drawLaranjaoHeadline(c, clone.fighter, e.headline, app.frame);
     }
-    for (const f of order) {
+    for (const fighter of order) {
+      const presentation = poses.get(fighter);
+      const f = presentation ? { ...fighter, x: presentation.x, y: presentation.y, spriteSource: fighter } : fighter;
       if (f.status.banished > 0) {
         if (!st.f.some(o => o.ch.id === 'laranjao') || !drawLaranjaoBanish(c, f)) drawFired(c, f, app.frame);
         continue;
@@ -751,7 +790,7 @@ export function createApp(canvas, devices, opts = {}) {
         c.globalAlpha = Math.max(.1, 1 - t);
       }
       drawPaiStatus(c, f, app.frame, 'back');
-      drawFighter(c, f, app.frame + f.side * 17);
+      drawFighter(c, f, app.frame + f.side * 17, { lighting, presentation });
       if (f.ch.id === 'chupetinha') drawLivePhone(c, f, app.frame);
       drawBanStamp(c, f, BAN_LABEL);
       drawPavanassiStatus(c, f, app.frame);
@@ -878,6 +917,20 @@ export function createApp(canvas, devices, opts = {}) {
       ? `${g.S} TREINAR ESTE COMBO   •   ${g.L} VER DEMONSTRAÇÃO   •   ${back} VOLTAR`
       : `NO TREINO DÁ PARA TREINAR CADA COMBO E VER A DEMONSTRAÇÃO   •   ${back} VOLTAR`;
     ptext(c, hint, W / 2, 1040, 4, 'blue', 'center', 1840);
+  }
+
+  function drawAudioSettings() {
+    navyBackground(c);
+    headerBar(c, 'SOM', 'OPÇÕES');
+    AUDIO_CHANNELS.forEach(([id, label], i) => {
+      const r = audioRow(i), selected = app.kcur === i;
+      pixelBox(c, r.x, r.y, r.w, r.h, selected ? '#14082c' : '#000428', selected ? R.yellow : '#5878ff', 4);
+      ptext(c, label, r.x + 45, r.y + r.h / 2, 5, selected ? 'gold' : 'creamOut', 'left');
+      ptext(c, `${audioVolume(id)}%`, r.x + 970, r.y + r.h / 2, 6, 'cyan', 'center');
+      ptext(c, '−', r.x + 835, r.y + r.h / 2, 5, 'creamOut', 'center');
+      ptext(c, '+', r.x + 1103, r.y + r.h / 2, 5, 'creamOut', 'center');
+    });
+    ptext(c, '← →  AJUSTAR VOLUME    •    VOLTAR', W / 2, 1040, 4, 'blue', 'center', 1840);
   }
 
   /** Controles: mapeamento do controle à esquerda, teste de botões à direita. */
@@ -1026,6 +1079,17 @@ export function createApp(canvas, devices, opts = {}) {
     } else if (app.screen === 'settings') {
       title = 'Opções';
       OPTIONS.forEach(([id, label], i) => { const r = optionItem(i); add(id, optionLabel(id, label), r.x, r.y, r.w, r.h, () => choose('kcur', i), app.kcur === i, () => { app.kcur = i; }); });
+    } else if (app.screen === 'audioSettings') {
+      title = 'Som';
+      AUDIO_CHANNELS.forEach(([id, label], i) => {
+        const r = audioRow(i), volume = audioVolume(id);
+        const select = () => { app.kcur = i; };
+        const adjust = delta => { select(); adjustAudioVolume(id, delta); sfx.menu(); };
+        add(`volume-${id}-down`, `Diminuir ${label.toLowerCase()} · ${volume}%`, r.x + 760, r.y, 150, r.h, () => adjust(-10), false, select);
+        add(`volume-${id}-up`, `Aumentar ${label.toLowerCase()} · ${volume}%`, r.x + 1028, r.y, 150, r.h, () => adjust(10), false, select);
+        items.at(-2).disabled = volume === 0;
+        items.at(-1).disabled = volume === 100;
+      });
     } else if (app.screen === 'gallery') {
       title = `Finais · ${HEROES[app.hero].name}`; description = (loadProgress()[HEROES[app.hero].id] || 0) >= CHAPTERS.length ? `${HERO_ENDINGS[HEROES[app.hero].id]} ${ENDING_PANELS[HEROES[app.hero].id].detail}` : 'Complete a História com este Salvador para liberar seu final.';
       if (app.progress[HEROES[app.hero].id]) add('open-scenes', 'Rever cenas', 1050, 865, 480, 80, () => press('openScenes'));
@@ -1095,10 +1159,14 @@ export function createApp(canvas, devices, opts = {}) {
       stagePreview: app.screen === 'selectStage' ? STAGES[app.stageCur]?.id || 'random' : null });
   }
 
-  function render() {
+  let lastPresentationTime = null;
+  function render(now) {
+    app.presentationDeltaMs = Number.isFinite(now) && lastPresentationTime !== null ? Math.max(0, now - lastPresentationTime) : 1000 / 60;
+    if (Number.isFinite(now)) lastPresentationTime = now;
     if(document.body.dataset.screen!==app.screen)document.body.dataset.screen=app.screen;
     if (app.screen !== 'selectStage') selectStageAudio(encounterStage(app));
     setStageAudioActive(app.screen === 'fight' && !app.paused && !document.hidden);
+    setMenuAudioActive(menuMusicScreens.has(app.screen));
     app.onRender?.();
     c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     if (app.screen === 'vs') warmArena();
@@ -1112,14 +1180,19 @@ export function createApp(canvas, devices, opts = {}) {
     if(drawComicScreen(c,app,{menu:MENU,options:OPTIONS.map(([id,label])=>[id,optionLabel(id,label)]),srcName,keys:{pad:devices.kind==='controle', glyphs:glyphs(devices)}})){drawNotice();return;}
     if (app.screen === 'fight') drawFight();
     else if (app.screen === 'controls') drawControls();
+    else if (app.screen === 'audioSettings') drawAudioSettings();
     else backdrop();
     drawNotice();
   }
 
   let last = 0;
   let acc = 0;
+  const frameBudget = createFrameBudget();
+  app.renderScale = 1;
   function loop(now) {
     pollPad(devices);
+    app.renderScale = frameBudget.observe(now - last, app.touchUI && app.screen === 'fight' && !app.paused);
+    app.renderBudget = frameBudget.status();
     acc += Math.min(100, now - last);
     last = now;
     let n = 0;
@@ -1127,12 +1200,12 @@ export function createApp(canvas, devices, opts = {}) {
       tick();
       acc -= 1000 / 60;
     }
-    render();
+    render(now);
     app.raf = requestAnimationFrame(loop);
   }
 
   app.interrupt = reason => {
-    clearPressed(devices); devices.held = {}; devices.touch = {};
+    clearPressed(devices); devices.held = {}; devices.touch = {}; clearCombatInput(devices);
     if (app.screen === 'fight') { app.paused = true; app.sub = null; app.pcur = 0; }
     app.systemPaused = reason === 'hidden';
   };

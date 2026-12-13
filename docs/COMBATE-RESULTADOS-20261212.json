@@ -1000,9 +1000,10 @@
         }
       }
     ],
-    "replayVerified": true
+    "replayVerified": true,
+    "timingBuildSHA256": "3458f722ae7fd30a12b52b240566a046849d191b919aa18f01244d93d7540ea6"
   },
-  "buildSHA256": "3458f722ae7fd30a12b52b240566a046849d191b919aa18f01244d93d7540ea6",
+  "buildSHA256": "263d0bbbb89a9818661cfdd6661acfbb6bfd9baeb750c47279a6ad97781f4a32",
   "limits": [
     "Bots are not human-balance certification.",
     "No physical phone/controller or end-to-end latency measurement.",
@@ -1095,5 +1096,65 @@
       }
     },
     "errors": []
+  },
+  "additionalBrowserChecks": {
+    "menus": {
+      "passed": true,
+      "scope": "Chrome viewport/touch emulation only",
+      "checks": [
+        "portrait title and pixel artwork",
+        "options, controls/reset and endings",
+        "touch swipe preserves selection and scrolls only when roster overflows",
+        "complete hero/rival selectors and fixed confirm/back",
+        "portrait combat and pause navigation, frozen pause, rotation and landscape resume",
+        "small portrait and campaign pages",
+        "two-player selection status UI fixture, without synthetic touch joins",
+        "desktop canvas menu regression"
+      ],
+      "errors": [],
+      "date": "2026-12-13T00:08:11.755Z"
+    },
+    "arcade": {
+      "passed": true,
+      "scope": "Chrome touch emulation; combat art disabled; physical iOS/Android not certified",
+      "checks": [
+        "portrait starts and advances combat without orientation pause",
+        "six viewport sizes: all targets >=44px, within screen, mutually separated; portrait arena unobstructed",
+        "real CDP simultaneous movement + attack; release clears held buttons",
+        "rapid taps and pinch keep viewport scale=1 and page position=0",
+        "compact training tools, pause freezes simulation, portrait resume"
+      ],
+      "attackProof": {
+        "frame": 241,
+        "moveKey": "5L",
+        "buttonDown": true,
+        "padHeld": true
+      },
+      "errors": []
+    },
+    "stageSelection": {
+      "passed": true,
+      "checks": [
+        "fresh save shows seven locked boss silhouettes; seven maps/random and lazy preview; selected arena/audio independent of rival",
+        "training selects a rival and map; restart preserves map",
+        "campaign victory records one completed chapter and survives reload; only the defeated boss becomes available; campaign keeps its chapter arena",
+        "mobile portrait/landscape map chooser, full boss roster UI, touch confirm and selected arena in training"
+      ],
+      "errors": [],
+      "combatOutcome": "injected victory; does not certify gameplay balance",
+      "physicalMobile": false
+    },
+    "playOptions": {
+      "passed": true,
+      "scope": "Chromium touch emulation; iOS capability and installation events simulated",
+      "checks": [
+        "manifest, start URL, scope and home-screen icons reachable",
+        "real Chromium fullscreen request falls back honestly when host rejects it",
+        "manual guide, modal input isolation, dismiss and installation events",
+        "desktop compact corner icon, keyboard activation and no install button",
+        "simulated iPhone fallback and fight pause/close/resume"
+      ],
+      "errors": []
+    }
   }
 }

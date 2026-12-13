@@ -10,8 +10,8 @@
 #accessible-menu #play-options button:focus-visible,#install-guide button:focus-visible {outline:3px dashed #fff090;outline-offset:3px;}
 #accessible-menu #play-options button[aria-pressed="true"] {color:#f8c820;}
 #accessible-menu #play-options[hidden],#accessible-menu #play-options button[hidden] {display:none;}
-#accessible-menu #play-options[data-mobile="false"] #fullscreen {min-height:36px;min-width:36px;padding:4px;border:1px solid #d9c79c80;background:#171020b3;box-shadow:none;opacity:.58;}
-#accessible-menu #play-options[data-mobile="false"] #fullscreen:is(:hover,:focus-visible,[aria-pressed="true"]) {opacity:1;}
+html:not(.touch) #accessible-menu #play-options[data-mobile="false"] #fullscreen {min-height:36px;min-width:36px;padding:4px;border:1px solid #d9c79c80;background:#171020b3;box-shadow:none;opacity:.58;}
+html:not(.touch) #accessible-menu #play-options[data-mobile="false"] #fullscreen:is(:hover,:focus-visible,[aria-pressed="true"]) {opacity:1;}
 .touch #accessible-menu.has-play-options {grid-template-rows:auto minmax(0,1fr) auto auto;}
 .touch #accessible-menu #play-options[data-mobile="true"] {position:static;inset:auto;grid-row:4;padding:2px 4px;gap:6px;}
 .touch #accessible-menu #play-options[data-mobile="true"] button {flex:none;padding:4px 8px;font-size:11px;box-shadow:none;}

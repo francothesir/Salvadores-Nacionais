@@ -65,7 +65,7 @@
     "tools/qa-asset-recovery.mjs": "a9fbef469157059ed966776034289d68a8930104e67e4a7743d94f77a976f1e1",
     "tools/qa-touch-safe-arena.mjs": "d36b53f03a93a542d5cd5f060c6e5bd69960f38a2279d0994b21d446c03557b6",
     "tools/smoke-compact-site.mjs": "f143c6aa5d3aacbd30697ea43c85f7e372463d327ee0e31b7a959c17ca06b757",
-    "tools/smoke-reviewed-heroes.mjs": "adac767bb939ae69cc4f287367a4130982511c74ec9f4e4304a4eed68b99eb80",
+    "tools/smoke-reviewed-heroes.mjs": "439ed3f65e905c63d11d8958319ea43335293746cdb7c0477f85b7d12a2ccbed",
     "tools/validate-authored-attacks-browser.mjs": "4a4a9b6b18b92f1e72451a2c4fd27b2386cdb17d4e27e233d7392dc1dcf159fe"
   },
   "cacheRegression": {

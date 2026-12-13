@@ -34,7 +34,13 @@ try{
   p.on('response',r=>{if(r.url().includes('/sprites/')||r.status()>=400)network.push({event:'response',status:r.status(),url:r.url(),at:Date.now()});});
   p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('/favicon.ico'))errors.push(r.status()+' '+r.url());});
   const tap=action=>p.locator('[data-action="'+action+'"]').click();
-  const documentResponse=await p.goto(base+(id==='majis'?'/dist/salvadores-nacionais.html?auto=1':'/?auto=1'));runtimeDocuments.push({hero:id,url:p.url(),status:documentResponse.status(),sha256:createHash('sha256').update(await documentResponse.body()).digest('hex')});await p.waitForFunction(()=>window.__app?.frame>10&&!document.getElementById('loading'));
+  // The legacy page redirects with JavaScript. Its CDP response body may be
+  // discarded during that navigation; record the final runtime document instead.
+  const redirectedDocument=id==='majis'?p.waitForResponse(r=>r.request().isNavigationRequest()&&new URL(r.url()).pathname.endsWith('/index.html')):null;
+  const documentResponse=await p.goto(base+(id==='majis'?'/dist/salvadores-nacionais.html?auto=1':'/?auto=1'));
+  const runtimeDocument=redirectedDocument?await redirectedDocument:documentResponse;
+  runtimeDocuments.push({hero:id,url:runtimeDocument.url(),status:runtimeDocument.status(),sha256:createHash('sha256').update(await runtimeDocument.body()).digest('hex')});
+  await p.waitForFunction(()=>window.__app?.frame>10&&!document.getElementById('loading'));
   if(id==='majis'){assert.equal(new URL(p.url()).pathname.endsWith('/index.html'),true);assert.equal(new URL(p.url()).search,'?auto=1');}
   await tap('training');await tap('pick-'+HEROES.findIndex(ch=>ch.id===id));await tap('confirm-selection');await p.waitForFunction(()=>__app.screen==='selectFoe');
   // Trunks uses a different cell size, so his idle cannot be counted as a

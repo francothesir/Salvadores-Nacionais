@@ -12,6 +12,7 @@ function run(file,env,args=[]){return new Promise((resolve,reject)=>{const p=spa
 try{
  for(let n=0;n<200&&!log.includes('Site on');n++){if(server.exitCode!==null)throw Error(log);await new Promise(r=>setTimeout(r,50));}
  if(!log.includes('Site on'))throw Error('Site server not ready: '+log);
+ await run('tests/browser/belem-sky.test.mjs',{});
  await run('tools/smoke-franco.mjs',{FRANCO_BASE_URL:base,FRANCO_ARTIFACT_DIR:path.join(output,'franco')});
  await run('tools/smoke-reviewed-heroes.mjs',{},['--base='+base,'--output='+path.join(output,'heroes')]);
  await run('tools/smoke-mobile-menus.mjs',{MOBILE_MENU_BASE_URL:base,MOBILE_MENU_ARTIFACT_DIR:path.join(output,'menus')});
@@ -19,5 +20,7 @@ try{
  await run('tools/smoke-mobile-arcade.mjs',{MOBILE_ARCADE_BASE_URL:base,MOBILE_ARCADE_FULL_ART:'1',MOBILE_ARCADE_ARTIFACT_DIR:path.join(output,'arcade')});
  await run('tools/smoke-mobile-roster.mjs',{},['--base='+base,'--out='+path.join(output,'roster')]);
  await run('tools/smoke-stage-selection.mjs',{STAGE_MENU_BASE_URL:base,STAGE_MENU_ARTIFACT_DIR:path.join(output,'arenas')});
- console.log('PASS: compact production site, Franco, touch menus and arena selection.');
+ await run('tools/qa-touch-safe-arena.mjs',{},['--base='+base,'--output='+path.join(output,'touch-safe-arena')]);
+ await run('tools/qa-asset-recovery.mjs',{},['--base='+base,'--out='+path.join(output,'asset-recovery')]);
+ console.log('PASS: compact production site, full roster, safe touch arena, seamless sky and bounded asset recovery.');
 }finally{server.kill('SIGTERM');}

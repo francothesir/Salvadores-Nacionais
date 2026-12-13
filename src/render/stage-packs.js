@@ -1,17 +1,26 @@
 import { drawBelemGround } from './belem-stage.js';
 import { stageViewport, drawHorizontalBleed, drawSkyOverscan, drawFloorOverscan } from './stage-viewport.js';
+import {loadPersistentImage} from './persistent-image.js';
+export {loadPersistentImage} from './persistent-image.js';
 const packs = new Map();
-const catalog = new Map(), requests = new Map();
+const catalog = new Map(), requests = new Map(), pendingRequests = new Map();
 /** Register metadata without downloading arenas which have not been visited. */
 export function registerStageArt(all) {
   for (const [id, pack] of Object.entries(all)) {
     if (id === 'belem') continue;
-    catalog.set(id, pack); requests.delete(id); packs.delete(id);
+    catalog.set(id, pack); requests.delete(id); pendingRequests.delete(id); packs.delete(id);
   }
 }
-export function requestStageArt(id) {
+export function requestStageArt(id, {retry = false} = {}) {
+  if (pendingRequests.has(id)) return pendingRequests.get(id);
+  if (retry && !packs.has(id)) requests.delete(id);
   if (packs.has(id) || !catalog.has(id)) return requests.get(id);
-  if (!requests.has(id)) requests.set(id, loadStageArt({ [id]: catalog.get(id) }, { prepare: true }));
+  if (!requests.has(id)) {
+    const pack=catalog.get(id);
+    const request=loadStageArt({ [id]: pack }, { prepare: true, isCurrent:()=>catalog.get(id)===pack }).finally(()=>{if(pendingRequests.get(id)===request)pendingRequests.delete(id);});
+    pendingRequests.set(id,request);
+    requests.set(id,request);
+  }
   return requests.get(id);
 }
 /**
@@ -19,21 +28,10 @@ export function requestStageArt(id) {
  * um <img> pode ser decodificado de novo no meio da luta (50-100 ms), e
  * createImageBitmap(<img>) decodifica na thread principal. Um Blob, não.
  */
-export async function loadPersistentImage(url, options) {
-  if (typeof createImageBitmap === 'function' && typeof fetch === 'function' && typeof document !== 'undefined') {
-    try {
-      const response = await fetch(url);
-      if (response.ok) return await createImageBitmap(await response.blob(), options);
-    } catch { /* cai no <img> abaixo */ }
-  }
-  const img = new Image(); img.decoding = 'async'; img.src = url;
-  await img.decode();
-  return img;
-}
 const finite = (v, fallback) => Number.isFinite(v) ? v : fallback;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 /** Explicit loaders keep editable layers for art previews; runtime requests opt into baking. */
-export async function loadStageArt(all, { prepare = false } = {}) {
+export async function loadStageArt(all, { prepare = false, isCurrent = () => true } = {}) {
   await Promise.all(Object.entries(all).filter(([id]) => id !== 'belem').map(async ([id, pack]) => {
     packs.delete(id);
     if (!Array.isArray(pack.layers) || !pack.layers.length || !pack.assets) return;
@@ -61,7 +59,7 @@ export async function loadStageArt(all, { prepare = false } = {}) {
         item.images = new Map((pack.interactive || []).filter(key => images.has(key)).map(key => [key, images.get(key)]));
       } catch { item.fast = null; }
     }
-    packs.set(id, item);
+    if (isCurrent(id,pack)) packs.set(id, item);
   }));
 }
 export function stageArtStatus(id) {

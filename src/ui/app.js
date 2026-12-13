@@ -2,12 +2,14 @@ import { fightCameraView } from '../render/fight-camera.js';
 import { arenaLighting } from '../render/scene-presentation.js';
 import { throwPresentation } from '../render/throw-presentation.js';
 import { drawStageBackdrop } from '../render/stage-posters.js';
+import { stagePosterStatus } from '../render/stage-posters.js';
+import { createMatchLoading } from './match-loading.js';
 import { encounterStage, STAGES, stageName, canChooseStage } from '../data/stages.js';
 import { stageCard, stageConfirm } from './stage-select.js';
 import { createStageRoll, advanceStageRoll } from './stage-roulette.js';
 import { availableRivals, rivalRoster, isRivalLocked, rivalUnlockChapter } from './rivals.js';
-import { drawStageArt, requestStageArt } from '../render/stage-packs.js';
-import { belemStageLoading, drawBelemStage } from '../render/belem-stage.js';
+import { drawStageArt, requestStageArt, stageArtStatus } from '../render/stage-packs.js';
+import { requestBelemStage, belemStageStatus, drawBelemStage } from '../render/belem-stage.js';
 import { createMenuAccess } from './menu-access.js';
 import { createPlaytestRecorder } from './playtest-recorder.js';
 import { createFrameBudget } from './frame-budget.js';
@@ -19,7 +21,7 @@ import { HEROES, BOSSES, ALL } from '../data/characters/index.js';
 import { createMatch, step, resetTraining, BAN_LABEL } from '../core/match.js';
 import { createBrain, aiInput } from '../core/ai.js';
 import { EMPTY_INPUT } from '../core/input.js';
-import { drawEffect, prepareSprites, spritePacksFor, hasSprites, spriteSetId, warmSprites } from '../render/sprites.js';
+import { drawEffect, prepareSprites, spritePacksFor, hasSprites, spriteSetId, warmSprites, fighterSpriteReadiness } from '../render/sprites.js';
 import { laranjaoClone, drawLaranjaoStatus, drawLaranjaoHeadline, drawLaranjaoBanish } from '../render/laranjao-art.js';
 import { drawFighter, drawBoxes } from '../render/mannequin.js';
 import { drawLivePhone, drawBanStamp, drawAnkleZone, drawFired, drawWings } from '../render/boss-art.js';
@@ -129,6 +131,7 @@ export function createApp(canvas, devices, opts = {}) {
   }
 
   function startFight() {
+    app.vsLoading?.cancel();
     clearCombatInput(devices);
     const hero = HEROES[app.hero];
     const D = SYS.DIFFICULTY[app.diff];
@@ -158,9 +161,11 @@ export function createApp(canvas, devices, opts = {}) {
   }
 
   // Entra na tela de versus e prepara os sprites só dos dois lutadores.
-  function enterVs() {
+  function enterVs(retry = false) {
+    app.vsLoading?.cancel();
     app.vsT = 0;
     app.vsReady = false;
+    app.vsLoad = { phase: 'loading', degraded: false, errors: [] };
     app.screen = 'vs';
     const ids = [HEROES[app.hero], app.foe].flatMap(spritePacksFor);
     const token = app.vsToken = (app.vsToken || 0) + 1;
@@ -168,13 +173,28 @@ export function createApp(canvas, devices, opts = {}) {
     setTimeout(warmAudio, 0);
     app.vsPacks = ids;
     app.arenaWarm = false;
-    const stageId = encounterStage(app), loadingArena = stageId === 'belem' ? belemStageLoading() : requestStageArt(stageId);
-    const arena = Promise.race([Promise.resolve(loadingArena), new Promise(resolve => setTimeout(resolve, 5000))]);
+    const stageId = encounterStage(app), loadingArena = stageId === 'belem' ? requestBelemStage({retry}) : requestStageArt(stageId,{retry:true});
     const effects = () => Promise.all([
-      prepareSprites(ids.filter(id => id.startsWith('zanata') && id.endsWith('-fx')), ['fx-estalo','fx-impacto','fx-defesa'], { activate: false }),
-      ids.includes('fx-dney') ? prepareSprites(['fx-dney'], ['disparo','recarga','impacto','projetil','laser-carga','laser-feixe','laser-impacto'], { activate: false }) : Promise.resolve(),
+      prepareSprites(ids.filter(id => id.startsWith('zanata') && id.endsWith('-fx')), ['fx-estalo','fx-impacto','fx-defesa'], { activate: false, retry }),
+      ids.includes('fx-dney') ? prepareSprites(['fx-dney'], ['disparo','recarga','impacto','projetil','laser-carga','laser-feixe','laser-impacto'], { activate: false, retry }) : Promise.resolve(),
     ]);
-    Promise.all([arena, prepareSprites(ids).then(effects)]).then(() => { if (app.vsToken === token) app.vsReady = true; });
+    app.vsLoading = createMatchLoading({
+      graceMs: 5000,
+      tasks: [() => loadingArena, () => prepareSprites(ids, undefined, { retry }).then(effects)],
+      canStart() {
+        const fighters = opts.requireSprites ? [fighterSpriteReadiness(HEROES[app.hero], 1), fighterSpriteReadiness(app.foe, -1)] : [];
+        const stage = stageId === 'belem' ? belemStageStatus() : stageArtStatus(stageId);
+        const painted = stage.ready || stagePosterStatus(stageId).ready || !opts.requireStageArt;
+        return { ready: painted && fighters.every(f => f.ready),
+          degraded: !stage.ready || fighters.some(f => f.degraded), stage: stageId,
+          fighters, missing: fighters.map((f, i) => f.ready ? null : i).filter(i => i !== null) };
+      },
+      onChange(status) {
+        if (app.vsToken !== token || app.screen !== 'vs') return;
+        app.vsLoad = status;
+        app.vsReady = status.phase === 'ready';
+      },
+    });
   }
 
   function pickFoe() {
@@ -585,11 +605,13 @@ export function createApp(canvas, devices, opts = {}) {
     } else if (app.screen === 'vs') {
       app.vsT++;
       if (back) {
+        app.vsLoading?.cancel();
         app.vsToken++;
         if (app.mode === 'tutorial') { app.mode = 'training'; app.screen = 'select'; }
         else if (canChooseStage(app.mode)) app.screen = 'selectStage';
         else app.screen = app.mode === 'story' ? 'storyMap' : 'select';
       }
+      else if (app.vsLoad?.phase === 'failed' && ok) enterVs(true);
       else if (app.vsReady && app.arenaWarm && ((ok && app.vsT > 20) || app.vsT > 240)) startFight();
     } else if (app.screen === 'fight') {
       const st = app.st;
@@ -718,26 +740,32 @@ export function createApp(canvas, devices, opts = {}) {
   function warmArena() {
     if (app.arenaWarm || !app.vsReady) return;
     c.save();
-    const stage = encounterStage(app);
-    // Sem descartar o que está fora da câmera: tudo sobe para a GPU agora.
-    drawArena(stage, 0, true);
-    warmSprites(c, app.vsPacks || []);
-    c.restore();
-    app.arenaWarm = true;
+    try {
+      const stage = encounterStage(app);
+      drawArena(stage, 0, true);
+      warmSprites(c, app.vsPacks || []);
+      app.arenaWarm = true;
+    } catch (error) {
+      app.vsLoading?.cancel();
+      app.vsReady = false;
+      app.vsLoad = { phase: 'failed', degraded: false, errors: [{ task: 'warm', message: String(error?.message || error) }] };
+    } finally { c.restore(); }
   }
 
   function drawFight() {
+    const viewportWidth = app.fightViewportWidth || W;
     // Opaque base prevents a fractional camera/alpha edge from retaining pixels
     // from the previous frame, even while scenery assets are loading.
     c.save(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
-    c.filter = 'none'; c.fillStyle = '#14101e'; c.fillRect(0, 0, W, H); c.restore();
+    c.filter = 'none'; c.fillStyle = '#14101e'; c.fillRect(0, 0, viewportWidth, H); c.restore();
     const st = app.st;
     const [a, b] = st.f;
     if (app.cameraMatch !== st) { app.camera = null; app.cameraMatch = st; }
     const poses = throwPresentation(st);
     const cameraFighters = st.f.map(f => { const p=poses.get(f); return p ? {...f,x:p.x,y:p.y} : f; });
     const camera = app.camera = fightCameraView(cameraFighters, app.camera, app.presentationDeltaMs,
-      { compactHud: app.touchUI && !app.mobilePortrait, portrait: app.mobilePortrait });
+      { compactHud: app.touchUI && !app.mobilePortrait, portrait: app.mobilePortrait,
+        viewportWidth, externalHud: app.touchLandscape });
     app.cam = camera.x;
     const lighting = arenaLighting(encounterStage(app), preferences.reducedEffects);
     const fx = app.fx;
@@ -753,7 +781,7 @@ export function createApp(canvas, devices, opts = {}) {
     drawArena(encounterStage(app), st.frame, false,
       { ...camera, width: camera.width + padding * 2, top: camera.top - padding, bottom: camera.bottom + padding },
       app.cam - padding); c.restore();
-    fxDrawScreen(c, fx, 'under');
+    fxDrawScreen(c, fx, 'under', { width: viewportWidth });
     c.save(); c.translate(sx, sy + camera.offsetY); c.scale(camera.zoom, camera.zoom);
     c.translate(-app.cam, 0);
     fxDrawBack(c, fx);
@@ -809,12 +837,12 @@ export function createApp(canvas, devices, opts = {}) {
     fxDrawFront(c, fx, st);
     if (app.boxes) for (const f of st.f) drawBoxes(c, f);
     c.restore();
-    if (!app.mobilePortrait) drawHud(c, st, app.hud, app.touchUI);
+    if (!app.mobilePortrait && !app.touchLandscape) drawHud(c, st, app.hud, app.touchUI);
     if (app.mode === 'vs2') {
       text(c, 'J1', 90, 168, 34, '#ffcf2a');
-      text(c, 'J2', W - 90, 168, 34, '#35d6c0');
+      text(c, 'J2', viewportWidth - 90, 168, 34, '#35d6c0');
     }
-    fxDrawScreen(c, fx, 'over');
+    fxDrawScreen(c, fx, 'over', { width: viewportWidth });
     if (app.mode === 'tutorial' && !document.documentElement.classList.contains('touch')) {
       const lesson = LESSONS[app.lesson.index];
       const keys = glyphs(devices);
@@ -989,7 +1017,7 @@ export function createApp(canvas, devices, opts = {}) {
   /** Leitura de treino abaixo da linha do chão. */
   function drawTrainingReadout(move) {
     if (app.touchUI && !app.boxes) return;
-    const center = W / 2;
+    const center = (app.fightViewportWidth || W) / 2;
     slab(c, center - 190, 963, 380, 84, 'rgba(18,8,12,.86)', 9);
     if (!app.touchUI) {
       text(c, `F1 caixas ${app.boxes ? 'SIM' : 'NÃO'} · F2 ${DUMMY[app.dummy]} · F3 CPU ${app.level + 1}`, center, 982, 18, '#fff');
@@ -1004,7 +1032,7 @@ export function createApp(canvas, devices, opts = {}) {
   function drawInputLog() {
     app.inputLog.forEach((e, i) => {
       c.globalAlpha = Math.max(0.25, 1 - i * 0.06);
-      text(c, `${e.d} ${e.b}`.trim(), W - 120, 250 + i * 44, 32, '#fff', 'right', '#12080c', 5);
+      text(c, `${e.d} ${e.b}`.trim(), (app.fightViewportWidth || W) - 120, 250 + i * 44, 32, '#fff', 'right', '#12080c', 5);
     });
     c.globalAlpha = 1;
   }
@@ -1071,8 +1099,14 @@ export function createApp(canvas, devices, opts = {}) {
     } else if (app.screen === 'vs') {
       title = `${HEROES[app.hero].name} × ${app.foe.name}`; description = `Mapa: ${stageName(encounterStage(app))}. ${app.mode === 'story' ? 'Os Salvadores lutam juntos contra os chefes da turnê.' : app.foe.mechDesc}`;
       const ready = app.vsReady && app.arenaWarm;
-      add('fight', ready ? 'Começar luta' : 'Carregando lutadores…', 650, 800, 620, 200, () => press('ok'));
-      items.at(-1).disabled = !ready; items.at(-1).busy = !ready;
+      if (app.vsLoad?.phase === 'failed') {
+        description = 'Não foi possível preparar esta luta. Tente novamente ou volte para escolher.';
+        add('retry-loading', 'Tentar novamente', 650, 800, 620, 200, () => enterVs(true));
+      } else {
+        add('fight', ready ? 'Começar luta' : 'Carregando lutadores…', 650, 800, 620, 200, () => press('ok'));
+        items.at(-1).disabled = !ready; items.at(-1).busy = !ready;
+      }
+      add('back', 'Voltar', 40, 1005, 380, 60, () => press('back'));
     } else if (app.screen === 'result') {
       title = app.st.winner === null ? 'Empate' : app.mode === 'vs2' ? `${app.st.winner + 1}P VENCE!` : app.st.winner === 0 ? 'Vitória!' : 'Derrota';
       RESULT.forEach((label, i) => add(`result-${i}`, label, 880, 681 + i * 91, 850, 64, () => choose('cur', i), app.cur === i));
@@ -1168,7 +1202,7 @@ export function createApp(canvas, devices, opts = {}) {
     setStageAudioActive(app.screen === 'fight' && !app.paused && !document.hidden);
     setMenuAudioActive(menuMusicScreens.has(app.screen));
     app.onRender?.();
-    c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    c.setTransform(app.touchLandscape ? canvas.height / H : canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     if (app.screen === 'vs') warmArena();
     const touchMenu = syncAccessibleMenus();
     document.body.dataset.paused = String(app.paused || app.systemPaused);

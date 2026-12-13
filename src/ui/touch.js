@@ -2,6 +2,7 @@ import { ptext, ptextWidth } from '../render/retro-ui.js';
 import { SYS } from '../data/system.js';
 import { captureCombatInput } from './devices.js';
 import { createMobileHud } from './mobile-hud.js';
+import { applyLandscapeTouchLayout } from './touch-layout.js';
 import { lessonPrompt, TOUCH_LESSON_KEYS } from './lessons.js';
 const BUTTONS = [['G','DEFESA','tb-g'],['S','ESPECIAL','tb-s'],['X','SUPER','tb-x'],['L','LEVE','tb-l'],['M','MÉDIO','tb-m'],['H','FORTE','tb-h'],['T','AGARRAR','tb-t']];
 
@@ -69,13 +70,16 @@ export function createTouch(devices, root = document.body) {
   document.addEventListener('visibilitychange',orientation);
   window.addEventListener('blur',()=>{reset();app?.interrupt('blur');orientation();});
   if(window.matchMedia?.('(pointer: coarse)').matches)show();
-  let wasLive=false, lastScreen='', lastReady=null;
+  let wasLive=false, lastScreen='', lastReady=null, lastLayout=null;
   return {show,bind(value){app=value;orientation();},sync(){
     if(!app)return;
     if(lastScreen!==app.screen){lastScreen=app.screen;orientation();}
     const live=app.screen==='fight'&&!app.paused&&!app.systemPaused;
     if(wasLive&&!live)reset();wasLive=live;
     if(wrap.dataset.live!==String(live))wrap.dataset.live=String(live);
+    const layout=app.touchLandscapeLayout;
+    document.documentElement.classList.toggle('touch-landscape',!!layout&&app.screen==='fight'&&app.touchUI);
+    if(layout!==lastLayout){lastLayout=layout;applyLandscapeTouchLayout(document.documentElement,layout);}
     syncHud(app);
     const fighter=app.st?.f[0];
     const ready=!!fighter&&(fighter.super>=SYS.SUPER.max||fighter.super>=SYS.SUPER.stock&&(!fighter.ch.mech?.canStart||fighter.ch.mech.canStart(app.st,fighter,'SA1')));

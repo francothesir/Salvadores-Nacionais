@@ -6,7 +6,7 @@ import {FIGHTER_EXCLUSIVE_ART} from '../../src/data/fighter-exclusive-art.js';
 import {registerSprites,prepareSprites,drawSprite,spritePresentationStatus,spritePacksFor,recolorAlt} from '../../src/render/sprites.js';
 
 function fixture(t,frames=10){
- const prior={Image:globalThis.Image,fetch:globalThis.fetch};t.after(()=>Object.assign(globalThis,prior));
+ const prior={Image:globalThis.Image,fetch:globalThis.fetch};t.after(async()=>{await prepareSprites([]);Object.assign(globalThis,prior);});
  const pending=[];
  globalThis.fetch=async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(0)});
  globalThis.Image=class{

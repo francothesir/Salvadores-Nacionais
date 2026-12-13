@@ -197,3 +197,53 @@ html:not(.touch) #accessible-menu #play-options[data-mobile="false"] #fullscreen
   #touch #training-tools summary {padding-inline:6px;}
   #touch #training-tools>div {left:50%;right:auto;transform:translateX(-50%);}
 }
+
+/* Landscape cabinet: the center display and physical thumb rails never overlap.
+   All geometry comes from touch-layout.js in CSS pixels, including safe insets. */
+:root {--touch-safe-left:env(safe-area-inset-left,0px);--touch-safe-right:env(safe-area-inset-right,0px);--touch-safe-top:env(safe-area-inset-top,0px);--touch-safe-bottom:env(safe-area-inset-bottom,0px);}
+.touch-landscape body[data-screen="fight"] {background:#08060c;}
+.touch-landscape body[data-screen="fight"] #game {box-shadow:0 0 0 2px #5a4c2d,0 0 0 5px #000;}
+.touch-landscape #touch #arcade-deck {display:block;inset:0;z-index:-2;pointer-events:none;}
+.touch-landscape #touch #arcade-deck::before,.touch-landscape #touch #arcade-deck::after {
+  content:"";position:absolute;box-sizing:border-box;border:2px solid #4b434f;border-radius:8px;
+  background:repeating-linear-gradient(90deg,#29262e 0 3px,#2d2931 3px 4px);
+  box-shadow:inset 0 3px 0 #423b47,inset 0 -3px 0 #1a171e;
+}
+.touch-landscape #touch #arcade-deck::before {left:var(--landscape-rail-0-x);top:var(--landscape-rail-0-y);width:var(--landscape-rail-0-width);height:var(--landscape-rail-0-height);}
+.touch-landscape #touch #arcade-deck::after {left:var(--landscape-rail-1-x);top:var(--landscape-rail-1-y);width:var(--landscape-rail-1-width);height:var(--landscape-rail-1-height);}
+.touch-landscape #touch #dpad {box-sizing:border-box;left:var(--landscape-dpad-x);top:var(--landscape-dpad-y);right:auto;bottom:auto;width:var(--landscape-dpad-width);height:var(--landscape-dpad-height);}
+.touch-landscape #touch #dpad .a {font-size:19px;}
+.touch-landscape #touch #btns {left:var(--landscape-buttons-x);top:var(--landscape-buttons-y);right:auto;bottom:auto;width:var(--landscape-buttons-width);height:var(--landscape-buttons-height);grid-template-columns:repeat(3,var(--landscape-button-size));grid-template-rows:var(--landscape-button-size) var(--landscape-button-size) 44px;gap:var(--landscape-button-gap);}
+.touch-landscape #touch #btns .tb {box-sizing:border-box;min-width:44px;min-height:44px;width:var(--landscape-button-size);height:var(--landscape-button-size);transform:none;}
+.touch-landscape #touch #btns .tb.on {transform:none;}
+.touch-landscape #touch #btns .tb-t {grid-column:1/-1;width:100%;height:44px;}
+.touch-landscape #touch .arcade-control-label {max-width:calc(100% - 8px);}
+.touch-landscape #touch #tpause {box-sizing:border-box;left:var(--landscape-pause-x);top:var(--landscape-pause-y);right:auto;bottom:auto;width:var(--landscape-pause-width);height:var(--landscape-pause-height);transform:none;}
+.touch-landscape #touch #question {box-sizing:border-box;left:var(--landscape-question-x);top:var(--landscape-question-y);right:auto;bottom:auto;width:var(--landscape-question-width);height:var(--landscape-question-height);transform:none;padding:0 4px;}
+.touch-landscape #touch #training-tools {box-sizing:border-box;left:var(--landscape-training-x);top:var(--landscape-training-y);right:auto;bottom:auto;width:var(--landscape-training-width);height:var(--landscape-training-height);transform:none;display:block;}
+.touch-landscape #touch #training-tools summary {box-sizing:border-box;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 4px;cursor:pointer;}
+.touch-landscape #touch #training-tools>div {position:fixed;box-sizing:border-box;left:var(--landscape-trainingPopup-x);top:var(--landscape-trainingPopup-y);right:auto;bottom:auto;width:var(--landscape-trainingPopup-width);height:var(--landscape-trainingPopup-height);min-width:0;transform:none;display:grid;grid-template-columns:repeat(2,minmax(44px,1fr));gap:4px;padding:2px;border:1px solid #8b788d;background:#17131b;}
+.touch-landscape #touch #training-tools:not([open])>div {display:none;}
+.touch-landscape #touch #training-tools button {box-sizing:border-box;min-width:44px;min-height:44px;padding:2px;font-size:9px;overflow-wrap:anywhere;}
+.touch-landscape #touch #lesson-panel {box-sizing:border-box;left:var(--landscape-lesson-x);top:var(--landscape-lesson-y);right:auto;bottom:auto;width:var(--landscape-lesson-width);max-height:var(--landscape-lesson-height);padding:5px;display:flex;flex-direction:column;align-items:stretch;gap:5px;overflow-y:auto;touch-action:pan-y;font:10px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;}
+.touch-landscape #touch #lesson-panel button {box-sizing:border-box;flex-shrink:0;min-height:44px;padding:3px;font-size:10px;}
+.touch-landscape #touch #arcade-caption {display:none;}
+.touch-landscape body[data-screen="fight"][data-paused="false"] #touch #mobile-hud {display:grid;}
+.touch-landscape #touch #mobile-hud {box-sizing:border-box;left:var(--landscape-hud-x);top:var(--landscape-hud-y);right:auto;bottom:auto;width:var(--landscape-hud-width);height:var(--landscape-hud-height);grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:6px;color:#f2e6c4;font:700 9px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;pointer-events:none;}
+.touch-landscape #touch .fighter-meter {position:relative;grid-row:1;min-width:0;}
+.touch-landscape #touch .fighter-0 {grid-column:1;}
+.touch-landscape #touch .fighter-1 {grid-column:3;text-align:right;}
+.touch-landscape #touch .fighter-meter strong {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-height:15px;font-size:10px;line-height:15px;text-shadow:1px 1px 0 #611809;}
+.touch-landscape #touch .health-track {height:9px;background:#40111b;border:1px solid #f2e6c4;box-shadow:0 2px 0 #000;}
+.touch-landscape #touch .health-track i {display:block;height:100%;background:repeating-linear-gradient(90deg,#f8c820 0 10px,#9a4c0f 10px 12px);box-shadow:inset 0 2px 0 #fff090,inset 0 -2px 0 #bc6212;}
+.touch-landscape #touch .meter-labels {display:flex;justify-content:space-between;margin:5px 0 3px;font-size:8px;}
+.touch-landscape #touch .resource-tracks {display:flex;gap:6px;}
+.touch-landscape #touch .resource-tracks>div {flex:1;height:5px;overflow:hidden;background:#2a2035;}
+.touch-landscape #touch .resource-tracks i {display:block;height:100%;background:repeating-linear-gradient(90deg,#80b4ff 0 8px,#233464 8px 10px);}
+.touch-landscape #touch .resource-tracks .super-track i {background:repeating-linear-gradient(90deg,#f8c820 0 8px,#6d380d 8px 10px);}
+.touch-landscape #touch .fighter-meter small {display:block;margin-top:5px;max-height:22px;overflow:hidden;overflow-wrap:anywhere;color:#f0ce72;font-size:8px;line-height:11px;}
+.touch-landscape #touch .round-clock {grid-column:2;grid-row:1;align-self:start;text-align:center;border:2px solid #f8c820;background:#4a0e13;box-shadow:2px 3px 0 #000;}
+.touch-landscape #touch .round-clock b {display:block;font-size:25px;line-height:30px;text-shadow:2px 2px 0 #160407;}
+.touch-landscape #touch .round-clock span {display:block;font-size:6px;line-height:11px;}
+.touch-landscape #touch .combat-feedback {position:absolute;top:72px;left:0;max-width:100%;max-height:22px;overflow:hidden;background:#0a0710;color:#fff090;font-size:9px;line-height:11px;}
+.touch-landscape #touch .fighter-1 .combat-feedback {left:auto;right:0;}

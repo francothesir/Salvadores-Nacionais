@@ -23,7 +23,7 @@ const frame = f => Math.floor(spriteProgress(f,animFor(f,0))*6);
 
 test('Laranjão: 40 body strips, 24 effects and all 384 approved alpha drawings survive lossless import', async()=>{
  const expected=[...Object.keys(STATE_ANIMS),...Object.keys(lar.moves).map(k=>'golpe-'+k),...lar.spriteTurboMoves.map(k=>'golpe-'+k+'-turbo')].sort();
- assert.equal(expected.length,40);assert.deepEqual(readdirSync(new URL('production/sprites/final/laranjao',root)).map(n=>n.replace('.webp','')).sort(),expected);
+ assert.equal(expected.length,40);assert.deepEqual(readdirSync(new URL('production/sprites/final/laranjao',root)).filter(n=>!n.startsWith('__first-')).map(n=>n.replace('.webp','')).sort(),expected);
  assert.equal(manifest.effectAnimations,24);assert.equal(manifest.bodyFrames+manifest.effectFrames,384);
  const renderSource=readFileSync(new URL('src/render/laranjao-art.js',root),'utf8');
  for(const a of all){

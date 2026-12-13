@@ -59,14 +59,48 @@ for(const [file,record] of Object.entries(manifest.assets)){
  }
  checked++;if(checked%100===0)console.log('Verified '+checked+' assets');
 }
-// Posters must be exact copies of the decoded first cell after distribution encoding.
+// Match a published URL back to its original input, including deduplicated URLs.
+// A distribution RGB transform must never become the source of a new preview.
+const originalsByURL=new Map();
+for(const [file,record]of Object.entries(manifest.assets)){
+ const url=validateHeroAssetDelivery(file,record)||'assets/'+record.sha256+path.extname(file);
+ const entries=originalsByURL.get(url)||[];entries.push({file,record});originalsByURL.set(url,entries);
+}
+async function originalSprite(url,pack,name){
+ const entries=originalsByURL.get(url)||[];
+ const named=entries.filter(({file})=>path.basename(path.dirname(file))===pack&&path.basename(file,path.extname(file))===name);
+ const candidates=named.length?named:entries;
+ assert.ok(candidates.length,pack+'/'+name+' original input is present in asset manifest');
+ assert.equal(new Set(candidates.map(({record})=>record.originalSha256)).size,1,pack+'/'+name+' unambiguous original input');
+ const {file,record}=candidates[0],bytes=await fs.readFile(file);
+ assert.equal(hash(bytes),record.originalSha256,pack+'/'+name+' original input remains unchanged');
+ return bytes;
+}
+// Native legacy posters retain exact first-cell pixels after distribution.
+// Bounded animation previews must retain the complete master frame count and
+// match the independently regenerated original derivative before RGB encoding.
 for(const [pack,posters]of Object.entries(globals.SPRITEPOSTERS))for(const [name,url]of Object.entries(posters)){
  const stripURL=globals.SPRITES[pack]?.[name];assert.ok(stripURL,pack+'/'+name);
- const full=await sharp(await readDelivered(stripURL)).metadata();
- const normalize=data=>{for(let i=0;i<data.length;i+=4)if(!data[i+3])data.fill(0,i,i+3);return data;};
- const first=await sharp(await readDelivered(stripURL)).extract({left:0,top:0,width:full.height,height:full.height}).ensureAlpha().raw().toBuffer();
- const poster=await sharp(await readDelivered(url)).ensureAlpha().raw().toBuffer();
- assert.ok(normalize(first).equals(normalize(poster)),pack+'/'+name+' exact poster');
+ const originalStrip=await originalSprite(stripURL,pack,name),originalPoster=await originalSprite(url,pack,'__first-'+name);
+ const source=await sharp(originalStrip).metadata(),posterSource=await sharp(originalPoster).metadata();
+ const deliveredStrip=await readDelivered(stripURL),deliveredPoster=await readDelivered(url);
+ const full=await sharp(deliveredStrip).metadata(),poster=await sharp(deliveredPoster).metadata();
+ assert.deepEqual([full.width,full.height],[source.width,source.height],pack+'/'+name+' distributed master dimensions');
+ assert.deepEqual([poster.width,poster.height],[posterSource.width,posterSource.height],pack+'/'+name+' distributed preview dimensions');
+ if(posterSource.width===source.height&&posterSource.height===source.height){
+  const normalize=data=>{for(let i=0;i<data.length;i+=4)if(!data[i+3])data.fill(0,i,i+3);return data;};
+  const first=await sharp(deliveredStrip).extract({left:0,top:0,width:full.height,height:full.height}).ensureAlpha().raw().toBuffer();
+  const pixels=await sharp(deliveredPoster).ensureAlpha().raw().toBuffer();
+  assert.ok(normalize(first).equals(normalize(pixels)),pack+'/'+name+' exact poster');
+ }else{
+  const frames=source.width/source.height;
+  assert.ok(Number.isInteger(frames)&&frames>=1&&frames<=24,pack+'/'+name+' valid original master frame count');
+  assert.equal(posterSource.height,128,pack+'/'+name+' bounded animation preview cell');
+  assert.equal(posterSource.width,128*frames,pack+'/'+name+' complete animation preview frame count');
+  assert.ok(posterSource.hasAlpha&&poster.hasAlpha,pack+'/'+name+' animation preview alpha');
+  const expected=await sharp(originalStrip).resize(128*frames,128,{kernel:'lanczos3'}).webp({quality:90,alphaQuality:100,effort:3}).toBuffer();
+  assert.equal(hash(originalPoster),hash(expected),pack+'/'+name+' original animation preview derives exactly from original master');
+ }
 }
 const result={passed:true,checked,optimized,originalBytes,deliveredBytes,maxRGBError,minPsnr:Number.isFinite(minPsnr)?minPsnr:null,alphaChanges:0,allDrawingsPreserved:true,allReferencesValidated:true,remoteAvailabilityChecked:remoteByURL.size===0,allLinksLocalAndPresent:remoteByURL.size===0,immutableRemoteAssets:remoteByURL.size};
 if(report)await fs.writeFile(report,JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));

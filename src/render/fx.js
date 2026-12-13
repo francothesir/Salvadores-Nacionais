@@ -124,7 +124,7 @@ export function fxEvents(fx, st) {
       case 'parry': if (!['ryuchi','zanata'].includes(actor?.ch.id)) fx.parts.push({ k: 'ring', x: e.x, y: sy, r: 70, t: 0, dur: 16, color: '#58d6ff' }); pop(fx, 'APAROU!', e.x, sy - 110, '#58d6ff', 44); break;
       case 'perfect': if (!['ryuchi','zanata'].includes(actor?.ch.id)) fx.parts.push({ k: 'ring', x: e.x, y: sy, r: 150, t: 0, dur: 26, color: '#aef4ff' }); fx.flash = 0.6; pop(fx, 'DEFESA PERFEITA!', e.x, sy - 150, '#aef4ff', 62, 70); break;
       case 'armor': if (!['ryuchi','zanata'].includes(actor?.ch.id)) fx.parts.push({ k: 'ring', x: e.x, y: sy, r: 80, t: 0, dur: 14, color: '#ffb347' }); break;
-      case 'land': if (!['ryuchi','zanata'].includes(actor?.ch.id)) dust(fx, e.x, e.hard ? 12 : 5, e.hard ? 1.5 : 0.8); if (e.hard) fx.shake = Math.max(fx.shake, 9); break;
+      case 'land': if (!['ryuchi','zanata'].includes(actor?.ch.id)) dust(fx, e.x, e.hard ? 12 : 5, e.hard ? 1.5 : 0.8); fx.parts.push({k:'landing-contact',x:e.x,y:GY+4,r:e.hard?125:86,t:0,dur:e.hard?15:10}); if (e.hard) fx.shake = Math.max(fx.shake, 9); break;
       case 'jump': if (!['ryuchi','zanata'].includes(actor?.ch.id)) dust(fx, e.x, 5, 0.8); break;
       case 'rush': pop(fx, 'ARRANCADA!', st.f[e.side].x, GY - 520, '#7dff8a', 44); break;
       case 'burnout': pop(fx, 'SEM FÔLEGO!', st.f[e.side].x, GY - 540, '#b0b0b8', 56, 80); break;
@@ -202,6 +202,11 @@ export function fxUpdate(fx) {
 
 /** Efeitos atrás dos lutadores (mundo). */
 export function fxDrawBack(c, fx) {
+  for (const p of fx.parts) if (p.k === 'landing-contact') {
+    const q = p.t / p.dur;
+    c.save(); c.globalAlpha = .24 * (1-q); c.strokeStyle = '#f4e9c9'; c.lineWidth = 3 * (1-q) + 1;
+    c.beginPath(); c.ellipse(p.x,p.y,p.r*(.6+.4*q),6+q*6,0,0,Math.PI*2); c.stroke(); c.restore();
+  }
   for (const p of fx.parts) if (p.k === 'djabo' && p.back) drawDjaboParticle(c, p);
   for (const g of fx.ghosts) {
     c.globalAlpha = 0.35 * (1 - g.t / g.dur);

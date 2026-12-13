@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { SYS } from '../../src/data/system.js';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import ryuchi from '../../src/data/characters/ryuchi.js';
@@ -22,7 +23,7 @@ test('Ryuchi has 114 dedicated animations with complete six-frame native views',
  assert.equal(Object.keys(RYUCHI_ART_CROPS).length,8);assert.equal(Object.keys(RYUCHI_LEFT_ART_CROPS).length,8);
  for(const left of[false,true]){
   const id=left?'ryuchi-esquerda':'ryuchi',folder=new URL('production/sprites/final/'+id+'/',root);
-  assert.deepEqual(readdirSync(folder).map(f=>f.replace('.webp','')).sort(),required);
+  assert.deepEqual(readdirSync(folder).filter(f=>!f.startsWith('__first-')).map(f=>f.replace('.webp','')).sort(),required);
   const m=JSON.parse(readFileSync(new URL('production/sprites/source/ryuchi-v3/'+(left?'esquerda/':'')+'manifest.json',root)));
   assert.equal(m.sequences.length,49);assert.equal(m.effects.length,8);assert.equal(m.cell,500);assert.equal(m.frames,6);assert.equal(m.upscaled,false);
   for(const s of[...m.sequences,...m.effects]){
@@ -61,7 +62,10 @@ test('native facing packs and FX replace legacy Ryuchi trails, rings and waves',
  const st=fight('ryuchi','zanata'),f=st.f[0],fx=createFx();f.face=-1;
  st.events=['hit','block','parry','perfect','armor','clash','grab','jump','land'].map(t=>({t,side:0,x:f.x,y:260,key:'5S'}));
  st.events.push({t:'wave',art:'ryuchi',side:0,x:f.x,y:380,r:800});fxEvents(fx,st);
- assert.equal(fx.parts.length,9);assert.ok(fx.parts.every(p=>p.k==='sprite'&&p.id==='ryuchi-fx'&&p.face===-1));
+ const native=fx.parts.filter(p=>p.k==='sprite');assert.equal(native.length,9);assert.ok(native.every(p=>p.id==='ryuchi-fx'&&p.face===-1));
+ // The new landing weight accent is intentionally common to every fighter;
+ // the nine owner-specific illustrated layers still replace legacy debris.
+ assert.deepEqual(fx.parts.filter(p=>p.k!=='sprite'),[{k:'landing-contact',x:f.x,y:SYS.GROUND_Y+4,r:86,t:0,dur:10}]);
  f.state='attack';f.moveKey='5L';f.move=ryuchi.moves['5L'];f.sf=6;assert.equal(ryuchiAttackArt(f),null,'physical cuts must not draw a second sword-like trail');
  assert.equal(drawRyuchiAttack({},f),true,'lazy art must not expose legacy attack drawing');
  const e={kind:'slash',age:0,x:100,y:100,w:70,h:190,dir:-1};assert.equal(ryuchiEntityArt(e,'ryuchi').view,'left');assert.equal(drawRyuchiEntity({},e,'ryuchi'),true);

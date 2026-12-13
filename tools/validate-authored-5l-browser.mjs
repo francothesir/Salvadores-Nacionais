@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { HERO_ART_ACTIONS } from '../src/data/hero-art-actions.js';
 import { ALL } from '../src/data/characters/index.js';
 import { installSpriteDrawCapture } from './lib/sprite-draw-capture.mjs';
+import { installGeometryCapture,coreAttackOracle } from './validate-authored-attacks-browser.mjs';
 
 const arg = (name, fallback) => process.argv.find(s => s.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const base = arg('base', 'http://127.0.0.1:8871');
@@ -24,58 +25,19 @@ const report = { startedAt: new Date().toISOString(), base, browser: null, heroe
   scenarios: [], repeats: [], orientation: [], smoke: [], errors: [], requestsFailed: [], failures: [] };
 const save = () => writeFile(out + '/result.json', JSON.stringify(report, null, 2) + '\n');
 const touchStreams = new WeakMap();
+const contactOracle=(id,face,gap,block=false)=>coreAttackOracle({id,key:'5L',face,gap,block,followTicks:80}).trace.flatMap(r=>r.events).filter(e=>['hit','block','perfect'].includes(e.t));
+function standingBoundary(id,face){
+  // Probe the current rules independently of browser input/rendering. Preserve
+  // a one-unit in/out pair; old painted-envelope constants are not this build's reach.
+  let inside=100,outside=650;assert.equal(contactOracle(id,face,inside).length,1);assert.equal(contactOracle(id,face,outside).length,0);
+  while(outside-inside>1){const gap=Math.floor((inside+outside)/2);if(contactOracle(id,face,gap).length)inside=gap;else outside=gap;}
+  return[inside,outside];
+}
 const browser = await chromium.launch({ executablePath: arg('chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'), headless: true });
 report.browser = browser.version();
 
-// Capture actual destinations/transforms in addition to the shared draw/composition proof.
-function installGeometryCapture({ widths }) {
-  const game = document.getElementById('game').getContext('2d');
-  window.__snGeo = []; window.__snCompositions = [];
-  const off = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(1, 1).getContext('2d') : null;
-  for (const p of new Set([Object.getPrototypeOf(game), off && Object.getPrototypeOf(off)].filter(Boolean))) {
-    const original = p.drawImage;
-    p.drawImage = function (...a) {
-      const m = this.getTransform(), matrix = [m.a, m.b, m.c, m.d, m.e, m.f];
-      if (this === game) window.__snCompositions.push({ source: a[0], args: a.slice(1), matrix });
-      if (a.length === 9 && a[3] === 768 && a[4] === 768 && (a[0].width || a[0].naturalWidth) === 9216 && widths.some(w => Math.abs(a[7] - w) < .001)) {
-        window.__snGeo.push({ index: a[1] / a[3], sourceX: a[1], sourceWidth: 9216,
-          dest: a.slice(5), matrix, layer: this === game ? null : this.canvas });
-      }
-      return original.apply(this, a);
-    };
-  }
-  window.__snCapture = () => {
-    const a = window.__app, st = a.st, f = st.f[0], o = st.f[1];
-    const transform = (m, x, y) => ({ x: m[0] * x + m[2] * y + m[4], y: m[1] * x + m[3] * y + m[5] });
-    const geometry = window.__snGeo.map(d => {
-      let root = { x: d.matrix[4], y: d.matrix[5] }, composited = !d.layer;
-      if (d.layer) {
-        const comp = window.__snCompositions.find(c => c.source === d.layer);
-        if (comp) {
-          const b = comp.args;
-          const [sx, sy, sw, sh, dx, dy, dw, dh] = b.length === 8 ? b : [0, 0, d.layer.width, d.layer.height, b[0], b[1], b[2] ?? d.layer.width, b[3] ?? d.layer.height];
-          root = transform(comp.matrix, dx + (root.x - sx) * dw / sw, dy + (root.y - sy) * dh / sh);
-          composited = true;
-        }
-      }
-      return { index: d.index, sourceX: d.sourceX, dest: d.dest, matrix: d.matrix, root,
-        layer: d.layer ? 'offscreen-or-layer' : 'game', composited };
-    });
-    const shared = window.__snDraws.filter(d => d.sourceWidth === 9216).map(d => ({ index: d.index, width: d.width, height: d.height,
-      layer: d.layer ? 'offscreen-or-layer' : 'game', composited: !d.layer || window.__snLayers.has(d.layer) }));
-    return { frame: st.frame, appFrame: a.frame, phase: st.phase, face: f.face, state: f.state, sf: f.sf,
-      hitstop: f.hitstop, moveKey: f.moveKey, hp: st.f.map(x => x.hp), defenderState: o.state, defenderSf: o.sf,
-      defenderHitstop: o.hitstop, defenderFace: o.face, input: st.f.map(x => ({ ...x.buf.cur })),
-      ginga: o.ginga, position: st.f.map(x => ({ x: x.x, y: x.y })), camera: a.cam,
-      events: st.events.map(e => ({ ...e })), geometry, shared };
-  };
-  window.__snTick = () => {
-    const a = window.__app, f = a.st.f[0], o = a.st.f[1];
-    const before = { state: f.state, sf: f.sf, hitstop: f.hitstop, defenderSf: o.sf, defenderHitstop: o.hitstop };
-    a.tick(); window.__snDraws = []; window.__snLayers.clear(); window.__snGeo = []; window.__snCompositions = [];
-    a.render(); return { before, ...window.__snCapture() };
-  };
-}
+// Use the shared read-only geometry capture so both validators normalize
+// mobile backing resolution and presentation zoom before comparing core units.
 
 async function enterTraining(page, hero, mobile) {
   const click = id => mobile ? page.locator(`[data-action="${id}"]`).tap() : page.locator(`[data-action="${id}"]`).click();
@@ -91,7 +53,7 @@ async function enterTraining(page, hero, mobile) {
   await page.evaluate(() => cancelAnimationFrame(__app.raf));
 }
 
-async function warmHero(page, id) {
+async function warmHero(page, id, mobile) {
   await page.evaluate(id => {
     const a = __app; cancelAnimationFrame(a.raf);
     a.hero = __roster.HEROES.findIndex(h => h.id === id); a.foe = __roster.HEROES.find(h => h.id === 'trunks');
@@ -100,7 +62,12 @@ async function warmHero(page, id) {
   await page.waitForFunction(() => { __app.render(); return __app.vsReady && __app.arenaWarm; });
   for (const direction of ['right', 'left']) {
     const item = HERO_ART_ACTIONS[id]['golpe-5L'][direction];
-    await page.waitForFunction(pack => window.__spriteLoadStatus(pack)['golpe-5L'] === 'decoded', item.pack);
+    // Optional versus warmup can evict an unused strip from the bounded cache.
+    // Request this exact facing by a real button pulse, then start the measured
+    // episode afresh. A registered/preview-only strip is not native-art proof.
+    await begin(page,id,direction==='right'?1:-1,1000);
+    await press(page,mobile);await page.evaluate(()=>__snTick());await release(page,mobile);
+    await page.waitForFunction(pack => {__app.render();return window.__spriteLoadStatus(pack)['golpe-5L'] === 'decoded';}, item.pack);
   }
 }
 
@@ -177,6 +144,9 @@ async function episode(page, mobile, id, label, { late = false, screenshots = tr
       assert.ok(Math.abs(d.dest[0] + size / 2) < .001); assert.ok(Math.abs(d.dest[1] + size * 700 / 768) < .001);
       assert.ok(Math.abs(d.dest[2] - size) < .001 && Math.abs(d.dest[3] - size) < .001);
       assert.ok(Number.isFinite(d.root.x) && Number.isFinite(d.root.y));
+      assert.ok(Math.abs(Math.hypot(d.matrixWorld[0],d.matrixWorld[1])-1)<.001&&Math.abs(Math.hypot(d.matrixWorld[2],d.matrixWorld[3])-1)<.001,label+' body scale stays fixed after backing/camera normalization');
+      const margin=row.renderShake+.05;
+      assert.ok(Math.abs(d.root.x-(row.position[0].x-row.camera))<=margin&&Math.abs(d.root.y-(930-row.position[0].y))<=margin,label+' actor root follows physical position after backing/camera normalization');
     }
   }
   assert.deepEqual([...seen].sort((a, b) => a - b), Array.from({ length: 12 }, (_, i) => i), label + ' all twelve drawings must reach the composed game canvas');
@@ -188,9 +158,17 @@ async function episode(page, mobile, id, label, { late = false, screenshots = tr
 
 async function scenario(page, mobile, viewport, id, face, kind, gap, expected, { late = false, screenshot = false } = {}) {
   const label = `${viewport}-${id}-${face > 0 ? 'right' : 'left'}-${kind}`;
-  const initial = await begin(page, id, face, gap, expected === 'block'); assert.equal(initial.training, false); assert.equal(initial.face, face);
+  const requestedExpected=expected;
+  if(kind==='block'){
+    const contacts=contactOracle(id,face,gap,true);
+    // Dummy1 crouch-guards mids. A fist passing above that hurtbox is a real
+    // whiff, not standing-block coverage and not permission to stretch a hitbox.
+    assert.ok(contacts.length<=1);expected=contacts[0]?.t||'whiff';
+    if(expected==='perfect')expected='block';
+  }
+  const initial = await begin(page, id, face, gap, kind === 'block'); assert.equal(initial.training, false); assert.equal(initial.face, face);
   const run = await episode(page, mobile, id, label, { late, screenshots: screenshot });
-  const evidence = { viewport, id, face, kind, expected, gap, initial, ...run, assertionsPassed: false };
+  const evidence = { viewport, id, face, kind, expected, requestedExpected, guardPolicy:kind==='block'?'real dummy1 crouching guard; standing block not certified':undefined, gap, initial, ...run, assertionsPassed: false };
   report.scenarios.push(evidence); await save(); // retain the full trace if a following assertion fails
   const contacts = run.events.filter(e => ['hit', 'block', 'perfect'].includes(e.t));
   const hit = ALL[id].moves['5L'].hits[0];
@@ -222,12 +200,12 @@ async function repeat(page, mobile, viewport, id) {
 async function orientation(page, id) {
   await begin(page, id, 1, 180); await press(page, true); await page.evaluate(() => __snTick());
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForFunction(() => !__app.systemPaused && !__app.paused);
+  await page.waitForFunction(() => __app.mobilePortrait && !__app.systemPaused && !__app.paused);
   const portrait = await page.evaluate(() => { const f=__app.st.frame;for(let i=0;i<20;i++)__app.tick();__app.render();return {before:f,after:__app.st.frame,pressedTouchButtons:document.querySelectorAll('#touch .on').length}; });
   assert.ok(portrait.after>portrait.before,'portrait keeps combat running');assert.equal(portrait.pressedTouchButtons,0);
   const released=await page.evaluate(()=>__snTick());assert.equal(released.input[0].L,0,'rotation releases actual held input');
   await release(page,true,true);await page.screenshot({path:out+'/portrait-playing.png'});
-  await page.setViewportSize({width:844,height:390});await page.waitForFunction(()=>!__app.systemPaused&&!__app.paused);
+  await page.setViewportSize({width:844,height:390});await page.waitForFunction(()=>!__app.mobilePortrait&&!__app.systemPaused&&!__app.paused);
   const resumed=await page.evaluate(()=>__snTick());assert.equal(resumed.input[0].L,0);
   assert.ok(resumed.frame>portrait.after,'rotation back keeps the same combat running');
   const layout = await page.evaluate(() => [...document.querySelectorAll('#btns button,#tpause')].map(el => {
@@ -256,11 +234,11 @@ try {
     await page.evaluate(installSpriteDrawCapture, { drawsKey: '__snDraws', compositesKey: '__snLayers', renderWidths: widths, cellSize: 768 });
     await page.evaluate(installGeometryCapture, { widths });
     for (const id of heroes) {
-      await warmHero(page, id);
+      await warmHero(page, id, mobile);
       if (mainCases) for (const face of [1, -1]) for (const kind of ['hit', 'block', 'whiff']) await scenario(page, mobile, viewport, id, face, kind, kind === 'whiff' ? 650 : 180, kind, { screenshot: true });
       if (extras) {
-        const gaps = { majis: [285, 287], chapuh: [264, 267], dney: [237, 239] }[id];
         for (const face of [1, -1]) {
+          const gaps=standingBoundary(id,face);
           await scenario(page, mobile, viewport, id, face, 'border-in', gaps[0], 'hit');
           await scenario(page, mobile, viewport, id, face, 'border-out', gaps[1], 'whiff');
           await scenario(page, mobile, viewport, id, face, 'late-contact', 650, 'hit', { late: true, screenshot: true });

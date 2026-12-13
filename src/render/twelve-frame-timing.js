@@ -25,7 +25,7 @@ export function twelveFrameProgress(f, animation) {
   const cycle = f.ch?.spriteCycleFrames?.[animation.name]
     ?? (f.ch?.id === 'djabo' ? { andar: 36, 'andar-tras': 36, correr: 24 }[animation.name] : null)
     ?? { parado: 80, andar: 28, 'andar-tras': 28, correr: 16 }[animation.name];
-  if (animation.loop && cycle) return (sf % cycle) / cycle;
+  if (animation.loop && cycle) return ((animation.clock ?? sf) % cycle) / cycle;
   if (f.state === 'prejump') return clamp(sf / SYS.JUMP.pre / 3);
   if (f.state === 'land') return clamp(.75 + sf / Math.max(1, f.landFrames || SYS.JUMP.land) * .25);
   if (['crouch', 'guard', 'blockstun'].includes(f.state) || (f.state === 'air' && f.airGuard)) return clamp(sf / 12);

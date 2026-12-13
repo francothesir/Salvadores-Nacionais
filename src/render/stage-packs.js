@@ -1,4 +1,5 @@
 import { drawBelemGround } from './belem-stage.js';
+import { stageViewport, drawHorizontalBleed, drawSkyOverscan, drawFloorOverscan } from './stage-viewport.js';
 const packs = new Map();
 const catalog = new Map(), requests = new Map();
 /** Register metadata without downloading arenas which have not been visited. */
@@ -141,16 +142,16 @@ async function prepareStage(pack, images) {
   return { layers, objects: prepared[0], foreground: prepared[1], ground, groundCache: null, groundCam: null };
 }
 
-export function drawPrepared(c, ops, camera, frame, reducedEffects, warm = false) {
+export function drawPrepared(c, ops, camera, frame, reducedEffects, warm = false, viewportWidth = 1920) {
   for (const op of ops) {
     if (op.type === 'bake') {
       const x = Math.round(op.box.x - camera * op.factor);
-      if (!warm && (x + op.box.w < 0 || x > 1920)) continue;
+      if (!warm && (x + op.box.w < 0 || x > viewportWidth)) continue;
       c.globalAlpha = 1;
       c.drawImage(op.cv, x, op.box.y);
     } else {
       const x = Math.round(op.x - camera * op.factor);
-      if (!warm && (x + op.w < 0 || x > 1920)) continue;
+      if (!warm && (x + op.w < 0 || x > viewportWidth)) continue;
       const f = stageAnimationFrame(reducedEffects ? 0 : frame, op.fps, op.frames, op.phase);
       c.globalAlpha = op.alpha;
       c.drawImage(op.cv, f * op.cw, 0, op.w, op.h, x, Math.round(op.y), op.w, op.h);
@@ -160,50 +161,54 @@ export function drawPrepared(c, ops, camera, frame, reducedEffects, warm = false
 }
 
 // Painted floors already include their perspective; older arenas keep the tiled projection.
-function drawPackGround(c, pack, image, camera) {
+function drawPackGround(c, pack, image, camera, viewportWidth = 1920, bottom = 1080) {
   const ground = pack.ground, flat = ground.projection === 'flat';
   const y = flat ? finite(ground.y, finite(pack.world?.groundTopY, 826)) : 826;
   const height = flat ? finite(ground.height, finite(pack.world?.height, 1080) - y) : 254;
   if (flat) {
     const width = finite(ground.width, finite(pack.world?.width, 2600));
-    c.drawImage(image, finite(ground.x, 0) - camera * finite(ground.factor, 1), y, width, height);
-  } else drawBelemGround(c, image, camera);
+    drawFloorOverscan(c, image, finite(ground.x, 0) - camera * finite(ground.factor, 1), y, width, height, { width: viewportWidth, bottom });
+  } else drawBelemGround(c, image, camera, viewportWidth, bottom);
   if (ground.shade) {
-    c.save(); c.fillStyle = ground.shade; c.fillRect(0, y, 1920, height); c.restore();
+    c.save(); c.fillStyle = ground.shade; c.fillRect(0, y, viewportWidth, Math.max(height, bottom-y)); c.restore();
   }
 }
 
 // O chão projetado custa ~130 drawImage; só é refeito quando a câmera muda de pixel.
 const GROUND_TOP = 820;
-function drawPreparedGround(c, pack, fast, camera) {
+function drawPreparedGround(c, pack, fast, camera, viewportWidth = 1920, bottom = 1080) {
   // A flat floor is already one drawImage; caching would resample its camera position.
   if (pack.ground.projection === 'flat') {
-    drawPackGround(c, pack, fast.ground, camera);
+    drawPackGround(c, pack, fast.ground, camera, viewportWidth, bottom);
     return;
   }
   const pixel = Math.round(camera);
-  fast.groundCache ??= makeCanvas(1920, 1080 - GROUND_TOP);
-  if (fast.groundCam !== pixel) {
+  fast.groundCache ??= makeCanvas(5120, 768);
+  if (fast.groundCam !== pixel || fast.groundWidth !== viewportWidth || fast.groundBottom !== bottom) {
     const g = fast.groundCache.getContext('2d');
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1920, 1080 - GROUND_TOP);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 5120, 768);
     g.setTransform(1, 0, 0, 1, 0, -GROUND_TOP);
-    drawPackGround(g, pack, fast.ground, pixel);
+    drawPackGround(g, pack, fast.ground, pixel, viewportWidth, bottom);
     fast.groundCam = pixel;
+    fast.groundWidth = viewportWidth; fast.groundBottom = bottom;
   }
-  c.drawImage(fast.groundCache, 0, GROUND_TOP);
+  c.drawImage(fast.groundCache, 0, 0, viewportWidth, bottom-GROUND_TOP, 0, GROUND_TOP, viewportWidth, bottom-GROUND_TOP);
 }
 
 function drawFast(c, item, camera, frame, options) {
   const { pack, fast } = item;
+  const view = stageViewport(options);
   c.save();
-  for (const { layer, img } of fast.layers) {
+  for (const [index, { layer, img }] of fast.layers.entries()) {
     const height = layer.height ?? 1080, width = layer.width ?? img.width * height / img.height;
     c.globalAlpha = clamp(finite(layer.opacity, 1), 0, 1);
-    c.drawImage(img, (layer.x || 0) - camera * finite(layer.factor, 1), layer.y || 0, width, height);
+    const x = (layer.x || 0) - camera * finite(layer.factor, 1);
+    drawHorizontalBleed(c, img, x, layer.y || 0, width, height, view.width);
+    if (index === 0) drawSkyOverscan(c, img, x, width, height, view);
   }
-  drawPrepared(c, fast.objects, camera, frame, options.reducedEffects, options.warm);
-  if (fast.ground) drawPreparedGround(c, pack, fast, camera);
-  drawPrepared(c, fast.foreground, camera, frame, options.reducedEffects, options.warm);
+  drawPrepared(c, fast.objects, camera, frame, options.reducedEffects, options.warm, view.width);
+  if (fast.ground) drawPreparedGround(c, pack, fast, camera, view.width, view.bottom);
+  drawPrepared(c, fast.foreground, camera, frame, options.reducedEffects, options.warm, view.width);
   c.restore();
   return true;
 }
@@ -211,14 +216,14 @@ export function stageAnimationFrame(frame, fps = 5, count = 6, phase = 0) {
   const n = Math.max(1, Math.floor(finite(count, 1)));
   return ((Math.floor(Math.max(0, finite(frame, 0)) * Math.max(0, finite(fps, 5)) / 60) + Math.floor(finite(phase, 0))) % n + n) % n;
 }
-function object(c, item, o, cam, frame, reducedEffects, cull = true) {
+function object(c, item, o, cam, frame, reducedEffects, cull = true, viewportWidth = 1920) {
   const a = item.pack.assets[o.asset], img = item.images.get(o.asset);
   if (!a || !img) return false;
   const frames = a.frames || 1, cellW = a.cellWidth || (img.width / frames);
   const [sx, sy, sw, sh] = a.crop || [0, 0, cellW, img.height];
   const h = o.h ?? (o.w ? o.w * sh / sw : sh), w = o.w ?? h * sw / sh;
   const x = o.x - cam * finite(o.factor, 1) - w / 2, y = o.y - h;
-  if (cull && (x + w < 0 || x > 1920)) return true;
+  if (cull && (x + w < 0 || x > viewportWidth)) return true;
   const f = frames > 1 ? stageAnimationFrame(reducedEffects ? 0 : frame, o.fps, frames, o.phase) : 0;
   c.save(); c.globalAlpha = clamp(finite(o.opacity, 1), 0, 1);
   c.drawImage(img, sx + f * cellW, sy, sw, sh, x, y, w, h);
@@ -235,19 +240,22 @@ export function drawStageProp(c, stageId, asset, options) {
 export function drawStageArt(c, id, cam, frame = 0, options = {}) {
   const item = packs.get(id);
   if (!item) { if (options.request !== false) void requestStageArt(id); return false; }
-  const camera = clamp(finite(cam, 0), 0, 680), { pack } = item;
+  const view = stageViewport(options);
+  const camera = options.viewport ? finite(cam, 0) : clamp(finite(cam, 0), 0, 680), { pack } = item;
   if (item.fast) return drawFast(c, item, camera, frame, options);
-  for (const layer of pack.layers) {
+  for (const [index, layer] of pack.layers.entries()) {
     const img = item.images.get(layer.asset); if (!img) continue;
     const height = layer.height ?? 1080, width = layer.width ?? img.width * height / img.height;
     c.save(); c.globalAlpha = clamp(finite(layer.opacity, 1), 0, 1);
-    c.drawImage(img, (layer.x || 0) - camera * finite(layer.factor, 1), layer.y || 0, width, height);
+    const x = (layer.x || 0) - camera * finite(layer.factor, 1);
+    drawHorizontalBleed(c, img, x, layer.y || 0, width, height, view.width);
+    if (index === 0) drawSkyOverscan(c, img, x, width, height, view);
     c.restore();
   }
-  for (const o of pack.objects || []) object(c, item, o, camera, frame, options.reducedEffects);
+  for (const o of pack.objects || []) object(c, item, o, camera, frame, options.reducedEffects, true, view.width);
   if (pack.ground && item.images.has(pack.ground.asset)) {
-    drawPackGround(c, pack, item.images.get(pack.ground.asset), camera);
+    drawPackGround(c, pack, item.images.get(pack.ground.asset), camera, view.width, view.bottom);
   }
-  for (const o of pack.foreground || []) object(c, item, o, camera, frame, options.reducedEffects);
+  for (const o of pack.foreground || []) object(c, item, o, camera, frame, options.reducedEffects, true, view.width);
   return true;
 }

@@ -1,0 +1,22 @@
+[
+  {
+    "file": "project-art-reference/golpes-novos-v1/anexos/01-belga-parado.png",
+    "sha256": null,
+    "hashStatus": "reference was inspected and provided to image_gen; later Dropbox hydration read timed out so no hash asserted",
+    "role": "existing approved project identity/style reference",
+    "externalLicenceStatus": "not independently audited; existing project material supplied in workspace",
+    "pathKind": "external project reference identifier; not a packaged relative file",
+    "packaged": false,
+    "originDocumentSha256": "8162d36b83f0344e08c08e05d4765455a5f7ab9b76d2b3d54efbbe86b71028fe"
+  },
+  {
+    "file": "project-art-reference/golpes-novos-v1/anexos/03-mdep-parado.png",
+    "sha256": null,
+    "hashStatus": "reference was inspected and provided to image_gen; later Dropbox hydration read timed out so no hash asserted",
+    "role": "existing approved project identity/style reference",
+    "externalLicenceStatus": "not independently audited; existing project material supplied in workspace",
+    "pathKind": "external project reference identifier; not a packaged relative file",
+    "packaged": false,
+    "originDocumentSha256": "8162d36b83f0344e08c08e05d4765455a5f7ab9b76d2b3d54efbbe86b71028fe"
+  }
+]

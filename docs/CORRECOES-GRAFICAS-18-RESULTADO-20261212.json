@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-12",
+  "pr": 52,
+  "parent": "f1cb4c17153d2eb8e6c36869771a3276022d5ecb",
+  "scope": "18 graphical findings integrated while preserving audio, combat, replay and mobile quality",
+  "localUnitTests": {
+    "passed": 1232,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "hdSequences": 122,
+    "decodedAudioSamples": 78,
+    "fiveLCases": 72,
+    "repeatSets": 6,
+    "rotationSequences": 1,
+    "throwArmorScenes": 28,
+    "mobileQualityCases": 4,
+    "mobileRenderScale": 0.6,
+    "javascriptErrors": 0
+  },
+  "campaign": {
+    "passed": true,
+    "games": 56,
+    "unfinished": 0,
+    "sameWinnersAndFrameCountsAsParent": true,
+    "parent": "f1cb4c17153d2eb8e6c36869771a3276022d5ecb",
+    "sha256": "04ad794e7e6335fc1f6f1c8fb6f97321fc759177fb0d4968f4db7af3d068baaf"
+  },
+  "art": {
+    "newClips": 7,
+    "originalDrawings": 42,
+    "animatedPreviews": 1235,
+    "unchangedExistingMasters": true,
+    "source": "production/sprites/source/correcao-18-20261212/manifest.json"
+  },
+  "limitations": [
+    "Chrome touch emulation, not physical mobile/controller certification",
+    "No human balance playtest or constant FPS claim",
+    "Landscape overlay may cover lower legs near the left corner",
+    "The crouching-guard 5L scenarios can correctly whiff; standing-block coverage is not claimed"
+  ],
+  "sha256": {
+    "src/core/combat.js": "c1e12fb5a51b6a0ed911d04b934f998a608d843b03f1972a326b04b3ba520c8e",
+    "src/ui/app.js": "8b306c93419ecfc4d025fbca93e4bed791936016b2e6031747b9ff10258fa9af",
+    "src/main.js": "bb9c7601795ff39f92bbf3a704888ab342b799a8c7dd2140d6c21842fc191113",
+    "src/render/sprites.js": "b24e170718bb0d010076eb817d86b7058ce45f0a87ab8434a9abcdd7b629551a",
+    "src/render/fight-camera.js": "ffd4259331dbe183681ca76222247de8b9cd1090b77b81e79034cdb5fe0c2f9e",
+    "src/render/throw-art-profiles.js": "082866704a3268ec97a0beefd1b20bf9ae64e50a7e8e759abfa3cbee891c69f2",
+    "src/render/throw-presentation.js": "788867225ee3d4dfac67a47b55496eea816325a38e6523f4b24e19dfeb95e10a",
+    "src/data/fighter-exclusive-art.js": "d6338c3eab1d9946a8dd4e63ad5f3ebeab370eb4f3f8c9de7565b4afc044d48d",
+    "tools/check-site.mjs": "051f911cf466020e5368af2253dc78103a0fab0d9cb1b88f9cd0817d6b1aaeb5",
+    "tools/validate-authored-attacks-browser.mjs": "e89fcbcc595d5f914dc30913e9da1d2bc10db9ce79f9db16dd221f1e5d90591c",
+    "tools/validate-authored-5l-browser.mjs": "42c97e0795115c4c486108329118623d06bffb6e22518cb235e86fb1a8f5e182"
+  }
+}

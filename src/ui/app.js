@@ -1,3 +1,6 @@
+import { fightCameraView } from '../render/fight-camera.js';
+import { arenaLighting } from '../render/scene-presentation.js';
+import { throwPresentation } from '../render/throw-presentation.js';
 import { drawStageBackdrop } from '../render/stage-posters.js';
 import { encounterStage, STAGES, stageName, canChooseStage } from '../data/stages.js';
 import { stageCard, stageConfirm } from './stage-select.js';
@@ -703,10 +706,10 @@ export function createApp(canvas, devices, opts = {}) {
   }
 
   // Use current arena art; the embedded current poster covers loading failures.
-  function drawArena(stage, frame, warm = false) {
-    const ready = stage === 'belem' ? drawBelemStage(c, app.cam, frame, warm)
-      : drawStageArt(c, stage, app.cam, frame, { reducedEffects: preferences.reducedEffects, warm });
-    if (!ready) drawStageBackdrop(c, stage);
+  function drawArena(stage, frame, warm = false, viewport, cameraX = app.cam) {
+    const ready = stage === 'belem' ? drawBelemStage(c, cameraX, frame, warm, { viewport })
+      : drawStageArt(c, stage, cameraX, frame, { reducedEffects: preferences.reducedEffects, warm, viewport });
+    if (!ready) drawStageBackdrop(c, stage, 0, viewport?.top || 0, viewport?.width || W, (viewport?.bottom || H) - (viewport?.top || 0));
     return ready;
   }
 
@@ -724,18 +727,35 @@ export function createApp(canvas, devices, opts = {}) {
   }
 
   function drawFight() {
+    // Opaque base prevents a fractional camera/alpha edge from retaining pixels
+    // from the previous frame, even while scenery assets are loading.
+    c.save(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    c.filter = 'none'; c.fillStyle = '#14101e'; c.fillRect(0, 0, W, H); c.restore();
     const st = app.st;
     const [a, b] = st.f;
-    const target = Math.max(0, Math.min(SYS.STAGE_W - W, (a.x + b.x) / 2 - W / 2));
-    app.cam += (target - app.cam) * 0.16;
+    if (app.cameraMatch !== st) { app.camera = null; app.cameraMatch = st; }
+    const poses = throwPresentation(st);
+    const cameraFighters = st.f.map(f => { const p=poses.get(f); return p ? {...f,x:p.x,y:p.y} : f; });
+    const camera = app.camera = fightCameraView(cameraFighters, app.camera, app.presentationDeltaMs,
+      { compactHud: app.touchUI && !app.mobilePortrait, portrait: app.mobilePortrait });
+    app.cam = camera.x;
+    const lighting = arenaLighting(encounterStage(app), preferences.reducedEffects);
     const fx = app.fx;
     if (preferences.reducedEffects) { fx.shake = 0; fx.flash = 0; }
     const sx = fx.shake ? (Math.random() - 0.5) * fx.shake * 2 : 0;
     const sy = fx.shake ? (Math.random() - 0.5) * fx.shake * 2 : 0;
-    drawArena(encounterStage(app), st.frame);
+    // Arena and actors share the exact same camera shake and zoom; HUD stays still.
+    c.save(); c.translate(sx, sy + camera.offsetY); c.scale(camera.zoom, camera.zoom);
+    // A wider scenery window supplies fresh pixels on every edge during shake.
+    // The floor projection uses that wider centre, then shifts back by padding.
+    const padding = 128;
+    c.translate(-padding, 0);
+    drawArena(encounterStage(app), st.frame, false,
+      { ...camera, width: camera.width + padding * 2, top: camera.top - padding, bottom: camera.bottom + padding },
+      app.cam - padding); c.restore();
     fxDrawScreen(c, fx, 'under');
-    c.save();
-    c.translate(-app.cam + sx, sy);
+    c.save(); c.translate(sx, sy + camera.offsetY); c.scale(camera.zoom, camera.zoom);
+    c.translate(-app.cam, 0);
     fxDrawBack(c, fx);
     for (const f of st.f) if (f.ch.id === 'pai-fujao') drawAnkleZone(c, f, PAI.zoneX, PAI.zoneR, app.frame);
     const order = b.state === 'attack' || a.state === 'hitstun' || a.state === 'thrown' ? [a, b] : [b, a];
@@ -746,11 +766,13 @@ export function createApp(canvas, devices, opts = {}) {
       if (e.dead || owner.status.banished > 0) continue;
       const clone = laranjaoClone(owner, e, app.frame);
       drawLaranjaoStatus(c, clone.fighter, app.frame, 'back');
-      drawFighter(c, clone.fighter, clone.frame);
+      drawFighter(c, clone.fighter, clone.frame, { lighting });
       drawLaranjaoStatus(c, clone.fighter, app.frame, 'front');
       drawLaranjaoHeadline(c, clone.fighter, e.headline, app.frame);
     }
-    for (const f of order) {
+    for (const fighter of order) {
+      const presentation = poses.get(fighter);
+      const f = presentation ? { ...fighter, x: presentation.x, y: presentation.y, spriteSource: fighter } : fighter;
       if (f.status.banished > 0) {
         if (!st.f.some(o => o.ch.id === 'laranjao') || !drawLaranjaoBanish(c, f)) drawFired(c, f, app.frame);
         continue;
@@ -768,7 +790,7 @@ export function createApp(canvas, devices, opts = {}) {
         c.globalAlpha = Math.max(.1, 1 - t);
       }
       drawPaiStatus(c, f, app.frame, 'back');
-      drawFighter(c, f, app.frame + f.side * 17);
+      drawFighter(c, f, app.frame + f.side * 17, { lighting, presentation });
       if (f.ch.id === 'chupetinha') drawLivePhone(c, f, app.frame);
       drawBanStamp(c, f, BAN_LABEL);
       drawPavanassiStatus(c, f, app.frame);
@@ -1137,7 +1159,10 @@ export function createApp(canvas, devices, opts = {}) {
       stagePreview: app.screen === 'selectStage' ? STAGES[app.stageCur]?.id || 'random' : null });
   }
 
-  function render() {
+  let lastPresentationTime = null;
+  function render(now) {
+    app.presentationDeltaMs = Number.isFinite(now) && lastPresentationTime !== null ? Math.max(0, now - lastPresentationTime) : 1000 / 60;
+    if (Number.isFinite(now)) lastPresentationTime = now;
     if(document.body.dataset.screen!==app.screen)document.body.dataset.screen=app.screen;
     if (app.screen !== 'selectStage') selectStageAudio(encounterStage(app));
     setStageAudioActive(app.screen === 'fight' && !app.paused && !document.hidden);
@@ -1175,7 +1200,7 @@ export function createApp(canvas, devices, opts = {}) {
       tick();
       acc -= 1000 / 60;
     }
-    render();
+    render(now);
     app.raf = requestAnimationFrame(loop);
   }
 

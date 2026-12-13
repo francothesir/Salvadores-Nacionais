@@ -96,7 +96,7 @@ export function applyHit(st, att, def, h, src) {
   if (ctrWin && !isProj && !super_ && def.sf >= ctrWin.from && def.sf <= ctrWin.to) {
     att.connected = 'block';
     stopA(SYS.HITSTOP.H + 6);
-    emit(st, { t: 'parry', side: def.side, x: hx, y: hy });
+    emit(st, { t: 'parry', side: def.side, x: hx, y: hy, ...impact });
     startMove(st, def, ctrWin.into);
     return 'armor';
   }
@@ -108,7 +108,7 @@ export function applyHit(st, att, def, h, src) {
     stopA(h.stop);
     def.hitstop = h.stop;
     if (!isProj) att.connected = 'block';
-    emit(st, { t: 'armor', side: def.side, x: hx, y: hy });
+    emit(st, { t: 'armor', side: def.side, x: hx, y: hy, ...impact });
     return 'armor';
   }
 
@@ -127,7 +127,7 @@ export function applyHit(st, att, def, h, src) {
         def.crouchBlock = crouch;
         def.face = -dir;
       }
-      emit(st, { t: 'perfect', side: def.side, x: hx, y: hy });
+      emit(st, { t: 'perfect', side: def.side, x: hx, y: hy, ...impact });
       return 'perfect';
     }
     setState(def, 'blockstun');

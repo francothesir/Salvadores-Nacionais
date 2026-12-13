@@ -9,6 +9,8 @@ const progress = value => Math.max(0, Math.min(0.999, value));
 
 /** Art-only timeline. Combat windows and simulation state remain authoritative. */
 export function spriteProgress(f, animation) {
+  if(f.spriteThrowPose)return(f.spriteThrowPose.index+.001)/f.spriteThrowPose.frames;
+  if (f.state === 'thrown') return .38;
   if (f.ch?.id === 'laranjao' && f.ch.spriteProfile === 'six-frame') return laranjaoProgress(f, animation);
   if (f.ch?.id === 'fujao' && f.ch.spriteProfile === 'six-frame') {
     const p = fujaoProgress(f);

@@ -10,7 +10,7 @@ import {MAJIS_ART_CROPS} from '../../src/data/majis-art.js';
 
 test('Majis supplies 40 dedicated animations and eight distinct FX with 768px cells',()=>{
  for(const [id,n]of [['majis',40],['majis-fx',8]]){
-  const dir=new URL('../../production/sprites/final/'+id+'/',import.meta.url),files=readdirSync(dir).filter(f=>f.endsWith('.webp'));
+  const dir=new URL('../../production/sprites/final/'+id+'/',import.meta.url),files=readdirSync(dir).filter(f=>f.endsWith('.webp')&&!f.startsWith('__first-'));
   assert.equal(files.length,n);assert.equal(new Set(files.map(f=>createHash('sha256').update(readFileSync(new URL(f,dir))).digest('hex'))).size,n);
  }
  const m=JSON.parse(readFileSync(new URL('../../production/sprites/source/majis-v2/manifest.json',import.meta.url)));

@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "errors": [],
+  "loaded": [
+    {
+      "pack": "mdep-exclusive-20261212",
+      "strip": "golpe-6H",
+      "width": 4608,
+      "height": 768
+    },
+    {
+      "pack": "mdep-exclusive-20261212",
+      "strip": "golpe-4H",
+      "width": 4608,
+      "height": 768
+    },
+    {
+      "pack": "mdep-exclusive-20261212",
+      "strip": "golpe-4M",
+      "width": 4608,
+      "height": 768
+    },
+    {
+      "pack": "belga-exclusive-20261212",
+      "strip": "golpe-6H",
+      "width": 4608,
+      "height": 768
+    },
+    {
+      "pack": "belga-exclusive-20261212",
+      "strip": "golpe-4H",
+      "width": 4608,
+      "height": 768
+    },
+    {
+      "pack": "belga-exclusive-20261212",
+      "strip": "golpe-5LL",
+      "width": 4608,
+      "height": 768
+    },
+    {
+      "pack": "belga-exclusive-20261212",
+      "strip": "golpe-5LLL",
+      "width": 4608,
+      "height": 768
+    }
+  ],
+  "overflow": false,
+  "origin": {
+    "document": "qa-browser.json",
+    "originalSha256": "fc4eed8e0dd57c42de1eef9db1d767629a94dd59da9b849b0a6e3a5ad30435cc",
+    "originalManifestSha256": "bceebe7853d54a995df56a7f594783820c95b1e8fa0fcb3697f13e695d35ac52"
+  },
+  "recordScope": "Historical source technical QA, preserved from the original production record. This is not a new browser run or gameplay acceptance."
+}

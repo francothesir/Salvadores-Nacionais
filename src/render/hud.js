@@ -1,7 +1,7 @@
 import{SYS}from'../data/system.js';
 import{COMIC as P,comicIcon,comicPanel,comicText}from'./comic-ui.js';
 import {portraitId} from './portrait-framing.js';
-import {COMPACT_RESOURCE_OFFSET} from './hud-layout.js';
+import {COMPACT_RESOURCE_OFFSET,mechanicHudLayout} from './hud-layout.js';
 const W=SYS.VIEW_W,clamp=v=>Math.max(0,Math.min(1,v));
 export function createHud(){return{lag:[1,1],lastFrame:null,combo:[{n:0,t:0,dmg:0},{n:0,t:0,dmg:0}]};}
 export function hudValues(f){const meter=Math.max(0,Math.min(SYS.SUPER.max,f.super));return{hp:clamp(f.hp/f.maxHp),super:meter/SYS.SUPER.max,stocks:Math.floor(meter/SYS.SUPER.stock),ginga:Array.from({length:6},(_,k)=>clamp((f.ginga-k*SYS.GINGA.pip)/SYS.GINGA.pip))};}
@@ -45,11 +45,13 @@ function side(c,st,hud,i,resourceOffset){
  c.save();c.translate(0,resourceOffset);
  const levelX=right?W-67:67;comicText(c,String(v.stocks),levelX,1008,78,v.stocks===3?P.yellow:P.paper,'center');comicText(c,'LEVEL',levelX,1052,17,P.paper,'center');
  if(v.stocks===3)comicText(c,'MAX!',right?W-745:745,1017,44,P.yellow,right?'left':'right');
- const m=f.ch.mech?.hud?.(f,st.f[1-i],st);if(m){const mx=right?W-150:150;
-  comicPanel(c,right?W-710:118,943,592,38,P.ink,8,0);
-  const label=m.ready&&m.readyText?`${m.label}: ${m.readyText}`:m.label;comicText(c,label,mx,962,23,m.ready?P.yellow:P.paper,align,330);
-  for(let k=0;k<(m.pips||0);k++){const px=right?W-500-k*31:500+k*31;comicPanel(c,px,953,23,15,k<m.value?m.color||P.yellow:'#49404a',4,0);}
-  if(m.text)comicText(c,m.text,right?W-480:480,962,22,P.paper,align,185);
+ const m=f.ch.mech?.hud?.(f,st.f[1-i],st);if(m){
+  const layout=mechanicHudLayout(m,right);
+  comicPanel(c,right?W-710:118,929,592,52,P.ink,8,0);
+  const label=m.ready&&m.readyText?`${m.label}: ${m.readyText}`:m.label;
+  comicText(c,label,layout.label.x,layout.label.y,22,m.ready?P.yellow:P.paper,layout.label.align,layout.label.width);
+  layout.pips.forEach((r,k)=>comicPanel(c,r.x,r.y,r.w,r.h,k<m.value?m.color||P.yellow:'#49404a',3,0));
+  if(m.text)comicText(c,m.text,layout.text.x,layout.text.y,20,P.paper,layout.text.align,layout.text.width);
  }
  c.restore();
  const cb=hud.combo[i];if(cb.t>0&&cb.n>=2){c.save();c.globalAlpha=Math.min(1,cb.t/12);const cx=right?W-160:160;

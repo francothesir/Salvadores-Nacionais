@@ -1,0 +1,80 @@
+[
+  {
+    "ch": "mdep",
+    "key": "6H",
+    "file": "exec-771ea11c-e789-4f9a-a231-d219fbc69f82.png",
+    "name": "Cruzado",
+    "contact": [
+      3
+    ],
+    "source": "production/sprites/source/correcao-18-20261212/originals/mdep-golpe-6H-original.png",
+    "sourceSha256": "a26329fccbef7022415be8e5564a481408940d1a5fa9d76bf9d8a828533a7592"
+  },
+  {
+    "ch": "mdep",
+    "key": "4H",
+    "file": "exec-336395ea-fdc5-4228-a66a-3b430d7022ed.png",
+    "name": "Upper de Esquerda",
+    "contact": [
+      3
+    ],
+    "source": "production/sprites/source/correcao-18-20261212/originals/mdep-golpe-4H-original.png",
+    "sourceSha256": "761e7cbabb139c80d0c2e108d98ca8aaf6ba69068a2cff3b293c8b4a32e91899"
+  },
+  {
+    "ch": "mdep",
+    "key": "4M",
+    "file": "exec-b585ff0d-b9a0-49a2-bf1c-89646d421e0b.png",
+    "name": "Jab Duplo",
+    "contact": [
+      1,
+      3
+    ],
+    "source": "production/sprites/source/correcao-18-20261212/originals/mdep-golpe-4M-original.png",
+    "sourceSha256": "0cd24530bbcf15a03b0d4575607b5149f6bb04798724abe93581d3f7abd67fba"
+  },
+  {
+    "ch": "belga",
+    "key": "6H",
+    "file": "exec-0b594c3e-feb1-486c-a30b-a10f7019e7b5.png",
+    "name": "Cruzado de Alcance",
+    "contact": [
+      3
+    ],
+    "source": "production/sprites/source/correcao-18-20261212/originals/belga-golpe-6H-original.png",
+    "sourceSha256": "8af10e7d42fd60d62d3f00c8b32ef2c80f3241d8edabf8dc2e78d97919d5a993"
+  },
+  {
+    "ch": "belga",
+    "key": "4H",
+    "file": "exec-6dc7df38-1a19-46e4-9502-ba70abc00190.png",
+    "name": "Gancho Curto",
+    "contact": [
+      3
+    ],
+    "source": "production/sprites/source/correcao-18-20261212/originals/belga-golpe-4H-original.png",
+    "sourceSha256": "bc1e279f12e0f6038197527243541fd04fec80bdd9563c46594f4087fe86ec94"
+  },
+  {
+    "ch": "belga",
+    "key": "5LL",
+    "file": "exec-ed0b1b11-06d6-478d-8ae9-29fed389d7af.png",
+    "name": "Golpe no Corpo",
+    "contact": [
+      3
+    ],
+    "source": "production/sprites/source/correcao-18-20261212/originals/belga-golpe-5LL-original.png",
+    "sourceSha256": "f1fc56923e5acbe051d4ea61865a934200c7049b99b980aea77b1aba58fd4396"
+  },
+  {
+    "ch": "belga",
+    "key": "5LLL",
+    "file": "exec-925dfaa1-e877-4649-bd0a-a5ccc07664f0.png",
+    "name": "Gancho Final",
+    "contact": [
+      3
+    ],
+    "source": "production/sprites/source/correcao-18-20261212/originals/belga-golpe-5LLL-original.png",
+    "sourceSha256": "8a30fa6e93b448142991dd2f2d7b005cf4e8e4bc770f99a0a5040311add1173f"
+  }
+]

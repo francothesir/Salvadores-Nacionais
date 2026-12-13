@@ -19,7 +19,7 @@ test('Zanata tem todos os estados, golpes, turbos e efeitos nos dois sentidos co
  for(const [view,id]of[['direita','zanata'],['esquerda','zanata-esquerda']]){
   const m=JSON.parse(readFileSync(new URL(base+'manifest-'+view+'.json',root)));
   assert.equal(m.sequences.length,41);assert.equal(m.effects.length,12);assert.equal(m.upscaled,false);
-  assert.deepEqual(readdirSync(new URL('production/sprites/final/'+id+'/',root)).map(f=>f.replace('.webp','')).sort(),required);
+  assert.deepEqual(readdirSync(new URL('production/sprites/final/'+id+'/',root)).filter(f=>!f.startsWith('__first-')).map(f=>f.replace('.webp','')).sort(),required);
   for(const s of [...m.sequences,...m.effects]){
    const bytes=readFileSync(new URL(s.file,root)),meta=await sharp(bytes).metadata();
    assert.equal(meta.width,3000,s.name);assert.equal(meta.height,500,s.name);assert.ok(meta.hasAlpha,s.name);

@@ -1,0 +1,799 @@
+{
+  "date": "2026-12-12",
+  "method": "Real lossless atlas decode, per-cell alpha and unique drawing checks, visual timeline mapping; not a gameplay proof.",
+  "actions": [
+    {
+      "character": "mdep",
+      "name": "golpe-6H",
+      "frames": [
+        {
+          "frame": 0,
+          "left": 254,
+          "right": 516,
+          "top": 136,
+          "bottom": 701,
+          "solid": 87685,
+          "transparent": 498559,
+          "sha256": "07117fb89b54a5efa732b34674746f2c556ec4b1ec43dbd51f4236dbce6a2d5a"
+        },
+        {
+          "frame": 1,
+          "left": 216,
+          "right": 523,
+          "top": 142,
+          "bottom": 701,
+          "solid": 96576,
+          "transparent": 489499,
+          "sha256": "1ed8625866bc2da24a9a3c7b115d68fc73ceec1a696dfc7e2fdfa320f4a17515"
+        },
+        {
+          "frame": 2,
+          "left": 198,
+          "right": 526,
+          "top": 138,
+          "bottom": 701,
+          "solid": 91320,
+          "transparent": 494568,
+          "sha256": "94b144a5ef2a10209f21c9debec2127fef9a7e41b7aa185a6a2f818c4c0a3f66"
+        },
+        {
+          "frame": 3,
+          "left": 201,
+          "right": 642,
+          "top": 137,
+          "bottom": 700,
+          "solid": 93059,
+          "transparent": 492798,
+          "sha256": "929755ce06a69b889c99cf387b073d478021ebe6cf1dd1bbc73d42b6d9dd802d"
+        },
+        {
+          "frame": 4,
+          "left": 212,
+          "right": 525,
+          "top": 138,
+          "bottom": 702,
+          "solid": 93536,
+          "transparent": 492482,
+          "sha256": "8fe6c81d2296506116782f3cdad2406850ca89c9ada3488c9c5ba67dae492141"
+        },
+        {
+          "frame": 5,
+          "left": 247,
+          "right": 526,
+          "top": 136,
+          "bottom": 700,
+          "solid": 90421,
+          "transparent": 495833,
+          "sha256": "c3a67e524ed9d2a34246279a8780d1171a537fbb7d27f461980e804d90764ea3"
+        }
+      ],
+      "apparentGuardHeight": 470.415618,
+      "hitWindows": [
+        [
+          13,
+          16
+        ]
+      ],
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "character": "mdep",
+      "name": "golpe-4H",
+      "frames": [
+        {
+          "frame": 0,
+          "left": 244,
+          "right": 521,
+          "top": 129,
+          "bottom": 701,
+          "solid": 91187,
+          "transparent": 495194,
+          "sha256": "26d0f24ab9ffba799062d83e17ec56ba111acbd5c32bee71be679e1d2f7b05da"
+        },
+        {
+          "frame": 1,
+          "left": 221,
+          "right": 518,
+          "top": 205,
+          "bottom": 701,
+          "solid": 88758,
+          "transparent": 497935,
+          "sha256": "3c59804b476bb1f13d58c7da8268844c18900e58e257a1585bd49dfab2f7b3a2"
+        },
+        {
+          "frame": 2,
+          "left": 224,
+          "right": 519,
+          "top": 134,
+          "bottom": 701,
+          "solid": 90201,
+          "transparent": 496099,
+          "sha256": "f36deea7e2abda62eee14ba7bd67a18b1b4873aa2a48eb27c5be3497ece5caec"
+        },
+        {
+          "frame": 3,
+          "left": 192,
+          "right": 522,
+          "top": 86,
+          "bottom": 701,
+          "solid": 101209,
+          "transparent": 484575,
+          "sha256": "5f6c6121af830d887733601158822f768f41cddc0ba504be65c6ebdf4f44adda"
+        },
+        {
+          "frame": 4,
+          "left": 203,
+          "right": 520,
+          "top": 126,
+          "bottom": 701,
+          "solid": 94569,
+          "transparent": 491528,
+          "sha256": "7345d3a51f9923fc7388b9c9f020fb87da2a9ec283464f4775af0bfdf5a28acc"
+        },
+        {
+          "frame": 5,
+          "left": 244,
+          "right": 520,
+          "top": 129,
+          "bottom": 701,
+          "solid": 90874,
+          "transparent": 495558,
+          "sha256": "0b1f5ad23be273f6ddce058ca7f947af678b4d42dc9d78aa5d2ed6afec4f9054"
+        }
+      ],
+      "apparentGuardHeight": 469.99981199999996,
+      "hitWindows": [
+        [
+          9,
+          13
+        ]
+      ],
+      "timeline": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "character": "mdep",
+      "name": "golpe-4M",
+      "frames": [
+        {
+          "frame": 0,
+          "left": 241,
+          "right": 523,
+          "top": 99,
+          "bottom": 701,
+          "solid": 96799,
+          "transparent": 489401,
+          "sha256": "59decd760b444c566c5e963195f9324b2f93b8a543d67d79c9b02a4f019d6ae4"
+        },
+        {
+          "frame": 1,
+          "left": 225,
+          "right": 631,
+          "top": 100,
+          "bottom": 702,
+          "solid": 106723,
+          "transparent": 479126,
+          "sha256": "9ab33e301e3158591e84cc22a84c38f11733b9d8bac40e2228a79a67151c9470"
+        },
+        {
+          "frame": 2,
+          "left": 233,
+          "right": 517,
+          "top": 99,
+          "bottom": 701,
+          "solid": 98044,
+          "transparent": 488198,
+          "sha256": "fa0316b385186b94252098d1245f37cfed5cdc1cf0edf0318e54b391c6adb8c8"
+        },
+        {
+          "frame": 3,
+          "left": 181,
+          "right": 684,
+          "top": 103,
+          "bottom": 701,
+          "solid": 114076,
+          "transparent": 471573,
+          "sha256": "c9e8f14687cfaf8d0a179d68508722322158adfdb64d76e93f6e4b7007fe9d76"
+        },
+        {
+          "frame": 4,
+          "left": 208,
+          "right": 533,
+          "top": 101,
+          "bottom": 701,
+          "solid": 104726,
+          "transparent": 481268,
+          "sha256": "5c63865a31c27bbd1ca3dcc064e8f2b0800829033110eb7990686f845679a98a"
+        },
+        {
+          "frame": 5,
+          "left": 231,
+          "right": 527,
+          "top": 100,
+          "bottom": 701,
+          "solid": 100140,
+          "transparent": 486041,
+          "sha256": "dd258ab24888c8b85db1bab0698f4f8b2500027a0c7681e3b65cc60cccb674c2"
+        }
+      ],
+      "apparentGuardHeight": 469.999908,
+      "hitWindows": [
+        [
+          7,
+          8
+        ],
+        [
+          12,
+          14
+        ]
+      ],
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "character": "belga",
+      "name": "golpe-6H",
+      "frames": [
+        {
+          "frame": 0,
+          "left": 238,
+          "right": 531,
+          "top": 78,
+          "bottom": 701,
+          "solid": 116836,
+          "transparent": 469727,
+          "sha256": "f0f30c4ee97ead1bd18c97e213e5abd920d949f8bef28cf9217fa75beb0c4bf6"
+        },
+        {
+          "frame": 1,
+          "left": 192,
+          "right": 550,
+          "top": 81,
+          "bottom": 701,
+          "solid": 130587,
+          "transparent": 455596,
+          "sha256": "9b2114e62e7830a4b7ccf055788fd62b6741c3cdb54ec2a8b1314f88c19298df"
+        },
+        {
+          "frame": 2,
+          "left": 114,
+          "right": 653,
+          "top": 94,
+          "bottom": 702,
+          "solid": 134875,
+          "transparent": 451072,
+          "sha256": "f05d1941ed5132d252b03e69c61fbedd38e9dc50e422cf8713c2b4aa09fc1aba"
+        },
+        {
+          "frame": 3,
+          "left": 112,
+          "right": 720,
+          "top": 82,
+          "bottom": 701,
+          "solid": 137915,
+          "transparent": 447740,
+          "sha256": "bb3d3c22dc3be998f2ca7376294b3354fd34236b13f57297e4836ce12472019f"
+        },
+        {
+          "frame": 4,
+          "left": 134,
+          "right": 640,
+          "top": 79,
+          "bottom": 701,
+          "solid": 140586,
+          "transparent": 445326,
+          "sha256": "2efcbf8414f0ee0cc88a218bcb62821301c9916e366a9c732515f56b0a8bd80b"
+        },
+        {
+          "frame": 5,
+          "left": 227,
+          "right": 561,
+          "top": 78,
+          "bottom": 701,
+          "solid": 121832,
+          "transparent": 464687,
+          "sha256": "e67fe96da2afeb44b4423a2e80d479837629ff04db8710120a5cb9239861a4bd"
+        }
+      ],
+      "apparentGuardHeight": 469.99992000000003,
+      "hitWindows": [
+        [
+          18,
+          21
+        ]
+      ],
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "character": "belga",
+      "name": "golpe-4H",
+      "frames": [
+        {
+          "frame": 0,
+          "left": 235,
+          "right": 534,
+          "top": 75,
+          "bottom": 701,
+          "solid": 116494,
+          "transparent": 470109,
+          "sha256": "c69f6623f3dc32c16c9788dcb504743c8d5389723951fba4cf1fc5b852f97d21"
+        },
+        {
+          "frame": 1,
+          "left": 220,
+          "right": 533,
+          "top": 104,
+          "bottom": 701,
+          "solid": 120042,
+          "transparent": 466397,
+          "sha256": "9133d326c433fa3ad2517248e33bd525f1915b0bf8a9feb463de5a03bb7f2397"
+        },
+        {
+          "frame": 2,
+          "left": 218,
+          "right": 528,
+          "top": 74,
+          "bottom": 700,
+          "solid": 115410,
+          "transparent": 470993,
+          "sha256": "e76e5bcad6cfe6e6fbce265eeb1f8bcb4bc91a9bdbcb3924e41b53bb0cb7f6c8"
+        },
+        {
+          "frame": 3,
+          "left": 226,
+          "right": 533,
+          "top": 74,
+          "bottom": 701,
+          "solid": 110338,
+          "transparent": 476212,
+          "sha256": "67eeebe6ff47e76b049f76ffd4482ecb278c8317c4ca676e43a0ec721d84a193"
+        },
+        {
+          "frame": 4,
+          "left": 220,
+          "right": 533,
+          "top": 76,
+          "bottom": 701,
+          "solid": 117386,
+          "transparent": 469148,
+          "sha256": "7c16dedce8825c1494490a5e390d043f9822757703b5a96c76f2931adff5cf08"
+        },
+        {
+          "frame": 5,
+          "left": 237,
+          "right": 533,
+          "top": 76,
+          "bottom": 700,
+          "solid": 117383,
+          "transparent": 469168,
+          "sha256": "623ceab00a27d26ed89d04f316e358be5bac3a7573c1fefa9717dffeda8413a1"
+        }
+      ],
+      "apparentGuardHeight": 469.999827,
+      "hitWindows": [
+        [
+          9,
+          13
+        ]
+      ],
+      "timeline": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "character": "belga",
+      "name": "golpe-5LL",
+      "frames": [
+        {
+          "frame": 0,
+          "left": 233,
+          "right": 535,
+          "top": 71,
+          "bottom": 701,
+          "solid": 118784,
+          "transparent": 467702,
+          "sha256": "eb67bcbf37fb581fda2679052b721f49caff419f19e998d7314a03eac22b5a2f"
+        },
+        {
+          "frame": 1,
+          "left": 190,
+          "right": 543,
+          "top": 126,
+          "bottom": 701,
+          "solid": 122452,
+          "transparent": 464063,
+          "sha256": "a638891a2a7422c418d63742054d0fd55ffe699fa0a9c1f0ea88f6a04fca0cf1"
+        },
+        {
+          "frame": 2,
+          "left": 180,
+          "right": 557,
+          "top": 134,
+          "bottom": 700,
+          "solid": 120929,
+          "transparent": 465216,
+          "sha256": "552de69d8744fbf4f4b30cc7307e26bb2932ef0f413372c3a113c083076a2964"
+        },
+        {
+          "frame": 3,
+          "left": 177,
+          "right": 653,
+          "top": 150,
+          "bottom": 701,
+          "solid": 124751,
+          "transparent": 461245,
+          "sha256": "b98e42fb06ab2d2bd19074c8b801c629de9c6b5cb6b6a943d845f407c583f79f"
+        },
+        {
+          "frame": 4,
+          "left": 193,
+          "right": 539,
+          "top": 106,
+          "bottom": 702,
+          "solid": 129771,
+          "transparent": 456536,
+          "sha256": "081f14fec66b7e6b24cd282c9cf8195449ad86754ee7c1068d8eb8e0635b2d36"
+        },
+        {
+          "frame": 5,
+          "left": 227,
+          "right": 540,
+          "top": 71,
+          "bottom": 702,
+          "solid": 126183,
+          "transparent": 460128,
+          "sha256": "1f677a0054826dff1ad27d51069ebdcd519f156adb971a718bf1d966a165c5aa"
+        }
+      ],
+      "apparentGuardHeight": 469.62806,
+      "hitWindows": [
+        [
+          8,
+          10
+        ]
+      ],
+      "timeline": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "character": "belga",
+      "name": "golpe-5LLL",
+      "frames": [
+        {
+          "frame": 0,
+          "left": 241,
+          "right": 530,
+          "top": 86,
+          "bottom": 701,
+          "solid": 111967,
+          "transparent": 474631,
+          "sha256": "58ba81c85ad0797125dac6c274cb61646aa9ba9c39a6f2fccacc6be6c2d60444"
+        },
+        {
+          "frame": 1,
+          "left": 220,
+          "right": 537,
+          "top": 182,
+          "bottom": 701,
+          "solid": 111370,
+          "transparent": 475276,
+          "sha256": "5c6c3e735c1bd850694d6a14db83977ceed9722113c39cab469980f704d530c8"
+        },
+        {
+          "frame": 2,
+          "left": 207,
+          "right": 533,
+          "top": 98,
+          "bottom": 701,
+          "solid": 111149,
+          "transparent": 475390,
+          "sha256": "9cba4f7b7c531c5a6c7a04ab134212bf2beee834aaaefab53d4919029ea0a36d"
+        },
+        {
+          "frame": 3,
+          "left": 219,
+          "right": 533,
+          "top": 61,
+          "bottom": 701,
+          "solid": 114018,
+          "transparent": 472199,
+          "sha256": "9748f1940b1c525289142a45c3f7d3d107a433110019b184576865acd5efa119"
+        },
+        {
+          "frame": 4,
+          "left": 207,
+          "right": 534,
+          "top": 97,
+          "bottom": 701,
+          "solid": 112642,
+          "transparent": 473886,
+          "sha256": "7be33cc4e79247931cff5523c55ec6ffd2957947048d5f9998fe870fa482f467"
+        },
+        {
+          "frame": 5,
+          "left": 243,
+          "right": 534,
+          "top": 86,
+          "bottom": 700,
+          "solid": 112511,
+          "transparent": 474073,
+          "sha256": "17dd7b70bca650cd85d83d31a6d4b7feec83c4f6e0f6b751f3e0b19cb5b83904"
+        }
+      ],
+      "apparentGuardHeight": 469.618688,
+      "hitWindows": [
+        [
+          13,
+          17
+        ]
+      ],
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    }
+  ],
+  "passed": true,
+  "nativeDrawings": 42,
+  "origin": {
+    "document": "qa-export.json",
+    "originalSha256": "5aadaef2463e3392696cb6331debb2a9d8b5ea13cc74ddcf2289680eafb7cd38",
+    "originalManifestSha256": "bceebe7853d54a995df56a7f594783820c95b1e8fa0fcb3697f13e695d35ac52"
+  },
+  "recordScope": "Historical source technical QA, preserved from the original production record. This is not a new browser run or gameplay acceptance."
+}

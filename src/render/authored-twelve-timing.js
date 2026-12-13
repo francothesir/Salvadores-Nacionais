@@ -53,7 +53,8 @@ export function authoredTwelveProgress(f, animation) {
   // authored phase, or the existing grip/recovery fallback, never preparation.
   if (f.state === 'throwing' || f.state === 'throwEnd') timeline = timeline?.phases?.[f.state];
   if (!timeline?.sfToDrawing?.length) return null;
-  const sf = Number.isFinite(f.sf) ? Math.max(0, Math.floor(f.sf)) : 0;
+  const artClock = animation.loop && Number.isFinite(animation.clock) ? animation.clock : f.sf;
+  const sf = Number.isFinite(artClock) ? Math.max(0, Math.floor(artClock)) : 0;
   let index;
   if (attack && f.move.hold && sf === f.move.hold.at && timeline.hold) {
     const h = timeline.hold;

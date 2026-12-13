@@ -1,3 +1,4 @@
+import { spritePresentationStatus } from './render/sprites.js';
 import { createApp } from './ui/app.js';
 import { createDevices } from './ui/devices.js';
 import { registerSprites, spriteLoadStatus } from './render/sprites.js';
@@ -49,6 +50,8 @@ fit();
 touch.bind(app);
 const playOptions = createPlayOptions(app, touch);
 app.onRender = () => { fit(); touch.sync(); playOptions.sync(); };
+window.__spritePresentationStatus = spritePresentationStatus;
+window.__cameraStatus = () => app.camera;
 window.__app = app; // acesso para testes automáticos
 window.__roster = { HEROES, BOSSES };
 // Retratos pixelados prontos antes da escolha de personagens (sem travar a tela de versus).

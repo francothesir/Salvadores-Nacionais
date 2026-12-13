@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ALL } from '../../src/data/characters/index.js';
+import { FIGHTER_EXCLUSIVE_ART } from '../../src/data/fighter-exclusive-art.js';
 import { startMove } from '../../src/core/fighter.js';
 import { step } from '../../src/core/match.js';
 import { animFor } from '../../src/render/anim.js';
@@ -49,12 +50,14 @@ test('Belga committed rising finish is punishable with medium after guard even a
  }
 });
 
-test('Belga new string reuses grounded body/uppercut drawings at actual contact without changing pivots',()=>{
+test('Belga new string uses exclusive grounded body/uppercut drawings at actual contact without changing combat timing',()=>{
  const ch=ALL.belga;
- assert.equal(ch.spriteAlias['golpe-5LL'],'golpe-c2');assert.equal(ch.spriteAlias['golpe-5LLL'],'golpe-2H');
+ assert.deepEqual(ch.spriteAlias,{});assert.deepEqual(ch.spritePending,[]);
  assert.equal(ch.spriteScale,.7631);
  for(const key of ['5LL','5LLL']){
   const m=ch.moves[key],f={ch,state:'attack',moveKey:key,move:m,sf:m.hits[0].from};
+  const art=FIGHTER_EXCLUSIVE_ART.belga['golpe-'+key];assert.equal(art.pack,'belga-exclusive-20261212');assert.equal(art.strip,'golpe-'+key);
+  assert.equal(art.timeline.sfToDrawing.length,m.total+1);assert.equal(art.timeline.sfToDrawing[m.hits[0].from],3);assert.equal(art.frames,6);
   const a=animFor(f,0);assert.equal(a.name,'golpe-'+key);assert.equal(Math.floor(spriteProgress(f,a)*6),3);
   assert.equal(belgaAttackArt(f).name,key==='5LL'?'fx-bate-estaca':'fx-gancho');f.sf=m.total-1;assert.equal(belgaAttackArt(f),null);
  }

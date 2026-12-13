@@ -63,7 +63,7 @@ test('Fujão delivers every state, move, turbo and context pose with original so
  const root=new URL('../../',import.meta.url),m=JSON.parse(readFileSync(new URL('production/sprites/source/fujao-v1/runtime-manifest.json',root)));
  const required=[...Object.keys(STATE_ANIMS),...Object.keys(fujao.moves).map(k=>'golpe-'+k),...fujao.spriteTurboMoves.map(k=>'golpe-'+k+'-turbo'),'embarcar','encurralado'].sort();
  assert.equal(required.length,42);assert.equal(m.animations.length,99);assert.equal(m.sources.length,199);assert.equal(m.totalDrawings,594);
- for(const id of ['fujao','fujao-esquerda'])assert.deepEqual(readdirSync(new URL('production/sprites/final/'+id,root)).sort(),required.map(k=>k+'.webp').sort());
+ for(const id of ['fujao','fujao-esquerda'])assert.deepEqual(readdirSync(new URL('production/sprites/final/'+id,root)).filter(f=>!f.startsWith('__first-')).sort(),required.map(k=>k+'.webp').sort());
  assert.equal(readdirSync(new URL('production/sprites/final/fujao-fx',root)).length,15);
  const hash=b=>createHash('sha256').update(b).digest('hex'),hashes=new Set();
  for(const a of m.animations){const bytes=readFileSync(new URL(a.file,root)),meta=await sharp(bytes).metadata();assert.equal(hash(bytes),a.sha256,a.file);assert.equal(meta.width,3000);assert.equal(meta.height,500);assert.ok(meta.hasAlpha);assert.equal(a.sourceSheets.length,2);const frames=[];for(let i=0;i<6;i++)frames.push(hash(await sharp(bytes).extract({left:i*500,top:0,width:500,height:500}).ensureAlpha().raw().toBuffer()));assert.deepEqual(frames,a.frameHashes,a.file);assert.equal(new Set(frames).size,6,a.file);hashes.add(a.sha256)}

@@ -8,6 +8,7 @@ import { SYS } from '../src/data/system.js';
 import { HERO_ART_ACTIONS } from '../src/data/hero-art-actions.js';
 import { createMatch, step } from '../src/core/match.js';
 import { spriteOptions } from '../src/render/sprite-profiles.js';
+import { THROW_ART_PROFILES } from '../src/render/throw-art-profiles.js';
 
 export const ATTACK_HEROES = ['majis', 'chapuh', 'dney'];
 export const FIRST_NORMALS = ['2L', '2M', '2H', '5M', '5H', '6M'];
@@ -223,6 +224,48 @@ export function actorBodyDraws(row,property='geometry') {
   return row[property].filter(d=>Math.abs(d.root.x-(actor.x-row.camera))<=max&&Math.abs(d.root.y-(930-actor.y))<=max);
 }
 function actorLegacy(row) { return actorBodyDraws(row,'legacy'); }
+
+/** QA oracle from approved asset metadata and core SF, never the drawn sample. */
+export function expectedPairedThrowDrawing(id,f,victim){
+  const ch=ALL[id];
+  const profile=face=>{
+    const direction=face<0?'left':'right',item=HERO_ART_ACTIONS[id]?.['golpe-throw']?.[direction];
+    const pack=item?.pack||ch.spriteFacingPacks?.[direction]||id,p=THROW_ART_PROFILES[pack.replace(/-esquerda$/,'')];
+    assert.ok(p,'Approved throw profile required for '+pack);
+    return{...p,pack,face,scale:item?.runtimeScale??(ch.spriteScale||1)*(ch.spriteStripScale?.[pack]?.['golpe-throw']||1)};
+  };
+  let art=profile(f.face),index;
+  if(f.state==='throwing'&&victim.state==='thrown'){
+    const release=Math.max(0,Math.min(1,(f.sf-(SYS.THROW.tech+1))/(SYS.THROW.hold-1-(SYS.THROW.tech+1))));
+    if(!release)index=art.hold;
+    else if(release<.5)index=art.pull;
+    else if(f.throwDir<0&&art.back!=null)index=art.back;
+    else{if(f.throwDir<0)art=profile(-f.face);index=art.release;}
+  }else if(f.state==='throwEnd'&&f.throwDir<0&&art.back==null&&['air_hit','ko'].includes(victim.state)){
+    art=profile(-f.face);index=Math.min(art.frames-1,art.release+Math.floor(Math.max(0,f.sf-5)/8));
+  }else return null;
+  return{pack:art.pack,face:art.face,index,frames:art.frames,action:'golpe-throw',size:768*art.scale};
+}
+
+export function assertPairedThrowDrawing(row,id,label='paired throw'){
+  const [f,victim]=row.core.fighters,expected=expectedPairedThrowDrawing(id,f,victim);
+  if(!expected)return null;
+  const actual=row.drawnSprite,body=actorBodyDraws(row);
+  assert.ok(body.length,label+' must compose its paired native body');
+  assert.ok(actual&&!actual.preview,label+' requires the full native atlas');
+  assert.equal(actual.pack,expected.pack,label+' exact native facing pack');
+  assert.equal(actual.action,expected.action,label+' exact throw action');
+  assert.equal(actual.face,expected.face,label+' visual facing');
+  assert.equal(actual.sf,f.sf,label+' current SF');
+  assert.equal(actual.index,expected.index,label+' profile drawing');
+  for(const draw of body){
+    assert.ok(draw.composited&&draw.sourceToken,label+' composed source identity');
+    assert.equal(draw.index,expected.index,label+' captured profile drawing');
+    assert.equal(draw.sourceWidth,expected.frames*768,label+' native atlas size');
+    assert.ok(Math.abs(draw.dest[2]-expected.size)<.001&&Math.abs(draw.dest[3]-expected.size)<.001,label+' native physical size');
+  }
+  return expected;
+}
 function assertHeldLegacy(rows,id,label) {
   const expected=expectedLegacyCrouchIndex(id);
   for(const row of rows){const draws=actorLegacy(row);assert.ok(draws.length,label+` SF${row.sf} has no composed legacy body`);assert.ok(draws.every(d=>d.composited&&d.index===expected),label+` SF${row.sf}: expected legacy crouch cell ${expected}, got ${draws.map(d=>d.index)}`);}
@@ -433,7 +476,13 @@ export function installGeometryCapture({ widths }) {
     const multiply=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
     const viewScale={x:game.canvas.width/1920,y:game.canvas.height/1080};
     if(!(viewScale.x>0&&viewScale.y>0))throw Error('Invalid captured canvas backing dimensions');
-    const normalize=m=>[m[0]/viewScale.x,m[1]/viewScale.y,m[2]/viewScale.x,m[3]/viewScale.y,m[4]/viewScale.x,m[5]/viewScale.y];
+    const cameraView={zoom:a.camera?.zoom??1,offsetY:a.camera?.offsetY??0};
+    if(!(cameraView.zoom>0&&Number.isFinite(cameraView.offsetY)))throw Error('Invalid captured camera transform');
+    // Undo backing resolution AND presentation zoom. Roots, landmarks and
+    // laser widths below remain in the same physical units as the core oracle.
+    const normalize=m=>[m[0]/viewScale.x/cameraView.zoom,m[1]/viewScale.y/cameraView.zoom,
+      m[2]/viewScale.x/cameraView.zoom,m[3]/viewScale.y/cameraView.zoom,
+      m[4]/viewScale.x/cameraView.zoom,(m[5]/viewScale.y-cameraView.offsetY)/cameraView.zoom];
     const resolve=(layer,matrix,alpha=1,visited=new Set())=>{
       if(!layer)return {matrix,alpha,composited:alpha>0,reachesGame:true};
       if(visited.has(layer))return {matrix,alpha:0,composited:false};
@@ -457,7 +506,8 @@ export function installGeometryCapture({ widths }) {
     // Reduce only serialized/transported laser output. The association is
     // identical to actorBodyDraws; an active shifted envelope remains absent
     // and therefore fails, rather than being accepted via unrelated HUD fills.
-    const actorRoot={x:f.x-a.cam,y:930-f.y},rootMargin=(Number(a.fx.shake)||0)+.05;
+    const renderShake=(Number(a.fx.shake)||0)/cameraView.zoom;
+    const actorRoot={x:f.x-a.cam,y:930-f.y},rootMargin=renderShake+.05;
     const belongsToActor=d=>Math.abs(d.root.x-actorRoot.x)<=rootMargin&&Math.abs(d.root.y-actorRoot.y)<=rootMargin;
     const laserStrokes=window.__snLaserStrokes.map(project).filter(belongsToActor),laserFills=window.__snLaserFills.map(project).filter(belongsToActor);
     const shared = window.__snDraws.filter(d => d.sourceWidth === 9216).map(d => ({ index: d.index, width: d.width, height: d.height,
@@ -465,7 +515,7 @@ export function installGeometryCapture({ widths }) {
     return { frame: st.frame, appFrame: a.frame, phase: st.phase, face: f.face, state: f.state, sf: f.sf,
       hitstop: f.hitstop, moveKey: f.moveKey, hp: st.f.map(x => x.hp), defenderState: o.state, defenderSf: o.sf,
       defenderHitstop: o.hitstop, defenderFace: o.face, input: st.f.map(x => ({ ...x.buf.cur })),
-      actorGinga: f.ginga, actorSuper: f.super, resources: { ...f.res }, ginga: o.ginga, position: st.f.map(x => ({ x: x.x, y: x.y })), camera: a.cam, canvasBacking:{width:game.canvas.width,height:game.canvas.height}, renderShake: Number(a.fx.shake)||0,
+      actorGinga: f.ginga, actorSuper: f.super, resources: { ...f.res }, ginga: o.ginga, position: st.f.map(x => ({ x: x.x, y: x.y })), camera: a.cam, cameraView, canvasBacking:{width:game.canvas.width,height:game.canvas.height}, renderShake, renderShakeLogical:Number(a.fx.shake)||0,drawnSprite:window.__spritePresentationStatus?.(f),
       events: st.events.map(e => ({ ...e })), geometry, legacy, shared, muzzleDraws:window.__snMuzzleDraws.map(project),laserStrokes,laserFills,
       presentationFx:a.fx.parts.filter(p=>p.nativeMuzzle||['spark','ring','line'].includes(p.k)||p.name==='impacto').map(p=>({k:p.k,id:p.id,name:p.name,x:p.x,y:p.y,t:p.t,nativeMuzzle:p.nativeMuzzle?{...p.nativeMuzzle}:undefined})),
       core:{phase:st.phase,freeze:st.freeze,
@@ -836,6 +886,17 @@ export async function runAuthoredFamiliesBrowser() {
           await applyBrowserInput(page,logicalInput(),mobile);await startAttackFixture(page,item.id,item.face,1000,false,presets);
           await enterAttackRecipe(page,recipe,mobile);
           await page.waitForFunction(({pack,action})=>{__app.render();const s=__spriteLoadStatus(pack)[action];if(s==='failed')throw Error('Native family strip failed');return s==='decoded';},{pack:meta.pack,action:item.action});
+          if(item.key==='throw'&&arg('back-throw','no')==='yes'){
+            // A backward presentation may turn into the independently drawn
+            // opposite-facing atlas. Warm that real binding before this
+            // native-art acceptance episode; cold previews are tested separately.
+            const other=HERO_ART_ACTIONS[item.id][item.action][item.face>0?'left':'right'];
+            if(other&&other.pack!==meta.pack){
+              await startAttackFixture(page,item.id,-item.face,1000,false,presets);
+              await enterAttackRecipe(page,attackRecipe(item.id,item.key,-item.face,item.turbo),mobile);
+              await page.waitForFunction(({pack,action})=>{__app.render();return __spriteLoadStatus(pack)[action]==='decoded';},{pack:other.pack,action:item.action});
+            }
+          }
           const scenes=familyScenes(item,m,arg('extras','yes')==='yes');
           if(item.key==='throw'&&arg('back-throw','no')==='yes')scenes.push({kind:'back-held-until-grab',gap:140,block:false,holdTicks:0,backThrow:true});
           for(const [sceneNumber,scene] of scenes.entries()){
@@ -878,13 +939,10 @@ export async function runAuthoredFamiliesBrowser() {
             for(const row of trace){
               const f=row.core.fighters[0];
               if(expectedKey!==item.key)continue; // resource remap is a mechanics/fallback probe, not original-action art acceptance
+              const paired=item.key==='throw'&&assertPairedThrowDrawing(row,item.id,label);
+              if(paired){seen.add(paired.index);nativeRows++;continue;}
               if(scene.backThrow){
-                if(['throwing','throwEnd'].includes(f.state)&&arg('require-legacy-back','no')==='yes'){
-                  const actual=actorBodyDraws(row);
-                  assert.equal(actual.length,0,label+' unapproved backward release must not draw native authored throw');
-                  assert.ok(actorLegacy(row).some(d=>d.composited),label+' backward release must actually compose legacy fallback');
-                }
-                continue; // backward art remains independently unapproved
+                continue; // nonpaired legacy recovery is not new native-art acceptance
               }
               let timeline=f.state==='attack'&&f.moveKey===item.key?meta.timeline:item.key==='throw'?meta.timeline.phases?.[f.state]:null;
               if(!timeline)continue;
@@ -895,7 +953,7 @@ export async function runAuthoredFamiliesBrowser() {
               for(const draw of body){assert.ok(draw.composited);assert.equal(draw.index,index,label+' authored index');assert.ok(Math.abs(draw.dest[2]-meta.runtimeScale*768)<.001);seen.add(draw.index);}nativeRows++;
             }
             if(!scene.backThrow&&expectedKey===item.key)assert.ok(nativeRows,label+' must really draw the published native binding');
-            else if(scene.backThrow){assert.ok(trace.some(r=>r.core.fighters[0].state==='throwing'&&r.core.fighters[0].throwDir===-1),label+' back direction must be sampled at real grab');record.backwardArtCertified=false;record.legacyReleaseRequired=arg('require-legacy-back','no')==='yes';}
+            else if(scene.backThrow){assert.ok(trace.some(r=>r.core.fighters[0].state==='throwing'&&r.core.fighters[0].throwDir===-1),label+' back direction must be sampled at real grab');assert.ok(nativeRows,label+' must compose the approved paired back presentation');record.backwardArtCertified='paired-presentation-only';record.legacyReleaseRequired=false;record.legacyBackFlagSuperseded=arg('require-legacy-back','no')==='yes';}
             if(expectedKey!==item.key)record.artOfRemappedActionCertified=false;
             if(scene.controlScene?.mashLoops!=null)assert.equal(Math.max(...trace.map(r=>r.core.fighters[0].mashLoops)),scene.controlScene.mashLoops,label+' actual mash loops');
             if(scene.kind==='dog-cooldown')assert.equal(trace.flatMap(r=>r.events).filter(e=>e.t==='spawn'&&e.kind==='dog').length,0,label+' cooldown rejects helper spawn');
@@ -1095,7 +1153,7 @@ export async function runInteractionsBrowser(){
           assertInteractionContract(p,trace);
           const initialRows=trace.filter(r=>r.state==='attack'&&r.moveKey===p.key);assert.ok(initialRows.length);
           record.initialDrawProofs=initialRows.map(row=>({sf:row.sf,...assertInteractionInitialDraw(row,p,meta)}));
-          if(p.scene==='throw-back'&&browserArg('require-legacy-back','yes')==='yes')for(const row of trace.filter(r=>['throwing','throwEnd'].includes(r.state))){assert.equal(actorBodyDraws(row).length,0,'Unapproved back grip/release must stay legacy');assert.ok(actorLegacy(row).some(d=>d.composited),'Backward fallback must actually reach the game canvas');}
+          if(p.scene==='throw-back')for(const row of trace.filter(r=>['throwing','throwEnd'].includes(r.state)))assertPairedThrowDrawing(row,p.id,'Backward paired presentation');
           record.assertionsPassed=true;record.oracleTicks=trace.length;record.events=trace.flatMap(r=>r.events.filter(e=>['grab','tech','armor','hit','block','move'].includes(e.t)));await writeFile(out+'/'+file,JSON.stringify({record,trace},null,2)+'\n');await save();console.log('PASS interaction',record.label);
         }
       }finally{await h.context.close();}

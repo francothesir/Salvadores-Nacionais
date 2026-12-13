@@ -5,7 +5,7 @@ const heroes=new Set(['majis','chapuh','dney']);
  * The simulation's event and every combat value remain untouched.
  */
 export function aerialContactFxEvent(event,st){
- if(event.contact&&['hit','block'].includes(event.t))return{...event,x:event.contact.x,y:event.contact.y};
+ if(event.contact&&['hit','block','parry','perfect','armor'].includes(event.t))return{...event,x:event.contact.x,y:event.contact.y};
  if(!['hit','block'].includes(event.t)||event.kind||event.thrown||!Number.isInteger(event.side))return event;
  const attackSide=event.t==='hit'?event.side:1-event.side,att=st.f[attackSide],def=st.f[1-attackSide];
  if(!att||!def||!heroes.has(att.ch?.id)||att.state!=='attack'||!att.move?.air||att.y<=0||!['jL','jM','jH'].includes(att.moveKey))return event;

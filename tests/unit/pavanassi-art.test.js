@@ -47,7 +47,7 @@ test('Pavanassi delivers every state, move, turbo and FX with intact original so
  const root=new URL('../../',import.meta.url),m=JSON.parse(readFileSync(new URL('production/sprites/source/pavanassi-v1/runtime-manifest.json',root)));
  const required=[...Object.keys(STATE_ANIMS),...Object.keys(pav.moves).map(k=>'golpe-'+k),...pav.spriteTurboMoves.map(k=>'golpe-'+k+'-turbo'),'dano-emocional'].sort();
  assert.equal(required.length,41);assert.equal(m.animations.length,98);assert.equal(m.sources.length,197);assert.equal(m.totalDrawings,588);
- for(const id of ['pavanassi','pavanassi-esquerda'])assert.deepEqual(readdirSync(new URL('production/sprites/final/'+id,root)).sort(),required.map(k=>k+'.webp').sort());
+ for(const id of ['pavanassi','pavanassi-esquerda'])assert.deepEqual(readdirSync(new URL('production/sprites/final/'+id,root)).filter(f=>!f.startsWith('__first-')).sort(),required.map(k=>k+'.webp').sort());
  assert.equal(readdirSync(new URL('production/sprites/final/pavanassi-fx',root)).length,16);
  const hashes=new Set();
  for(const a of m.animations){const bytes=readFileSync(new URL(a.file,root)),meta=await sharp(bytes).metadata();assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sha256,a.file);assert.equal(meta.width,3000);assert.equal(meta.height,500);assert.ok(meta.hasAlpha);assert.equal(a.frames,6);assert.equal(new Set(a.frameHashes).size,6,a.name);assert.equal(a.sourceSheets.length,2);hashes.add(a.sha256)}

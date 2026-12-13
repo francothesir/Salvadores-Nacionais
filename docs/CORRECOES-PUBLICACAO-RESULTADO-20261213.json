@@ -19,7 +19,19 @@
     "skyRasterCases": 15,
     "nativeSkyIntegrationCases": 7,
     "unexpectedHTTP": 0,
-    "javascriptErrors": 0
+    "javascriptErrors": 0,
+    "skyRasterEvaluations": 60,
+    "skyRasterVariants": [
+      "default normal",
+      "default CPU",
+      "SwiftShader normal",
+      "SwiftShader CPU"
+    ],
+    "negativeControl": "same apex camera on confirmed ANGLE/SwiftShader GPU; RGB errors must remain >=10 horizontal and >=5 vertical; fixed must be zero",
+    "localChromiumVersions": [
+      "141.0.7390.37",
+      "158.0.8127.108"
+    ]
   },
   "loadingFailuresTested": [
     "503 then native recovery",
@@ -49,7 +61,7 @@
     "src/ui/match-loading.js": "9999d2ee1126d9d7ea6c991f0d3f33bb9488c07f982916de665b606f1c1f57d9",
     "src/ui/touch-layout.js": "857005f49ce9ad45b0e625d198aa186e25d2ca86b1b9fab8bcd9dcfa7a53f969",
     "src/ui/touch.js": "5959e9d6838b6ebaaeb861ee03dd9903fc2234298818e2b5151839cdfc49b023",
-    "tests/browser/belem-sky.test.mjs": "1c0eb444f9b6303eab787577c359c206f5b8b30ae5875604d2d381d9d4f033d7",
+    "tests/browser/belem-sky.test.mjs": "53b85745143a2d96aa727b8dfa810d8aa73bc4dc0701aca38852053bf2482c9c",
     "tests/unit/18points-motion-previews.test.js": "05c935961b71d98da254c5028731b933839458fd746f88b3c6d21cabb607635a",
     "tests/unit/asset-loading.test.js": "1a732cb30d984948d077cbe45dc585e3d5443ad828207e34eaddccaca8e0041f",
     "tests/unit/belem-stage.test.js": "12ac6bc52b606b77776315dc8fc35ad5f4fc5dbca6a0157ce33bb2beec3cd50f",
@@ -64,7 +76,7 @@
     "tests/unit/stage-request-retry.test.js": "61c67c4c258c621da0bb8305854f9cd81cd503c376bc6b1171485045a54ba6ac",
     "tools/qa-asset-recovery.mjs": "a9fbef469157059ed966776034289d68a8930104e67e4a7743d94f77a976f1e1",
     "tools/qa-touch-safe-arena.mjs": "d36b53f03a93a542d5cd5f060c6e5bd69960f38a2279d0994b21d446c03557b6",
-    "tools/smoke-compact-site.mjs": "f143c6aa5d3aacbd30697ea43c85f7e372463d327ee0e31b7a959c17ca06b757",
+    "tools/smoke-compact-site.mjs": "983a840e7278d9597d508805661074b32907f761fd41787ddcb878e254334025",
     "tools/smoke-reviewed-heroes.mjs": "439ed3f65e905c63d11d8958319ea43335293746cdb7c0477f85b7d12a2ccbed",
     "tools/validate-authored-attacks-browser.mjs": "4a4a9b6b18b92f1e72451a2c4fd27b2386cdb17d4e27e233d7392dc1dcf159fe"
   },

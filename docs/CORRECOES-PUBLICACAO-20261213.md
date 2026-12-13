@@ -12,7 +12,7 @@ A arena ocupa uma tela central, separada dos dois trilhos de controles. O HUD fi
 
 O compositor cobre as junções subpixel do reflexo superior e lateral com os pixels opacos da própria borda. A pintura não é esticada nem regenerada. A repetição horizontal também cobre o terceiro trecho quando o zoom abre mais o cenário.
 
-`tests/browser/belem-sky.test.mjs` primeiro reproduz as duas linhas no compositor anterior e então exige erro RGB/alpha zero nas junções em 15 combinações de zoom e sacudida. A revisão local também comparou o céu real, pixels fora das junções e capturas nativas com a câmera do caso publicado. Os arquivos de arte permanecem intactos.
+`tests/browser/belem-sky.test.mjs` reproduz as duas linhas do compositor anterior na câmera publicada, com antialiasing de GPU por ANGLE/SwiftShader e limites de detecção preservados. Exige RGB/alpha zero no compositor corrigido em 15 combinações de zoom e sacudida, com backend padrão e SwiftShader, tanto no contexto normal quanto no contexto CPU (`willReadFrequently`): 60 avaliações. A CPU pode alinhar as bordas sem manifestar o defeito anterior, por isso o controle negativo exige explicitamente GPU e confirma o dispositivo e seus recursos. A revisão local também comparou o céu real, pixels fora das junções e capturas nativas com a câmera do caso publicado. Os arquivos de arte permanecem intactos.
 
 ## Carregamento recuperável
 
@@ -40,6 +40,6 @@ node tools/qa-asset-recovery.mjs --base=http://127.0.0.1:8925/ --out=artifacts/a
 node --test tests/browser/belem-sky.test.mjs
 ```
 
-Informe `CHROMIUM_PATH` onde necessário. A CI executa as três regressões depois de instalar Chromium, sobre a entrega compacta, preservando as sete baterias anteriores e o limite de 900 MB. O prazo do job é de 60 minutos para acomodar a cobertura adicional.
+Informe `CHROMIUM_PATH` onde necessário. A CI instala Chromium e executa primeiro a regressão raster. As três regressões e as sete baterias anteriores permanecem obrigatórias; a entrega compacta mantém o limite de 900 MB. O prazo do job é de 60 minutos para acomodar a cobertura adicional.
 
 Os testes de navegador usam Chrome com toque emulado. Não constituem certificação de aparelhos físicos ou de FPS constante. A publicação e o reteste do endereço público ficam registrados no PR e no relatório de entrega.

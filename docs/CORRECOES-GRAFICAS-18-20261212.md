@@ -27,11 +27,13 @@ A apresentação conserva a ação atual durante o carregamento, mantém os luta
 
 As sete tiras exclusivas contêm 42 desenhos originais, seis por ação. Os PNGs de geração, prompts e hashes ficam em [source/correcao-18-20261212](../production/sprites/source/correcao-18-20261212/README.md). Os atlas anteriores permanecem intactos. O manifesto documenta a exportação dos originais de 512 px para células de 768 px, sem apresentar essa conversão como detalhe nativo adicional.
 
-Foram gerados 1.235 previews de 128 px por célula, contendo a sequência inteira. `__first-*` passa a representar essa animação temporária. O verificador do pacote distingue o poster estático legado do preview animado; verifica a derivação a partir do master original e mantém os limites de alpha e RGB da distribuição. Inventários continuam verificando quantidades e hashes dos atlas originais.
+Foram gerados 1.235 previews de 128 px por célula, contendo a sequência inteira. `__first-*` passa a representar essa animação temporária. A receita v2 decodifica o master inteiro em RGBA, reduz com Lanczos3 e codifica a partir de RGBA8 explícito. Isso evita a variação ARM/x64 do atalho WebP de redução durante a leitura. Os testes cruzados confirmam igualdade de bytes e pixels sem tolerância. O cache inclui fonte, receita e versões Sharp/libvips/WebP.
+
+O verificador do pacote distingue o poster estático legado do preview animado; verifica a derivação a partir do master original e mantém os limites de alpha e RGB da distribuição. Inventários continuam verificando quantidades e hashes dos atlas originais.
 
 ## Compatibilidade e validação
 
-- Suíte integrada: **1.232 testes aprovados**, sem falhas ou casos ignorados. Os testes incluem input/hitstop, defesa perfeita, Libera Tudo!, chip/armadura, replay, áudio, qualidade mobile e os novos contratos gráficos.
+- Suíte integrada: **1.242 testes aprovados**, sem falhas ou casos ignorados. Os testes incluem input/hitstop, defesa perfeita, Libera Tudo!, chip/armadura, replay, áudio, qualidade mobile e os novos contratos gráficos.
 - Sete PNGs originais e sete atlas conferidos contra o manifesto aprovado; nenhum master existente foi alterado.
 - Na revisão gráfica anterior: sete arenas, oito layouts de toque, 33 combos, 56 campanhas e 237 capturas de agarrão, incluindo nove duplas com portes variados.
 - Os validadores de geometria retiram backing, zoom e offset da câmera antes de comparar posições físicas. Os seis novos testes cobrem composição direta/offscreen, lado esquerdo, escala, sacudida e rejeição de deslocamento incorreto, além de pack, face, SF, pose e preview inválidos no agarrão.

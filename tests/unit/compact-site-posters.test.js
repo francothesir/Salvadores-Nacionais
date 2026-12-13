@@ -9,6 +9,7 @@ import sharp from 'sharp';
 import {ENCODING_VERSION,hash,encodeAsset,cellHashes} from '../../tools/lib/asset-encoding.mjs';
 import {legacyRedirect} from '../../tools/lib/site-redirect.mjs';
 import {writePwa} from '../../tools/lib/pwa.mjs';
+import {createMotionPreview} from '../../tools/lib/motion-preview.mjs';
 const exec=promisify(execFile),checker=path.resolve('tools/check-site.mjs');
 
 test('compact delivery verifies embedded arena posters and still rejects a missing external asset',async()=>{
@@ -46,7 +47,7 @@ async function fixture(t,{frames=6,staticPoster=false}={}){
  const master=await sharp(raw,{raw:{width,height:cell,channels:4}}).webp({lossless:true,effort:0}).toBuffer();
  const preview=staticPoster
   ?await sharp(master).extract({left:0,top:0,width:cell,height:cell}).webp({lossless:true,effort:0}).toBuffer()
-  :await sharp(master).resize(128*frames,128,{kernel:'lanczos3'}).webp({quality:90,alphaQuality:100,effort:3}).toBuffer();
+  :(await createMotionPreview(master)).bytes;
  const folder=path.join(root,'masters/production/sprites/final',pack);await fs.mkdir(folder,{recursive:true});
  const manifest={version:ENCODING_VERSION,assets:{}},state={};
  async function writeAsset(kind,bytes){
@@ -106,6 +107,15 @@ test('compact animation preview rejects a repeated first drawing even when its m
   .composite(Array.from({length:f.frames},(_,i)=>({input:first,left:i*128,top:0}))).webp({lossless:true,effort:0}).toBuffer();
  const decoded=await sharp(wrong).ensureAlpha().raw().toBuffer();
  assert.equal(new Set(cellHashes(decoded,128*f.frames,128)).size,1,'negative fixture repeats exactly one drawing');
+ await f.writeAsset('poster',wrong);await f.save();
+ await assert.rejects(f.run(),/original animation preview derives exactly from original master/);
+});
+
+test('compact animation preview rejects an alpha change even when its manifest is updated',async t=>{
+ const f=await fixture(t),{data,info}=await sharp(f.preview).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+ const pixel=data.findIndex((value,index)=>index%4===3&&value===255);
+ assert.ok(pixel>=0);data[pixel]=254;
+ const wrong=await sharp(data,{raw:info}).webp({lossless:true,effort:0}).toBuffer();
  await f.writeAsset('poster',wrong);await f.save();
  await assert.rejects(f.run(),/original animation preview derives exactly from original master/);
 });

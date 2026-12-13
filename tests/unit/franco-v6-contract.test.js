@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import sharp from 'sharp';
+import {createMotionPreview} from '../../tools/lib/motion-preview.mjs';
 import franco from '../../src/data/characters/franco.js';
 import {STATE_ANIMS} from '../../src/render/anim.js';
 import {spriteLoadOptions} from '../../src/render/sprite-profile.js';
@@ -27,7 +28,7 @@ test('Franco runtime contains the exact approved 88 body strips and eighteen eff
    // complete bounded animation preview, not the previous 768px static poster.
    const approvedFirst=await sharp(b).extract({left:0,top:0,width:768,height:768}).webp({lossless:true,effort:5}).toBuffer();
    assert.equal(sha(approvedFirst),e.firstSha256,e.action+' approved first drawing');
-   const expectedPreview=await sharp(b).resize(128*12,128,{kernel:'lanczos3'}).webp({quality:90,alphaQuality:100,effort:3}).toBuffer();
+   const expectedPreview=(await createMotionPreview(b)).bytes;
    assert.equal(sha(preview),sha(expectedPreview),e.action+' complete preview derived from approved pixels');
    assert.equal(m.width,9216);assert.equal(m.height,768);assert.ok(m.hasAlpha);assert.equal(p.width,128*12);assert.equal(p.height,128);assert.ok(p.hasAlpha);
    assert.deepEqual(e.foot,[384,700]);assert.equal(e.frames,12);assert.equal(new Set(e.frameSha256).size,12);

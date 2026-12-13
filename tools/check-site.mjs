@@ -7,6 +7,7 @@ import sharp from 'sharp';
 import assert from 'node:assert/strict';
 import {hash,compareRGBA,cellHashes,ENCODING_VERSION} from './lib/asset-encoding.mjs';
 import {legacyRedirect} from './lib/site-redirect.mjs';
+import {createMotionPreview} from './lib/motion-preview.mjs';
 const option=n=>process.argv.find(a=>a.startsWith('--'+n+'='))?.slice(n.length+3);
 const root=path.resolve(option('root')||'_site'),report=option('report');
 sharp.concurrency(1);sharp.cache({memory:8,items:8,files:0});
@@ -98,7 +99,7 @@ for(const [pack,posters]of Object.entries(globals.SPRITEPOSTERS))for(const [name
   assert.equal(posterSource.height,128,pack+'/'+name+' bounded animation preview cell');
   assert.equal(posterSource.width,128*frames,pack+'/'+name+' complete animation preview frame count');
   assert.ok(posterSource.hasAlpha&&poster.hasAlpha,pack+'/'+name+' animation preview alpha');
-  const expected=await sharp(originalStrip).resize(128*frames,128,{kernel:'lanczos3'}).webp({quality:90,alphaQuality:100,effort:3}).toBuffer();
+  const expected=(await createMotionPreview(originalStrip)).bytes;
   assert.equal(hash(originalPoster),hash(expected),pack+'/'+name+' original animation preview derives exactly from original master');
  }
 }

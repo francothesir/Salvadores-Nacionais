@@ -4,7 +4,7 @@
   "parent": "f1cb4c17153d2eb8e6c36869771a3276022d5ecb",
   "scope": "18 graphical findings integrated while preserving audio, combat, replay and mobile quality",
   "localUnitTests": {
-    "passed": 1232,
+    "passed": 1242,
     "failed": 0,
     "skipped": 0
   },
@@ -17,7 +17,8 @@
     "throwArmorScenes": 28,
     "mobileQualityCases": 4,
     "mobileRenderScale": 0.6,
-    "javascriptErrors": 0
+    "javascriptErrors": 0,
+    "canonicalPreviewColdCases": 14
   },
   "campaign": {
     "passed": true,
@@ -32,7 +33,11 @@
     "originalDrawings": 42,
     "animatedPreviews": 1235,
     "unchangedExistingMasters": true,
-    "source": "production/sprites/source/correcao-18-20261212/manifest.json"
+    "source": "production/sprites/source/correcao-18-20261212/manifest.json",
+    "previewRecipeVersion": 2,
+    "previewBytes": 47183706,
+    "previewManifest": "production/sprites/preview-delivery-18points/manifest.json",
+    "crossPlatformGoldenSamples": 6
   },
   "limitations": [
     "Chrome touch emulation, not physical mobile/controller certification",
@@ -49,8 +54,11 @@
     "src/render/throw-art-profiles.js": "082866704a3268ec97a0beefd1b20bf9ae64e50a7e8e759abfa3cbee891c69f2",
     "src/render/throw-presentation.js": "788867225ee3d4dfac67a47b55496eea816325a38e6523f4b24e19dfeb95e10a",
     "src/data/fighter-exclusive-art.js": "d6338c3eab1d9946a8dd4e63ad5f3ebeab370eb4f3f8c9de7565b4afc044d48d",
-    "tools/check-site.mjs": "051f911cf466020e5368af2253dc78103a0fab0d9cb1b88f9cd0817d6b1aaeb5",
+    "tools/check-site.mjs": "6af861d3fa1bc15eff839ee8d368bdf5a091b962218a2ab1c3d1dfd66b0cf918",
     "tools/validate-authored-attacks-browser.mjs": "e89fcbcc595d5f914dc30913e9da1d2bc10db9ce79f9db16dd221f1e5d90591c",
-    "tools/validate-authored-5l-browser.mjs": "42c97e0795115c4c486108329118623d06bffb6e22518cb235e86fb1a8f5e182"
+    "tools/validate-authored-5l-browser.mjs": "42c97e0795115c4c486108329118623d06bffb6e22518cb235e86fb1a8f5e182",
+    "tools/lib/motion-preview.mjs": "5adb3dad840bdc3788caed315c39d80732a8c2bd8d05f2c1937d9541db23dfbb",
+    "tools/generate-motion-previews-18points.mjs": "1750d252ad589672f833753c2ca4b53a93a5591f14a996cecd796b8ede6921fd",
+    "production/sprites/preview-delivery-18points/manifest.json": "10a0e557daf298aa545df863c84a277a059245eb1de5d8d687fec796852c35f1"
   }
 }

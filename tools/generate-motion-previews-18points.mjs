@@ -10,6 +10,7 @@ import {HEROES,BOSSES} from '../src/data/characters/index.js';
 import {HERO_ART_ACTIONS} from '../src/data/hero-art-actions.js';
 import {FIGHTER_EXCLUSIVE_ART} from '../src/data/fighter-exclusive-art.js';
 import {characterSpriteBases} from '../src/render/sprite-pack-ids.js';
+import {createMotionPreview,motionPreviewCacheKey,motionPreviewRecipe,motionPreviewRecipeKey,motionPreviewFrames,MOTION_PREVIEW_VERSION} from './lib/motion-preview.mjs';
 
 const root=resolve(process.argv[2]||'.'),side=Number(process.env.PREVIEW_CELL||128);
 const cache=resolve(process.env.PREVIEW_CACHE_DIR||join(tmpdir(),'sn-18points-motion-preview-cache'));
@@ -28,17 +29,16 @@ for(const pack of packs){
   const name=file.replace(/\.(webp|png)$/,'');
   // Effects embedded in a legacy body folder keep their existing lazy path.
   if(!['parado','andar','andar-tras','correr','agachar','pulo','recuo','escape-agarrao','recuperacao-rolamento','recuperacao-rolamento-tras','defesa-em-pe','defesa-agachado','defesa-no-ar','dano-alto','dano-baixo','dano-no-ar','caido','levantar','tonto','tonto-colapso','vitoria','embarcar','encurralado','transformacao','reacao-emocional'].includes(name)&&!name.startsWith('golpe-'))continue;
-  const source=join(dir,file),meta=await sharp(source).metadata(),frames=meta.width/meta.height;
-  if(!Number.isInteger(frames)||frames<1||frames>24||!meta.hasAlpha)throw Error('Invalid sprite atlas '+source);
+  const source=join(dir,file),original=await readFile(source),meta=await sharp(original).metadata(),frames=motionPreviewFrames(meta);
   const target=join(dir,'__first-'+name+'.webp'),tmp=target+'.18points-tmp';
-  const sourceSha256=createHash('sha256').update(await readFile(source)).digest('hex');
-  const cacheFile=join(cache,`${sourceSha256}-${side}.webp`);
+  const sourceSha256=createHash('sha256').update(original).digest('hex');
+  const cacheFile=join(cache,motionPreviewCacheKey(sourceSha256,side)+'.webp');
   let bytes;
   try {
    bytes=await readFile(cacheFile);
   }catch(e){if(e.code!=='ENOENT')throw e;}
   if(!bytes){
-   bytes=await sharp(source).resize(side*frames,side,{kernel:'lanczos3'}).webp({quality:90,alphaQuality:100,effort:3}).toBuffer();
+   bytes=(await createMotionPreview(original,{side})).bytes;
    await writeFile(cacheFile,bytes);
   }
   await unlink(tmp).catch(()=>{});
@@ -46,11 +46,11 @@ for(const pack of packs){
   await rename(tmp,target);
   // An older PNG with the same logical name must not supersede this derivative.
   await unlink(join(dir,'__first-'+name+'.png')).catch(e=>{if(e.code!=='ENOENT')throw e;});
-  rows.push({pack,name,frames,cell:side,path:target.slice(root.length+1),bytes:bytes.length,sourceSha256,sha256:createHash('sha256').update(bytes).digest('hex')});
+  rows.push({pack,name,frames,cell:side,path:target.slice(root.length+1),bytes:bytes.length,sourceSha256,sha256:createHash('sha256').update(bytes).digest('hex'),recipeKey:motionPreviewRecipeKey(side)});
  }
  await writeFile(join(delivery,'progress.json'),JSON.stringify({rows},null,2));
  console.log('Previews',pack,rows.length);
 }
 const total=rows.reduce((n,r)=>n+r.bytes,0),decodedByPack={};for(const r of rows)decodedByPack[r.pack]=(decodedByPack[r.pack]||0)+r.frames*side*side*4;
-await writeFile(join(delivery,'manifest.json'),JSON.stringify({version:1,description:'Complete source animation at bounded cell resolution; temporary presentation while full atlas loads. Source artwork and simulation timing unchanged.',cell:side,files:rows.length,bytes:total,estimatedDecodedRgbaBytesByPack:decodedByPack,rows},null,2));
+await writeFile(join(delivery,'manifest.json'),JSON.stringify({version:MOTION_PREVIEW_VERSION,recipe:motionPreviewRecipe(side),recipeKey:motionPreviewRecipeKey(side),description:'Complete source animation at bounded cell resolution; temporary presentation while full atlas loads. Source artwork and simulation timing unchanged.',cell:side,files:rows.length,bytes:total,estimatedDecodedRgbaBytesByPack:decodedByPack,rows},null,2));
 console.log(JSON.stringify({files:rows.length,bytes:total,cell:side}));

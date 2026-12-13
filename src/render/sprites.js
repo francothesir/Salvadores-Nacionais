@@ -9,7 +9,9 @@ import { spriteProgress } from './sprite-timing.js';
 import { paiAnimation } from './pai-fujao-timing.js';
 import { applyFighterMaterial, materialStrength, noteMaterialOffThread } from './fighter-material.js';
 import { keyOutPixels, recolorPixels } from './sprite-pixels.js';
-import { decodeStripOffThread, decodeAltStripOffThread, spriteWorkerAvailable } from './sprite-worker.js';
+import { decodeStripOffThread, decodeAltStripOffThread, spriteWorkerAvailable, resetSpriteWorker, promoteSpriteDecode } from './sprite-worker.js';
+
+import { fetchAssetBytes, loadAssetImage, promoteAsset, assetErrorInfo, assetLoadStatus } from './asset-loading.js';
 
 /**
  * Leitor de sprites. Cada personagem pode registrar tiras de imagem com os
@@ -50,103 +52,74 @@ function setDecoded(s, cv, w, h) {
   trimDecoded(s.id, s);
 }
 
-function loadStrip(s) {
-  if (s.inactive || s.cv || s.failed) return Promise.resolve();
-  if (s.loading) return s.loading;
-  s.used = ++access;
-  s.loading = spriteWorkerAvailable() ? loadStripOffThread(s) : loadStripOnMainThread(s);
-  return s.loading;
+const effectPack = s => s.id.startsWith('fx-') || s.id.endsWith('-fx') || s.name.startsWith('fx-');
+const demandPriority = s => effectPack(s) ? 'background' : 'essential';
+function lifecycle(s) {
+  if(!s.controller || s.controller.signal.aborted)s.controller=new AbortController();
+  return {signal:s.controller.signal,generation:s.generation||0};
 }
-
-// Caminho normal: decodificação, recorte e material no worker; a luta segue desenhando.
-function loadStripOffThread(s) {
-  const strength = s.material === false ? 0 : materialStrength(s.id);
-  return decodeStripOffThread(s.url, { strength, keyOut: !s.trueAlpha }).then(r => {
-    if (s.inactive) { closeBitmap(r.bitmap); return; }
-    if (r.material) noteMaterialOffThread();
-    setDecoded(s, r.bitmap, r.w, r.h);
-  }, () => loadStripOnMainThread(s)).finally(() => { s.loading = null; });
+const current=(s,job)=>!s.inactive && !job.signal.aborted && (s.generation||0)===job.generation;
+function cancelStrip(s) {
+  s.controller?.abort();s.generation=(s.generation||0)+1;
+  s.loading=s.posterLoading=null;s.prefetched=false;
 }
-
-function loadStripOnMainThread(s) {
-  return new Promise(resolve => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      try {
-        if (s.inactive) return;
-        const pixels = s.trueAlpha ? img : keyOut(img);
-        setDecoded(s, s.material === false ? pixels : applyFighterMaterial(pixels,s.id), img.naturalWidth, img.naturalHeight);
-      } catch {
-        s.cv = null;
-        s.failed = true;
-      } finally {
-        s.loading = null;
-        resolve();
-      }
-    };
-    img.onerror = () => { s.failed = true; s.loading = null; resolve(); };
-    img.src = s.url;
+function loadStrip(s,priority=demandPriority(s)) {
+  if(s.inactive || s.cv || s.failed)return Promise.resolve();
+  if(s.loading){if(priority==='essential'){promoteAsset(s.url);if(spriteWorkerAvailable())promoteSpriteDecode(s.url);}return s.loading;}
+  s.used=++access;const job=lifecycle(s);
+  const task=spriteWorkerAvailable()?loadStripOffThread(s,job,priority):loadStripOnMainThread(s,job,priority);
+  const loading=task.finally(()=>{if(s.loading===loading)s.loading=null;});
+  s.loading=loading;return loading;
+}
+function loadStripOffThread(s,job,priority) {
+  const strength=s.material===false?0:materialStrength(s.id);
+  return decodeStripOffThread(s.url,{strength,keyOut:!s.trueAlpha,signal:job.signal,priority}).then(r=>{
+    if(!current(s,job)){closeBitmap(r.bitmap);return;}
+    if(r.material)noteMaterialOffThread();setDecoded(s,r.bitmap,r.w,r.h);s.lastError=null;
+  },error=>{
+    if(!current(s,job))return;
+    s.workerError=assetErrorInfo(error);
+    return loadStripOnMainThread(s,job,priority);
   });
 }
-
-function readyStrip(set, name) {
-  const s = set[name];
-  if (!s) return null;
-  s.used = ++access;
-  if (!s.cv) { loadStrip(s); return null; }
-  return s;
+function loadStripOnMainThread(s,job,priority) {
+  return loadAssetImage(s.url,{signal:job.signal,priority,timeoutMs:12000,onLoad:img=>{
+    if(!current(s,job))return;
+    s.loading=null;
+    const pixels=s.trueAlpha?img:keyOut(img);
+    setDecoded(s,s.material===false?pixels:applyFighterMaterial(pixels,s.id),img.naturalWidth||img.width,img.naturalHeight||img.height);s.lastError=null;
+  }}).catch(error=>{if(current(s,job)){s.failed=true;s.lastError=assetErrorInfo(error);}});
 }
-
-// Compressed cache warming is bounded and can be awaited by dense animation packs.
-const cacheQueue = [];
-let cacheWorkers = 0;
-function cacheFiles(urls, id) {
-  if (typeof fetch !== 'function') return Promise.resolve();
-  const jobs = urls.map(url => new Promise(resolve => cacheQueue.push({ url, id, resolve })));
-  while (cacheWorkers < 3 && cacheQueue.length) {
-    cacheWorkers++;
-    void (async () => {
-      try {
-        while (cacheQueue.length) {
-          const job = cacheQueue.shift();
-          try {
-            const strips = Object.values(REG[job.id] || {});
-            if (strips.length && strips.every(s => s.inactive)) {
-              for (const s of strips) if (s.url === job.url) s.prefetched = false;
-              continue;
-            }
-            const response = await fetch(job.url, { cache: 'force-cache' });
-            if (response.ok) await response.arrayBuffer();
-          } catch { /* The image loader can retry independently. */ }
-          finally { job.resolve(); }
-        }
-      } finally { cacheWorkers--; }
-    })();
-  }
-  return Promise.all(jobs).then(() => {});
+function readyStrip(set,name) {
+  const s=set[name];if(!s)return null;s.used=++access;
+  if(!s.cv){void loadStrip(s);return null;}return s;
 }
-
-function loadPoster(s) {
-  if (s.inactive || !s.posterUrl || s.posterCv || s.posterFailed) return Promise.resolve();
-  if (s.posterLoading) return s.posterLoading;
-  s.posterLoading = new Promise(resolve => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      try {
-        if (s.inactive) return;
-        s.posterCv = s.material === false ? img : applyFighterMaterial(img,s.id);
-        s.posterSize = img.naturalHeight || img.height;
-        s.posterFrames = Math.max(1, Math.round((img.naturalWidth || img.width) / s.posterSize));
-        s.posterState = null;
-      } catch { s.posterFailed = true; }
-      finally { s.posterLoading = null; resolve(); }
-    };
-    img.onerror = () => { s.posterFailed = true; s.posterLoading = null; resolve(); };
-    img.src = s.posterUrl;
-  });
-  return s.posterLoading;
+// The shared transport scheduler bounds queueing, network and response bodies.
+// Prefetch never gets essential priority and failures remain observable.
+function cacheFiles(urls,id) {
+  if(typeof fetch!=='function')return Promise.resolve();
+  return Promise.all(urls.map(url=>{
+    const s=Object.values(REG[id]||{}).find(s=>s.url===url);
+    if(!s||s.inactive)return;
+    const job=lifecycle(s);
+    return fetchAssetBytes(url,{signal:job.signal,priority:'background'}).then(()=>{
+      if(current(s,job))s.cacheError=null;
+    },error=>{if(current(s,job)){s.prefetched=false;s.cacheError=assetErrorInfo(error);}});
+  })).then(()=>{});
+}
+function loadPoster(s,priority='background') {
+  if(s.inactive||!s.posterUrl||s.posterCv||s.posterFailed)return Promise.resolve();
+  if(s.posterLoading){if(priority==='essential')promoteAsset(s.posterUrl);return s.posterLoading;}
+  const job=lifecycle(s);
+  const loading=loadAssetImage(s.posterUrl,{signal:job.signal,priority,onLoad:img=>{
+    if(!current(s,job))return;
+    s.posterLoading=null;
+    s.posterCv=s.material===false?img:applyFighterMaterial(img,s.id);
+    s.posterSize=img.naturalHeight||img.height;
+    s.posterFrames=Math.max(1,Math.round((img.naturalWidth||img.width)/s.posterSize));s.posterState=null;s.posterError=null;
+  }}).catch(error=>{if(current(s,job)){s.posterFailed=true;s.posterError=assetErrorInfo(error);}})
+    .finally(()=>{if(s.posterLoading===loading)s.posterLoading=null;});
+  s.posterLoading=loading;return loading;
 }
 
 function posterSource(s, alt) {
@@ -196,7 +169,7 @@ function altSource(s) {
   if (s.altFor !== s.cv) {
     const of = s.altFor = s.cv;
     const strength = s.material === false ? 0 : materialStrength(s.id);
-    decodeAltStripOffThread(s.url, { strength, keyOut: !s.trueAlpha, palette: paletteFor(s.id), blur: Math.round(s.size / 36) }).then(r => {
+    decodeAltStripOffThread(s.url, { strength, keyOut: !s.trueAlpha, palette: paletteFor(s.id), blur: Math.round(s.size / 36), signal:lifecycle(s).signal, priority:'background' }).then(r => {
       if (s.cv === of) { if (s.cvAlt !== s.cv) closeBitmap(s.cvAlt); s.cvAlt = r.bitmap; s.cvAltOf = of; }
       else closeBitmap(r.bitmap);
     }, () => { s.altOnMainThread = true; }).finally(() => { if (s.altFor === of) s.altFor = null; });
@@ -268,7 +241,7 @@ export function registerSprites(id, sheets, options = {}) {
     for (const s of Object.values(REG[id])) s.prefetched = true;
     void cacheFiles(Object.values(sheets), id);
   }
-  return Promise.all(Object.values(REG[id]).filter(s => !options.lazy || preload.has(s.name)).map(loadStrip));
+  return Promise.all(Object.values(REG[id]).filter(s => !options.lazy || preload.has(s.name)).map(s=>loadStrip(s,s.name==='parado'?demandPriority(s):'background')));
 }
 
 /**
@@ -279,12 +252,15 @@ export function registerSprites(id, sheets, options = {}) {
  * @param {{activate?:boolean}} options false for supplemental preloads in the current selection
  * @returns {Promise<void>}
  */
-export function prepareSprites(ids, names = ['parado', 'andar', 'golpe-5L', 'defesa-em-pe', 'dano-alto'], { activate = true } = {}) {
+export function prepareSprites(ids, names = ['parado', 'andar', 'golpe-5L', 'defesa-em-pe', 'dano-alto'], { activate = true, retry = false } = {}) {
   const jobs = [];
+  if(retry)resetSpriteWorker();
   if (activate) {
     const active = new Set(ids);
     for (const [id,set] of Object.entries(REG)) for (const s of Object.values(set)) {
-      s.inactive = !active.has(id);
+      const inactive = !active.has(id);
+      if(inactive&&!s.inactive)cancelStrip(s);
+      s.inactive=inactive;
       if (s.inactive) {
         releaseDecoded(s);
         s.posterCv = s.posterState = null;
@@ -295,23 +271,23 @@ export function prepareSprites(ids, names = ['parado', 'andar', 'golpe-5L', 'def
   const later = [];
   for (const id of ids) {
     const set = REG[id];
-    if (!set) continue;
+    if (!set || (!activate&&Object.values(set).every(s=>s.inactive))) continue;
+    for(const s of Object.values(set)){
+      if(retry)cancelStrip(s);
+      s.inactive=false;s.failed=false;s.posterFailed=false;
+    }
+    // Essential bodies/previews enqueue before any compressed cache warmup.
+    for(const s of Object.values(set))if(s.posterUrl&&s.preloadPoster)jobs.push(optionalWarmup(loadPoster(s,s.name==='parado'&&!effectPack(s)?'essential':'background')));
+    for(const name of names)if(set[name]){const s=set[name],job=loadStrip(s,name==='parado'?demandPriority(s):'background');jobs.push(s.optionalWarmup?optionalWarmup(job):job);}
     const pending = Object.values(set).filter(s => s.lazy && !s.prefetched).sort((a, b) => warmRank(a.name) - warmRank(b.name));
     const warmAll = Object.values(set).some(s => s.warmAll);
     const first = warmAll ? pending : pending.filter(s => warmRank(s.name) < WARM_FIRST.length);
     const rest = warmAll ? [] : pending.filter(s => !first.includes(s));
     for (const s of first) s.prefetched = true;
-    for (const s of Object.values(set)) {
-      s.posterFailed = false;
-      if (s.posterUrl && s.preloadPoster) jobs.push(optionalWarmup(loadPoster(s)));
-    }
     const warming = cacheFiles(first.map(s => s.url), id);
     if (warmAll) jobs.push(warming);
     const allowedRest = rest.filter(s => s.warmRest);
     if (allowedRest.length && !saveData()) later.push([id, allowedRest]);
-    // Uma nova preparação permite recuperar falhas temporárias, sem repetir a cada render.
-    for (const s of Object.values(set)) if (s.failed) s.failed = false;
-    for (const name of names) if (set[name]) { const job = loadStrip(set[name]); jobs.push(set[name].optionalWarmup ? optionalWarmup(job) : job); }
   }
   for (const [id, rest] of later) {
     for (const s of rest) s.prefetched = true;
@@ -450,6 +426,7 @@ function pickStrip(set, a, f) {
   const baseStrip = base !== a.name && (!set[a.name] || set[a.name].failed) && readyStrip(set, base);
   if (baseStrip) return { s: baseStrip, p: a.p, fx: null };
   const requested = set[f.ch.spriteAlias?.[a.name]] || set[a.name] || (base !== a.name && set[base]);
+  if(requested?.posterUrl&&!requested.posterCv)void loadPoster(requested,demandPriority(requested));
   if (requested?.posterCv) return { s: requested, p: a.p, fx: null, poster: true };
   if (set[a.name]?.lazy) {
     const idle = readyStrip(set, 'parado');
@@ -647,3 +624,22 @@ export function spriteLoadStatus(id) { return Object.fromEntries(Object.entries(
 
 /** The image that reached the canvas, including coherent low-resolution clips. */
 export function spritePresentationStatus(f) { const v=PRESENTATION.get(f.spriteSource || f);return v?{...v}:null; }
+
+/** Exact idle readiness; registration/placeholder is never enough. */
+export function spriteReadiness(ids) {
+  const packs=[...new Set(ids)].map(id=>{
+    const s=REG[id]?.parado;
+    const native=!!s?.cv,preview=!!s?.posterCv&&s.posterSize>0;
+    return {id,ready:native||preview,native,preview,degraded:!native&&preview,
+      pending:!!(s?.loading||s?.posterLoading),failed:!!s&&(!!s.failed||!!s.posterFailed),
+      errors:s?[s.lastError,s.posterError,s.workerError,s.cacheError].filter(Boolean):[],registered:!!s};
+  });
+  return {ready:packs.length>0&&packs.every(p=>p.ready),degraded:packs.some(p=>p.degraded),pending:packs.some(p=>p.pending),failed:packs.some(p=>p.failed),packs};
+}
+export function fighterSpriteReadiness(ch,face=1) {
+  const direction=face<0?'left':'right';
+  const ids=[spriteSetId({ch,face}),HERO_ART_ACTIONS[ch.id]?.parado?.[direction]?.pack].filter(Boolean);
+  const summary=spriteReadiness(ids);
+  return {...summary,ready:summary.packs.some(p=>p.ready),degraded:!summary.packs.some(p=>p.native)&&summary.packs.some(p=>p.preview)};
+}
+export const spriteLoadingDiagnostics=()=>({transport:assetLoadStatus(),packs:Object.fromEntries(Object.keys(REG).map(id=>[id,{...spriteReadiness([id]).packs[0],strips:Object.fromEntries(Object.entries(REG[id]).map(([name,s])=>[name,{decoded:!!s.cv,preview:!!s.posterCv,pending:!!(s.loading||s.posterLoading),failed:!!s.failed,posterFailed:!!s.posterFailed,errors:[s.lastError,s.posterError,s.workerError,s.cacheError].filter(Boolean)}]))}]))});

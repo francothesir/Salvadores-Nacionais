@@ -1,4 +1,5 @@
 // Current arena artwork only: small embedded previews are decoded before menus open.
+import {loadAssetImage} from './asset-loading.js';
 const posters = new Map();
 export async function loadStagePosters(all = {}) {
   posters.clear();
@@ -6,8 +7,7 @@ export async function loadStagePosters(all = {}) {
     const item = { image: null, failed: false };
     posters.set(id, item);
     try {
-      const image = new Image(); image.decoding = 'async'; image.src = url;
-      await image.decode();
+      const image = await loadAssetImage(url,{priority:'essential'});
       if (!(image.width > 0 && image.height > 0)) throw Error('empty arena preview');
       item.image = image;
     } catch { item.failed = true; }

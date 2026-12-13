@@ -1,5 +1,6 @@
 import{halftone}from'./draw.js';
 import {drawFramedImage,portraitSourceAsset} from './portrait-framing.js';
+import {fetchAssetBytes,loadAssetImage} from './asset-loading.js';
 export const COMIC={ink:'#17131b',paper:'#f4e9c9',yellow:'#f3c426',red:'#dc3029',cyan:'#63d6d3',muted:'#a59c92'};
 const images=new Map(),errors=[];let loaded=false,paperCache=null,completeReady=Promise.resolve();
 /** All portraits/icons are ready; title readiness remains independent. */
@@ -11,7 +12,15 @@ export function comicUiStatus(){return{loaded,images:images.size,errors:[...erro
 // sem disputar banda com o que aparece primeiro (cada tela já tem um desenho reserva).
 const CRITICAL=new Set(['logo','paper']);
 async function loadAsset(id,a){
- try{if(a.kind==='font'){const face=new FontFace('SNComic',`url(${a.url})`);await face.load();document.fonts.add(face);}else{const img=new Image();img.src=a.url;await img.decode();images.set(id,img);if(id==='paper')paperCache=null;}}
+ try{if(a.kind==='font'){
+   const bytes=await fetchAssetBytes(a.url,{priority:'essential'});
+   const face=new FontFace('SNComic',bytes);let timer;
+   try{await Promise.race([face.load(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Font decode timed out')),8000);})]);}
+   finally{clearTimeout(timer);}
+   document.fonts.add(face);
+ }else{
+   await loadAssetImage(a.url,{priority:CRITICAL.has(id)?'essential':'background',onLoad(img){images.set(id,img);if(id==='paper')paperCache=null;}});
+ }}
  catch{errors.push(id);}
 }
 /** Resolve quando o essencial do título está pronto; o restante segue em segundo plano. */

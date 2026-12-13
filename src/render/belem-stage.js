@@ -1,16 +1,31 @@
-import { stageViewport, drawHorizontalBleed, drawSkyOverscan } from './stage-viewport.js';
+import { stageViewport, drawHorizontalBleed } from './stage-viewport.js';
+import { drawBelemSkyOverscan } from './belem-sky.js';
 import {BELEM_LAYERS,BELEM_OBJECTS,BELEM_BANDS,stageFrame} from '../data/belem-stage.js';
 import {prepareStageObjects,drawPrepared,canPrepare,loadPersistentImage} from './stage-packs.js';
 const state={pack:null,images:new Map(),errors:[],ready:false,fast:null};
 const cache={background:null,backgroundCam:null,ground:null,groundCam:null};
 const canvas=(w,h)=>typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});
 export function belemStageStatus(){return{ready:state.ready,loaded:state.images.size,errors:[...state.errors],groups:state.pack?.groups??0,prepared:!!state.fast};}
-let loading=null;
+let loading=null,pendingLoading=null;
+function trackLoading(promise,pack=null){
+ const request={promise,pack};loading=promise;pendingLoading=request;
+ const settled=()=>{if(pendingLoading===request)pendingLoading=null;};
+ Promise.resolve(promise).then(settled,settled);return promise;
+}
 /** Promessa do carregamento atual de Belém (resolvida se não houver). */
 export function belemStageLoading(){return loading||Promise.resolve();}
 /** Registra um carregamento que ainda vai começar (depois da interface essencial). */
-export function expectBelemStage(promise){loading=promise;}
-export function loadBelemStage(pack){loading=loadBelem(pack);return loading;}
+export function expectBelemStage(promise){trackLoading(promise);}
+export function loadBelemStage(pack){
+ if(pendingLoading?.pack===pack)return pendingLoading.promise;
+ return trackLoading(loadBelem(pack),pack);
+}
+/** Retry an incomplete arena after its previous request has settled. */
+export function requestBelemStage({retry=false}={}){
+ if(pendingLoading)return pendingLoading.promise;
+ if(state.pack&&(!state.ready||retry))return loadBelemStage(state.pack);
+ return belemStageLoading();
+}
 async function loadBelem(pack){
  state.pack=pack;state.images.clear();state.errors=[];state.ready=false;state.fast=null;
  cache.backgroundCam=cache.groundCam=null;
@@ -37,10 +52,7 @@ function image(id){return state.images.get(id);}
 function layer(c,id,cam,factor,viewportWidth=1920){const img=image(id);if(!img)return;const top=id==='feira'?747:id==='primeiro-plano'?980:0,height=id==='feira'?79:id==='primeiro-plano'?100:1080;
  const x=-Math.round(cam*factor);c.save();c.beginPath();c.rect(0,top,viewportWidth,height);c.clip();
  // Cropped panorama bands preserve their original pixel scale and horizon.
- c.drawImage(img,0,top,img.width,height,x,top,img.width,height);
- const end=x+img.width;
- if(x>0){c.save();c.translate(2*x,0);c.scale(-1,1);c.drawImage(img,0,top,img.width,height,x,top,img.width,height);c.restore();}
- if(end<viewportWidth){c.save();c.translate(2*end,0);c.scale(-1,1);c.drawImage(img,0,top,img.width,height,x,top,img.width,height);c.restore();}
+ drawHorizontalBleed(c,img,x,0,img.width,1080,viewportWidth);
  c.restore();}
 function object(c,o,cam,frame,viewportWidth=1920){
  const img=image(o.asset),a=state.pack.assets[o.asset];if(!img||!a)return;
@@ -68,7 +80,7 @@ export function drawBelemStage(c,cam,frame=0,warm=false,options={}){
  const pixelCam=Math.round(safeCam);
  cache.background??=canvas(5120,1080);
  if(cache.backgroundCam!==pixelCam||cache.width!==vw){const bg=cache.background.getContext('2d');bg.clearRect(0,0,5120,1080);for(const L of BELEM_LAYERS.slice(0,5))layer(bg,L.id,pixelCam,L.factor,vw);cache.backgroundCam=pixelCam;cache.width=vw;}
- if(view.top<0)drawSkyOverscan(c,image('ceu'),0,image('ceu').width,1080,view);
+ if(view.top<0)drawBelemSkyOverscan(c,image('ceu'),image('ceu').width,1080,view);
  c.drawImage(cache.background,0,0,vw,1080,0,0,vw,1080);
  if(state.fast){drawPrepared(c,state.fast.back,safeCam,frame,false,warm,vw);layer(c,'feira',safeCam,.78,vw);drawPrepared(c,state.fast.front,safeCam,frame,false,warm,vw);}
  else{

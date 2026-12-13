@@ -1,3 +1,4 @@
+import { fetchAssetBlob, assetErrorInfo, promoteAsset } from './asset-loading.js';
 import { keyOutPixels, recolorPixels } from './sprite-pixels.js';
 import { MATERIAL_VS, MATERIAL_FS } from './fighter-material.js';
 
@@ -88,9 +89,8 @@ function workerMain(keyOut, recolor, VS, FS) {
     return out.transferToImageBitmap();
   }
   async function strip(m) {
-    const response = await fetch(m.url, { cache: 'force-cache' });
-    if (!response.ok) throw Error('http ' + response.status);
-    let src = await createImageBitmap(await response.blob(), { premultiplyAlpha: 'none' });
+    if (!m.blob) throw Error('missing bounded asset blob');
+    let src = await createImageBitmap(m.blob, { premultiplyAlpha: 'none' });
     const w = src.width, h = src.height;
     if (m.keyOut) {
       const cv = new OffscreenCanvas(w, h), c = cv.getContext('2d', { willReadFrequently: true });
@@ -143,73 +143,86 @@ export function spriteWorkerSource() {
   return `(${workerMain})((${keyOutPixels}),(${recolorPixels}),${JSON.stringify(MATERIAL_VS)},${JSON.stringify(MATERIAL_FS)});`;
 }
 
-let worker = null, disabled = false, seq = 0, done = 0;
-const pending = new Map();
+let worker = null, disabled = false, seq = 0, done = 0, lastError = null;
+const pending = new Map(), queue = [];
+const MAX_DECODERS = 2;
 
 export function spriteWorkerAvailable() {
   return !disabled && typeof Worker === 'function' && typeof OffscreenCanvas === 'function'
     && typeof createImageBitmap === 'function' && typeof Blob === 'function' && typeof URL?.createObjectURL === 'function'
     && typeof document !== 'undefined';
 }
+export function spriteWorkerStatus() { return { enabled:spriteWorkerAvailable(),disabled,started:!!worker,pending:pending.size,queued:queue.length,maxConcurrent:MAX_DECODERS,done,lastError }; }
 
-export function spriteWorkerStatus() { return { enabled: spriteWorkerAvailable(), disabled, started: !!worker, pending: pending.size, done }; }
-
-/** Desliga o worker (erro do navegador): as tiras voltam ao caminho antigo. */
-export function disableSpriteWorker() {
-  disabled = true;
-  worker?.terminate();
-  worker = null;
-  for (const job of pending.values()) job.reject(Error('worker'));
-  pending.clear();
+/** Reject every outstanding promise, including queued decode work. */
+export function disableSpriteWorker(error = Object.assign(Error('worker'), {code:'worker'})) {
+  disabled = true; lastError = assetErrorInfo(error);
+  worker?.terminate(); worker = null;
+  for (const job of [...pending.values(), ...queue]) { clearTimeout(job.timer); job.signal?.removeEventListener('abort',job.cancel);job.reject(error);job.message=null; }
+  pending.clear(); queue.length=0;
 }
+/** A user-directed selection retry may try a fresh worker; rendering never loops this. */
+export function resetSpriteWorker() { if(!worker&&!pending.size&&!queue.length){disabled=false;lastError=null;} }
 
 function spawn() {
-  if (worker) return worker;
+  if(worker)return worker;
   try {
-    const url = URL.createObjectURL(new Blob([spriteWorkerSource()], { type: 'text/javascript' }));
-    worker = new Worker(url);
-    worker.onmessage = e => {
-      const job = pending.get(e.data.id);
-      if (!job) return;
-      pending.delete(e.data.id);
-      done++;
-      if (e.data.error) job.reject(Object.assign(Error(e.data.error), { code: e.data.error }));
+    const url=URL.createObjectURL(new Blob([spriteWorkerSource()],{type:'text/javascript'}));
+    try { worker=new Worker(url); } finally { URL.revokeObjectURL?.(url); }
+    worker.onmessage=e=>{
+      const job=pending.get(e.data.id);
+      if(!job){e.data.bitmap?.close?.();return;}
+      pending.delete(e.data.id);clearTimeout(job.timer);job.signal?.removeEventListener('abort',job.cancel);done++;
+      if(job.cancelled){e.data.bitmap?.close?.();}
+      else if(e.data.error)job.reject(Object.assign(Error(e.data.error),{code:e.data.error,url:job.url}));
       else job.resolve(e.data);
+      job.message=null;pump();
     };
-    worker.onerror = () => disableSpriteWorker();
-  } catch { disableSpriteWorker(); }
+    worker.onerror=()=>disableSpriteWorker(Object.assign(Error('Sprite decoder worker failed'),{code:'worker-error'}));
+  } catch(error) { disableSpriteWorker(Object.assign(error,{code:'worker-start'})); }
   return worker;
 }
-
-function call(message, transfer = []) {
-  const w = spriteWorkerAvailable() && spawn();
-  if (!w) return Promise.reject(Error('worker'));
-  return new Promise((resolve, reject) => {
-    const id = ++seq;
-    pending.set(id, { resolve, reject });
-    w.postMessage({ ...message, id }, transfer);
+function pump(){
+  if(!spriteWorkerAvailable())return;
+  const w=spawn();if(!w)return;
+  queue.sort((a,b)=>(b.priority==='essential')-(a.priority==='essential')||a.id-b.id);
+  while(pending.size<MAX_DECODERS&&queue.length){
+    const job=queue.shift();if(job.cancelled)continue;
+    pending.set(job.id,job);
+    try {w.postMessage(job.message,job.transfer);}catch(error){disableSpriteWorker(Object.assign(error,{code:'worker-post'}));return;}
+  }
+}
+function call(message,transfer=[],{signal,timeoutMs=8000,priority='essential'}={}) {
+  if(!spriteWorkerAvailable())return Promise.reject(Object.assign(Error('worker'),{code:'worker'}));
+  return new Promise((resolve,reject)=>{
+    const id=++seq,job={id,url:message.url,message:{...message,id},transfer,resolve,reject,signal,priority};
+    job.cancel=()=>{
+      job.cancelled=true;reject(Object.assign(Error('Sprite decode cancelled'),{code:'aborted',url:job.url}));
+      const at=queue.indexOf(job);if(at>=0){queue.splice(at,1);clearTimeout(job.timer);job.message=null;}
+      // An active decode keeps its slot until completion/deadline. Its late
+      // bitmap is closed instead of resurrecting a cancelled selection.
+    };
+    if(signal?.aborted){job.cancel();return;}
+    signal?.addEventListener('abort',job.cancel,{once:true});
+    job.timer=setTimeout(()=>disableSpriteWorker(Object.assign(Error('Sprite decoder exceeded its deadline'),{code:'worker-timeout',url:job.url})),timeoutMs);
+    queue.push(job);pump();
   });
 }
-
-/**
- * Prepara uma tira no worker.
- * @returns {Promise<{bitmap: ImageBitmap, w: number, h: number, material: boolean}>}
- */
-export function decodeStripOffThread(url, { strength = 0, keyOut = false } = {}) {
-  const absolute = url.startsWith('data:') ? url : new URL(url, document.baseURI).href;
-  return call({ type: 'strip', url: absolute, strength, keyOut }).catch(err => {
-    // Sem WebGL dentro do worker: nada de material fora da thread neste navegador.
-    if (err.code === 'nogl') disableSpriteWorker();
-    throw err;
-  });
+export function promoteSpriteDecode(url) {
+  const absolute=url.startsWith('data:')?url:new URL(url,document.baseURI).href;
+  promoteAsset(absolute);for(const job of queue)if(job.url===absolute)job.priority='essential';pump();
 }
-
-/**
- * Paleta do espelho no worker: busca a tira de novo (vem do cache HTTP), aplica
- * recorte e material e devolve só a versão recolorida. Nada é copiado na thread
- * do jogo; mandar o ImageBitmap decodificado obrigava o navegador a lê-lo da GPU.
- */
-export function decodeAltStripOffThread(url, { strength = 0, keyOut = false, palette, blur }) {
-  const absolute = url.startsWith('data:') ? url : new URL(url, document.baseURI).href;
-  return call({ type: 'strip', url: absolute, strength, keyOut, alt: { palette, blur } });
+async function decode(url,options={}) {
+  if(!spriteWorkerAvailable())throw Object.assign(Error('worker'),{code:'worker'});
+  const absolute=url.startsWith('data:')?url:new URL(url,document.baseURI).href;
+  const {signal,timeoutMs=8000,priority='essential',fetchOptions,...art}=options;
+  const blob=await fetchAssetBlob(absolute,{...fetchOptions,signal,priority});
+  return call({type:'strip',url:absolute,blob,...art},[],{signal,timeoutMs,priority});
+}
+/** Same alpha/key-out/material contract; only transport and scheduling changed. */
+export function decodeStripOffThread(url,{strength=0,keyOut=false,...options}={}) {
+  return decode(url,{strength,keyOut,...options}).catch(error=>{if(error.code==='nogl')disableSpriteWorker(error);throw error;});
+}
+export function decodeAltStripOffThread(url,{strength=0,keyOut=false,palette,blur,...options}={}) {
+  return decode(url,{strength,keyOut,alt:{palette,blur},...options});
 }

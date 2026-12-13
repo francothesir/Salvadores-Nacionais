@@ -19,5 +19,8 @@ try{
  await run('tools/smoke-mobile-arcade.mjs',{MOBILE_ARCADE_BASE_URL:base,MOBILE_ARCADE_FULL_ART:'1',MOBILE_ARCADE_ARTIFACT_DIR:path.join(output,'arcade')});
  await run('tools/smoke-mobile-roster.mjs',{},['--base='+base,'--out='+path.join(output,'roster')]);
  await run('tools/smoke-stage-selection.mjs',{STAGE_MENU_BASE_URL:base,STAGE_MENU_ARTIFACT_DIR:path.join(output,'arenas')});
- console.log('PASS: compact production site, Franco, touch menus and arena selection.');
+ await run('tools/qa-touch-safe-arena.mjs',{},['--base='+base,'--output='+path.join(output,'touch-safe-arena')]);
+ await run('tools/qa-asset-recovery.mjs',{},['--base='+base,'--out='+path.join(output,'asset-recovery')]);
+ await run('tests/browser/belem-sky.test.mjs',{});
+ console.log('PASS: compact production site, full roster, safe touch arena, seamless sky and bounded asset recovery.');
 }finally{server.kill('SIGTERM');}

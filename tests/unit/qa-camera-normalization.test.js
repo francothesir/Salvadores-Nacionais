@@ -4,7 +4,7 @@ import {installGeometryCapture,actorBodyDraws} from '../../tools/validate-author
 
 // Exercise the actual closure serialized into both browser validators. These
 // are canvas-command fixtures, not a claim of browser/gameplay coverage.
-function capture(t,{backing=1,zoom=1,offsetY=0,shake=0,sx=0,sy=0,face=1,layer=false,displaced=0,bodyScale=1}={}){
+function capture(t,{backing=1,zoom=1,offsetY=0,shake=0,sx=0,sy=0,face=1,layer=false,displaced=0,bodyScale=1,viewportWidth=1920}={}){
  const saved={window:globalThis.window,document:globalThis.document,OffscreenCanvas:globalThis.OffscreenCanvas};
  t.after(()=>{for(const [k,v]of Object.entries(saved))if(v===undefined)delete globalThis[k];else globalThis[k]=v;});
  class Context{
@@ -12,9 +12,9 @@ function capture(t,{backing=1,zoom=1,offsetY=0,shake=0,sx=0,sy=0,face=1,layer=fa
   getTransform(){const [a,b,c,d,e,f]=this.matrix;return{a,b,c,d,e,f};}
   drawImage(){}
  }
- const canvas={width:1920*backing,height:1080*backing},game=new Context(canvas);canvas.getContext=()=>game;
+ const canvas={width:viewportWidth*backing,height:1080*backing},game=new Context(canvas);canvas.getContext=()=>game;
  const fighter=x=>({x,y:0,state:'attack',sf:4,face,buf:{cur:{}},res:{},ch:{id:'majis'}});
- const app={cam:680,camera:{zoom,offsetY},frame:4,fx:{shake,parts:[]},st:{f:[fighter(1200),fighter(2200)],events:[],ents:[]}};
+ const app={cam:680,camera:{zoom,offsetY,viewportWidth},frame:4,fx:{shake,parts:[]},st:{f:[fighter(1200),fighter(2200)],events:[],ents:[]}};
  globalThis.window={__app:app,__snDraws:[],__snLayers:new Set()};
  globalThis.document={getElementById:()=>canvas};globalThis.OffscreenCanvas=undefined;
  installGeometryCapture({widths:[768]});
@@ -49,4 +49,11 @@ test('camera normalization does not accept a displaced fighter or erase an incor
 test('unzoomed desktop capture retains its original physical coordinate contract',t=>{
  const row=capture(t);assert.equal(actorBodyDraws(row).length,1);
  assert.deepEqual(row.geometry[0].matrixWorld,[1,0,0,1,520,930]);
+});
+for(const layer of[false,true])test(`separate landscape arena retains physical roots with a non16:9 viewport (${layer?'composited':'direct'})`,t=>{
+ const row=capture(t,{viewportWidth:1366.43,backing:.4,zoom:.68,offsetY:297.6,face:-1,layer});
+ assert.equal(actorBodyDraws(row).length,1);
+ assert.ok(Math.abs(row.geometry[0].root.x-520)<1e-8);
+ assert.ok(Math.abs(row.geometry[0].root.y-930)<1e-8);
+ assert.ok(Math.abs(row.geometry[0].matrixWorld[0]+1)<1e-8);
 });

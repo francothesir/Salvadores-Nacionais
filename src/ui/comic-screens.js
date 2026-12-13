@@ -34,8 +34,9 @@ function versus(c,a){
  (drawStageThumb(c,{stage:encounterStage(a)},786,766,348,196)||drawBelemPresentation(c,'miniatura',786,766,348,196));
  ptext(c,a.mode==='story'&&a.story?storyPlace(a):BOSS_STAGES[encounterStage(a)]?.[0]||'VER-O-PESO / BELÉM',960,972,3,'creamOut','center',360);
  if(a.mode==='story'&&a.story)drawStoryVsTag(c,a);
- const msg=a.vsReady===false?'CARREGANDO OS LUTADORES…':a.mode==='vs2'?'1P  •  FRENTE A FRENTE  •  2P':touchScreen()?'TOQUE PARA COMEÇAR A LUTA':'APERTE START PARA LUTAR';
- if(a.vsReady===false||a.frame%60<42)ptext(c,msg,960,1045,5,a.vsReady===false?'silver':'blue');
+ const failed=a.vsLoad?.phase==='failed';
+ const msg=failed?'NÃO FOI POSSÍVEL PREPARAR A LUTA. START: TENTAR NOVAMENTE':a.vsReady===false?'CARREGANDO OS LUTADORES…':a.mode==='vs2'?'1P  •  FRENTE A FRENTE  •  2P':touchScreen()?'TOQUE PARA COMEÇAR A LUTA':'APERTE START PARA LUTAR';
+ if(a.vsReady===false||a.frame%60<42)ptext(c,msg,960,1045,failed?3:5,failed?'gold':a.vsReady===false?'silver':'blue');
 }
 const touchScreen=()=>typeof document!=='undefined'&&document.documentElement.classList.contains('touch');
 /** Menu de pausa por cima da luta. */

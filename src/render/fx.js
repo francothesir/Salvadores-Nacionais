@@ -552,8 +552,8 @@ export function fxDrawFront(c, fx, st) {
 }
 
 /** Camadas de tela cheia: escurecer no super, clarão, faixa do super, textos grandes. */
-export function fxDrawScreen(c, fx, when) {
-  const W = SYS.VIEW_W;
+export function fxDrawScreen(c, fx, when, options = {}) {
+  const W = options.width || SYS.VIEW_W;
   const H = SYS.VIEW_H;
   if (when === 'under') {
     if (fx.dark > 0) {

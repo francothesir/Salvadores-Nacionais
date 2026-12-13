@@ -1,7 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {readFileSync}from'node:fs';import{createHash}from'node:crypto';import sharp from'sharp';
 import{BELEM_LAYERS,BELEM_OBJECTS,stageFrame,stageLayerWidth}from'../../src/data/belem-stage.js';
-import{loadBelemStage,drawBelemStage,drawBelemGround,belemStageStatus}from'../../src/render/belem-stage.js';
+import{loadBelemStage,expectBelemStage,requestBelemStage,drawBelemStage,drawBelemGround,belemStageStatus}from'../../src/render/belem-stage.js';
+import{drawBelemSkyOverscan}from'../../src/render/belem-sky.js';
 const root=new URL('../../production/stages/belem/',import.meta.url);
 const manifest=()=>JSON.parse(readFileSync(new URL('manifest.json',root)));
 test('Belém has all 36 produced groups, 46 delivered files and intact source hashes',async()=>{
@@ -27,7 +28,7 @@ test('Layer canvases cover the entire camera travel; objects stay behind the fig
 });
 test('Missing essential art retains the procedural stage without any duplicate draw',async()=>{
  const previous=globalThis.Image;
- globalThis.Image=class{async decode(){if(this.src==='missing')throw Error('404');}};
+ globalThis.Image=class{width=1920;height=1080;set src(value){this.url=value;queueMicrotask(()=>value==='missing'?this.onerror?.():this.onload?.());}async decode(){if(this.url==='missing')throw Error('404');}};
  try{const assets=Object.fromEntries(['ceu','horizonte','agua','arquitetura','feira','calcamento'].map(id=>[id,{kind:'layer',url:id==='arquitetura'?'missing':id}]));
   const result=await loadBelemStage({assets,groups:36});assert.equal(result.ready,false);assert.deepEqual(result.errors,['arquitetura']);
   assert.equal(drawBelemStage({drawImage(){assert.fail('must not overlay a partially loaded stage');}},340,0),false);assert.equal(belemStageStatus().loaded,5);
@@ -45,4 +46,31 @@ test('Both bunting rows use four painted supports at the same depth and explicit
  assert.deepEqual(m.objects,BELEM_OBJECTS);assert.equal(m.supplementalGroups.length,1);assert.equal(m.assetGroups.length,36);
  const supports=BELEM_OBJECTS.filter(o=>o.asset==='mastro-bandeirolas');assert.equal(supports.length,4);
  for(const o of BELEM_OBJECTS.filter(o=>o.asset.startsWith('bandeirolas-'))){assert.equal(o.suspension.anchors.length,2);for(const a of o.suspension.anchors){const pole=supports.find(p=>p.id===a.objectId);assert.ok(pole);assert.equal(pole.factor,o.factor);assert.equal(pole.y,826);assert.equal(o.suspension.tolerance,8);}}
+});
+
+test('Belém opaque sky underpaints both reflected joins without extra full-sized canvases',()=>{
+ const calls=[],rects=[],c={save(){},restore(){},translate(){},scale(){},beginPath(){},clip(){},rect(...v){rects.push(v);},getTransform(){return{a:.4,b:0,c:0,d:.4};},drawImage(...v){calls.push(v);}};
+ const image={width:1920,height:1080},view={top:-1400,width:5056};
+ drawBelemSkyOverscan(c,image,1920,1080,view);
+ // Two device pixels on either side of each join, for zoom as low as .4.
+ assert.ok(rects.some(r=>r[1]===view.top&&r[3]>-view.top),'world-y0 joins have opaque sky beneath the cached background');
+ for(const edge of [1920,3840])assert.ok(calls.some(a=>a.length===9&&a[3]===1&&a[5]===edge-5&&a[7]===10),'opaque source edge covers '+edge);
+ assert.equal(calls.filter(a=>a.length===5).length,3,'all three reflected tiles cover the widest aerial viewport');
+ const before=calls.length;drawBelemSkyOverscan(c,image,1920,1080,{top:0,width:1920});assert.equal(calls.length,before,'ground camera does not paint overscan');
+});
+
+test('Belém retries a settled failed load and deduplicates pending/retry requests',async()=>{
+ const previous=globalThis.Image,calls=new Map();let fail=true;
+ globalThis.Image=class{width=1920;height=1080;set src(value){this.url=value;calls.set(value,(calls.get(value)||0)+1);queueMicrotask(()=>fail&&value==='arquitetura'?this.onerror?.():this.onload?.());}async decode(){if(fail&&this.url==='arquitetura')throw Error('temporary404');}};
+ try{
+  let release;const scheduled=new Promise(resolve=>{release=resolve;});expectBelemStage(scheduled);
+  assert.equal(requestBelemStage(),scheduled);assert.equal(requestBelemStage({retry:true}),scheduled);release();await scheduled;
+  const pack={groups:36,assets:Object.fromEntries(['ceu','horizonte','agua','arquitetura','feira','calcamento'].map(id=>[id,{kind:'layer',url:id}]))};
+  const first=loadBelemStage(pack);assert.equal(requestBelemStage(),first);assert.equal(requestBelemStage({retry:true}),first);
+  assert.equal((await first).ready,false);const failedAttempts=calls.get('arquitetura');assert.ok(failedAttempts>=1);
+  fail=false;const next=requestBelemStage();assert.notEqual(next,first);assert.equal(requestBelemStage(),next);assert.equal(requestBelemStage({retry:true}),next);
+  assert.equal((await next).ready,true);assert.equal(calls.get('arquitetura'),failedAttempts+1);
+  assert.equal(requestBelemStage(),next);assert.equal(calls.get('arquitetura'),failedAttempts+1,'ready arena is reused');
+  const forced=requestBelemStage({retry:true});assert.notEqual(forced,next);assert.equal(requestBelemStage({retry:true}),forced);assert.equal((await forced).ready,true);assert.equal(calls.get('arquitetura'),failedAttempts+2);
+ }finally{globalThis.Image=previous;}
 });

@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-13",
+  "base": "58d4b8ab944f41d5a30dc7d67a7de9389f8e3c6b",
+  "scope": [
+    "touch landscape controls outside arena",
+    "Belem aerial sky raster joins",
+    "bounded asset and worker loading with explicit recovery"
+  ],
+  "simulationChanged": false,
+  "approvedMasterAssetsChanged": false,
+  "localUnitTests": {
+    "passed": 1355,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "layoutCases": 17,
+    "recoveryCases": 4,
+    "skyRasterCases": 15,
+    "nativeSkyIntegrationCases": 7,
+    "unexpectedHTTP": 0,
+    "javascriptErrors": 0
+  },
+  "loadingFailuresTested": [
+    "503 then native recovery",
+    "unresponsive worker then native fallback",
+    "persistent essential-image failure then explicit Retry",
+    "cancelled selection cannot reactivate old assets"
+  ],
+  "physicalDevicesCertified": false,
+  "constantFPSCertified": false,
+  "sha256": {
+    ".github/workflows/compact-site.yml": "4f50c4137065f0b111c044afaffdfc7caf4175f1cbf2da66bd99249fce28d1ff",
+    "src/main.js": "65e1e56dea5a23da40ed7ae84a77bb5d6a953e6fe83f4d6de6dbd0204de8c9ee",
+    "src/render/asset-loading.js": "290a0f29d964da443a302f4c564046ae72cf2d5e2657d26b35a4c6618f741275",
+    "src/render/belem-sky.js": "1a1529f7bcbcf4ef1ac1d9f58ebdb3f3cf0e83ad0b19d847975d21b681e63f81",
+    "src/render/belem-stage.js": "d26a365b01d3100887651b24b5b7f1256ee7643542d812e5b25466713acb2ee5",
+    "src/render/comic-ui.js": "a84d0983d26c0e4550273709d4277d8c00139a6e6de82b6a78ae6989578f3d90",
+    "src/render/fight-camera.js": "9025e4f9ab03212022e6e8824629c90a47bf8afea5bf94b846f5012a42d670a9",
+    "src/render/fx.js": "e4130346e632c81baf7d7a133bdbb7f6dd32edf46e503d5d31b7931a411e1a12",
+    "src/render/persistent-image.js": "a3530fe375eba4a8b3d51b98f3db264cc36630517639e022632adf08642ebe16",
+    "src/render/sprite-worker.js": "d4b2ab2aeced268c8bcd50e00147a45bc15d5e2fa2b0fbc9de49e14f87cfa058",
+    "src/render/sprites.js": "911f7f68d0f1329ade910185b90f498921a862de8312d24e711e517131fda3a8",
+    "src/render/stage-packs.js": "0d3a178f5dfa0218de405c790aff7773b76f21e9b17910904dc92c7603f65345",
+    "src/render/stage-posters.js": "387243c7087016582e7c87f6d74c76813c2c68287554bfeb267f84230300eb81",
+    "src/ui/app.js": "8c905bccb53545f045be7bfd33e12db4c1df3f4c9f955932cdc0b585ec1801b1",
+    "src/ui/arcade-skin.css": "4738519e6563e87ec58b6b2e8f159fa1f59866284ad4cac5602a0b042cf68481",
+    "src/ui/comic-screens.js": "6ac6daa73d295519c2ccc6dd70002b3f9caea98f7d8dbfa62fd3b8fa2a398d54",
+    "src/ui/match-loading.js": "9999d2ee1126d9d7ea6c991f0d3f33bb9488c07f982916de665b606f1c1f57d9",
+    "src/ui/touch-layout.js": "857005f49ce9ad45b0e625d198aa186e25d2ca86b1b9fab8bcd9dcfa7a53f969",
+    "src/ui/touch.js": "5959e9d6838b6ebaaeb861ee03dd9903fc2234298818e2b5151839cdfc49b023",
+    "tests/browser/belem-sky.test.mjs": "1c0eb444f9b6303eab787577c359c206f5b8b30ae5875604d2d381d9d4f033d7",
+    "tests/unit/18points-motion-previews.test.js": "05c935961b71d98da254c5028731b933839458fd746f88b3c6d21cabb607635a",
+    "tests/unit/asset-loading.test.js": "1a732cb30d984948d077cbe45dc585e3d5443ad828207e34eaddccaca8e0041f",
+    "tests/unit/belem-stage.test.js": "12ac6bc52b606b77776315dc8fc35ad5f4fc5dbca6a0157ce33bb2beec3cd50f",
+    "tests/unit/match-loading.test.js": "499d37304512c98cc0ce6d3be554dc1936cbcd0a0dc6d017dbf0340eafbd897d",
+    "tests/unit/persistent-image-deadline.test.js": "a16614d954f9e7f7bb079174579c5b7cae096acd6bae2e4f0c87cb0682f89735",
+    "tests/unit/published-landscape-layout.test.js": "c95ec5d535beb192b9a48701cc6ea6f64059a5b8b82d4de8ccfce60b311f8dda",
+    "tests/unit/qa-camera-normalization.test.js": "41722f71032336693a13c173dc524d2a5ea5fa18c7b76767539f7f3a4d328ec8",
+    "tests/unit/revision-stability.test.js": "01e4f0fed0f46b414d471d1edc1cd11d4e8d261c7abaec6ebc97471b186e041d",
+    "tests/unit/sprite-loading-recovery.test.js": "f85b340923a3b4c045d2dc30637a1c1c2ecf845923275a4a0216ef439aca33c0",
+    "tests/unit/sprite-worker-loading.test.js": "895289550b09f2f556a51d28b3a0a897c20bef8322b94eb928f8b738b9d5e63b",
+    "tests/unit/stage-request-retry.test.js": "61c67c4c258c621da0bb8305854f9cd81cd503c376bc6b1171485045a54ba6ac",
+    "tools/qa-asset-recovery.mjs": "a9fbef469157059ed966776034289d68a8930104e67e4a7743d94f77a976f1e1",
+    "tools/qa-touch-safe-arena.mjs": "d36b53f03a93a542d5cd5f060c6e5bd69960f38a2279d0994b21d446c03557b6",
+    "tools/smoke-compact-site.mjs": "f143c6aa5d3aacbd30697ea43c85f7e372463d327ee0e31b7a959c17ca06b757",
+    "tools/validate-authored-attacks-browser.mjs": "4a4a9b6b18b92f1e72451a2c4fd27b2386cdb17d4e27e233d7392dc1dcf159fe"
+  }
+}

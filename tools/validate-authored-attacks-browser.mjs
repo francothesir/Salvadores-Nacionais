@@ -474,7 +474,7 @@ export function installGeometryCapture({ widths }) {
     const a = window.__app, st = a.st, f = st.f[0], o = st.f[1];
     const transform = (m, x, y) => ({ x: m[0] * x + m[2] * y + m[4], y: m[1] * x + m[3] * y + m[5] });
     const multiply=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
-    const viewScale={x:game.canvas.width/1920,y:game.canvas.height/1080};
+    const viewScale={x:game.canvas.width/(a.camera?.viewportWidth||1920),y:game.canvas.height/1080};
     if(!(viewScale.x>0&&viewScale.y>0))throw Error('Invalid captured canvas backing dimensions');
     const cameraView={zoom:a.camera?.zoom??1,offsetY:a.camera?.offsetY??0};
     if(!(cameraView.zoom>0&&Number.isFinite(cameraView.offsetY)))throw Error('Invalid captured camera transform');

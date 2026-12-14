@@ -209,8 +209,8 @@ function call(message,transfer=[],{signal,timeoutMs=8000,priority='essential'}={
   });
 }
 export function promoteSpriteDecode(url) {
-  const absolute=url.startsWith('data:')?url:new URL(url,document.baseURI).href;
-  promoteAsset(absolute);for(const job of queue)if(job.url===absolute)job.priority='essential';pump();
+  const data=url.startsWith('data:'),absolute=data?url:new URL(url,document.baseURI).href;
+  promoteAsset(absolute,{normalized:!data});for(const job of queue)if(job.url===absolute)job.priority='essential';pump();
 }
 async function decode(url,options={}) {
   if(!spriteWorkerAvailable())throw Object.assign(Error('worker'),{code:'worker'});

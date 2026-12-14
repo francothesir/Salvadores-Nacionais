@@ -5,6 +5,7 @@ export class AssetLoadError extends Error {
 export const assetErrorInfo = error => error ? {message:error.message,code:error.code||'asset-error',url:error.url,status:error.status,attempts:error.attempts} : null;
 const problem=(url,code,message,extra={})=>new AssetLoadError(message,{url,code,...extra});
 const aborted=(url,signal)=>signal?.reason instanceof AssetLoadError?signal.reason:problem(url,'aborted',signal?.reason?.message||'Asset request cancelled',{retryable:false,cause:signal?.reason});
+const urlKey=(url,base)=>{try{return new URL(url,base).href;}catch{return url;}};
 
 export function createAssetLoader({maxConcurrent=6,fetchImpl=(...args)=>globalThis.fetch(...args),imageFactory=()=>new globalThis.Image()}={}) {
   let active=0,backgroundActive=0,sequence=0;const queue=[],history=[];
@@ -24,7 +25,8 @@ export function createAssetLoader({maxConcurrent=6,fetchImpl=(...args)=>globalTh
   }
   function schedule(url,start,signal,priority){return new Promise((resolve,reject)=>{
     if(signal?.aborted){reject(aborted(url,signal));return;}
-    const job={url,start,signal,priority:priority==='background'?0:1,order:++sequence,resolve,reject};
+    const keyBase=globalThis.document?.baseURI;
+    const job={url,key:urlKey(url,keyBase),keyBase,start,signal,priority:priority==='background'?0:1,order:++sequence,resolve,reject};
     job.cancel=()=>{const at=queue.indexOf(job);if(at>=0){queue.splice(at,1);reject(aborted(url,signal));}};
     signal?.addEventListener('abort',job.cancel,{once:true});queue.push(job);pump();
   });}
@@ -92,12 +94,21 @@ export function createAssetLoader({maxConcurrent=6,fetchImpl=(...args)=>globalTh
     }),options);
   }
   return {fetchBytes:(url,options)=>fetchData(url,'arrayBuffer',options),fetchBlob:(url,options)=>fetchData(url,'blob',options),loadImage,
-    promote(url){const key=value=>{try{return new URL(value,globalThis.document?.baseURI).href;}catch{return value;}};for(const job of queue)if(key(job.url)===key(url))job.priority=1;pump();},
+    promote(url,{normalized=false}={}){
+      const base=globalThis.document?.baseURI,target=normalized?url:urlKey(url,base);
+      for(const job of queue){
+        // Keep only queue-owned keys. A changed <base> retains the previous
+        // resolution semantics without reparsing every URL on every frame.
+        if(job.keyBase!==base){job.key=urlKey(job.url,base);job.keyBase=base;}
+        if(job.key===target)job.priority=1;
+      }
+      pump();
+    },
     status:()=>({active,queued:queue.length,maxConcurrent,history:history.map(e=>({...e}))})};
 }
 const shared=createAssetLoader();
 export const fetchAssetBytes=(url,options)=>shared.fetchBytes(url,options);
 export const fetchAssetBlob=(url,options)=>shared.fetchBlob(url,options);
 export const loadAssetImage=(url,options)=>shared.loadImage(url,options);
-export const promoteAsset=url=>shared.promote(url);
+export const promoteAsset=(url,options)=>shared.promote(url,options);
 export const assetLoadStatus=()=>shared.status();

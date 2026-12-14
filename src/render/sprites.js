@@ -86,7 +86,7 @@ function loadStrip(s,priority=demandPriority(s)) {
     s.warmError=s.lastError;s.failed=false;s.demandRetried=true;
   }
   if(s.failed)return Promise.resolve();
-  if(s.loading){if(priority==='essential'){if(s.loadJob)s.loadJob.priority='essential';promoteAsset(s.url);if(spriteWorkerAvailable())promoteSpriteDecode(s.url);}return s.loading;}
+  if(s.loading){if(priority==='essential'){if(s.loadJob)s.loadJob.priority='essential';if(spriteWorkerAvailable())promoteSpriteDecode(s.url);else promoteAsset(s.url);}return s.loading;}
   s.used=++access;const job=lifecycle(s);job.priority=priority;s.loadJob=job;
   const task=spriteWorkerAvailable()?loadStripOffThread(s,job,priority):loadStripOnMainThread(s,job);
   const loading=task.finally(()=>{if(s.loading===loading){s.loading=null;s.loadJob=null;}});
@@ -131,7 +131,7 @@ function cacheFiles(urls,id) {
 }
 function loadPoster(s,priority='background') {
   if(s.inactive||!s.posterUrl||s.posterCv||s.posterFailed)return Promise.resolve();
-  if(s.posterLoading){if(priority==='essential'){if(s.posterJob)s.posterJob.priority=priority;promoteAsset(s.posterUrl);if(spriteWorkerAvailable())promoteSpriteDecode(s.posterUrl);}return s.posterLoading;}
+  if(s.posterLoading){if(priority==='essential'){if(s.posterJob)s.posterJob.priority=priority;if(spriteWorkerAvailable())promoteSpriteDecode(s.posterUrl);else promoteAsset(s.posterUrl);}return s.posterLoading;}
   const job=lifecycle(s);job.priority=priority;s.posterJob=job;
   const accept=(cv,w,h)=>{
     if(!current(s,job)){closeBitmap(cv);return;}

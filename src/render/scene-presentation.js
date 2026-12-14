@@ -9,9 +9,12 @@ const LIGHTS = {
   washington: { rim: 'rgba(255,242,203,.35)', brightness: 1.015 },
   belem: { rim: 'rgba(252,216,166,.35)', brightness: 1.015 },
 };
-export const arenaLighting = (id, reducedEffects = false) => {
+export const arenaLighting = id => {
   const light = LIGHTS[id] || LIGHTS.belem;
-  return { ...light, filter: (reducedEffects ? '' : `drop-shadow(0px -1px 2px ${light.rim}) `) + `brightness(${light.brightness})` };
+  // A per-draw drop-shadow forces dense sprite atlases through an expensive
+  // filtered surface in Chromium. Keep the arena exposure; ground shadows,
+  // authored shading and the alternate-player halo are rendered separately.
+  return { ...light, filter: `brightness(${light.brightness})` };
 };
 
 export function fighterShadow(f, presentation) {

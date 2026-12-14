@@ -22,6 +22,7 @@ const REG = {}; // id do personagem → { nome da tira → { cv, n, size } }
 const LIMITS = {};
 const GROUPS = {};
 const VISIBLE = {}; // native body actually painted while its requested replacement may still be pending
+const PREVIEW_VISIBLE = {}; // alternate preview last painted; P1's normal pose cannot replace this owner
 const DEMANDED = {}; // latest visible/requested strip per facing pack; bounded by the existing cache budget
 let access = 0;
 
@@ -75,6 +76,7 @@ function cancelStrip(s) {
   if(DEMANDED[s.id]===s)delete DEMANDED[s.id];
   s.controller?.abort();s.generation=(s.generation||0)+1;
   s.loading=s.posterLoading=null;s.loadJob=null;s.prefetched=false;
+  s.posterJob=null;clearPosterPalette(s);
 }
 function loadStrip(s,priority=demandPriority(s)) {
   if(s.inactive || s.cv)return Promise.resolve();
@@ -129,28 +131,83 @@ function cacheFiles(urls,id) {
 }
 function loadPoster(s,priority='background') {
   if(s.inactive||!s.posterUrl||s.posterCv||s.posterFailed)return Promise.resolve();
-  if(s.posterLoading){if(priority==='essential')promoteAsset(s.posterUrl);return s.posterLoading;}
-  const job=lifecycle(s);
-  const loading=loadAssetImage(s.posterUrl,{signal:job.signal,priority,onLoad:img=>{
+  if(s.posterLoading){if(priority==='essential'){if(s.posterJob)s.posterJob.priority=priority;promoteAsset(s.posterUrl);if(spriteWorkerAvailable())promoteSpriteDecode(s.posterUrl);}return s.posterLoading;}
+  const job=lifecycle(s);job.priority=priority;s.posterJob=job;
+  const accept=(cv,w,h)=>{
+    if(!current(s,job)){closeBitmap(cv);return;}
+    clearPosterPalette(s);s.posterCv=cv;s.posterSize=h;
+    s.posterFrames=Math.max(1,Math.round(w/h));s.posterError=null;
+  };
+  const onMain=()=>loadAssetImage(s.posterUrl,{signal:job.signal,priority:job.priority,onLoad:img=>{
     if(!current(s,job))return;
-    s.posterLoading=null;
-    s.posterCv=s.material===false?img:applyFighterMaterial(img,s.id);
-    s.posterSize=img.naturalHeight||img.height;
-    s.posterFrames=Math.max(1,Math.round((img.naturalWidth||img.width)/s.posterSize));s.posterState=null;s.posterError=null;
-  }}).catch(error=>{if(current(s,job)){s.posterFailed=true;s.posterError=assetErrorInfo(error);}})
-    .finally(()=>{if(s.posterLoading===loading)s.posterLoading=null;});
+    accept(s.material===false?img:applyFighterMaterial(img,s.id),img.naturalWidth||img.width,img.naturalHeight||img.height);
+  }});
+  // Previews are painted during cache misses too. Their material must follow
+  // the native atlas through the worker, rather than initialize WebGL in a fight.
+  const task=spriteWorkerAvailable()?decodeStripOffThread(s.posterUrl,{strength:s.material===false?0:materialStrength(s.id),keyOut:false,signal:job.signal,priority,getPriority:()=>job.priority})
+    .then(r=>{if(r.material)noteMaterialOffThread();accept(r.bitmap,r.w,r.h);},error=>{
+      if(!current(s,job))return;s.posterWorkerError=assetErrorInfo(error);return onMain();
+    }):onMain();
+  const loading=task.catch(error=>{if(current(s,job)){s.posterFailed=true;s.posterError=assetErrorInfo(error);}})
+    .finally(()=>{if(s.posterLoading===loading){s.posterLoading=null;s.posterJob=null;}});
   s.posterLoading=loading;return loading;
 }
 
+function clearPosterPalette(s) {
+  const p=s.posterState;if(!p)return;
+  p.inactive=true;p.controller?.abort();
+  if(p.cvAlt!==p.cv)closeBitmap(p.cvAlt);
+  s.posterState=null;
+  if(PREVIEW_VISIBLE[s.id]===s)delete PREVIEW_VISIBLE[s.id];
+}
+function prunePosterPalettes(keep) {
+  // Candidate palettes can finish while their episode still draws legacy art.
+  // Count the new state before its worker job starts, as well as decoded/pending
+  // states, so those candidates obey the same budget as actually painted ones.
+  const palettes=Object.values(REG[keep.id]).filter(s=>s.posterState&&(s===keep||s.posterState.cvAlt||s.posterState.loading));
+  const older=palettes.filter(s=>s!==keep&&s.name!=='parado'&&PREVIEW_VISIBLE[keep.id]!==s).sort((a,b)=>a.posterState.used-b.posterState.used);
+  let count=palettes.length;while(count>4&&older.length){clearPosterPalette(older.shift());count--;}
+}
+function posterPalette(s,priority='background') {
+  if(!s.posterCv)return null;
+  const p=s.posterState??={cv:s.posterCv,id:s.id,size:s.posterSize||s.size};
+  p.used=++access;
+  prunePosterPalettes(s);
+  if(p.cvAlt)return p.cvAlt;
+  if(!spriteWorkerAvailable()||p.onMain)return altCanvas(p);
+  if(!p.loading){
+    const job=lifecycle(p);
+    p.loading=decodeAltStripOffThread(s.posterUrl,{strength:s.material===false?0:materialStrength(s.id),keyOut:false,palette:paletteFor(s.id),blur:Math.round(p.size/36),signal:job.signal,priority})
+      .then(r=>{if(current(p,job)&&s.posterState===p){p.cvAlt=r.bitmap;p.cvAltOf=p.cv;}else closeBitmap(r.bitmap);},()=>{if(current(p,job))p.onMain=true;})
+      .finally(()=>{p.loading=null;});
+  }else if(priority==='essential')promoteSpriteDecode(s.posterUrl);
+  return null;
+}
 function posterSource(s, alt) {
   if (!alt) return s.posterCv;
-  s.posterState ??= { cv: s.posterCv, id: s.id, size: s.posterSize || s.size };
-  s.posterState.used = ++access;
-  const output = altCanvas(s.posterState);
-  const older = Object.values(REG[s.id]).filter(p => p !== s && p.posterState?.cvAlt)
-    .sort((a,b) => a.posterState.used - b.posterState.used);
-  while (older.length > 3) older.shift().posterState = null;
-  return output;
+  return posterPalette(s);
+}
+
+/** The first mirrored pose is ready before VS releases the fight. Subsequent
+ * action previews use the same async palette path and retain the last pose. */
+export async function prepareAlternatePreviews(ids) {
+  const strips=[...new Set(ids)].map(id=>REG[id]?.parado).filter(s=>s&&!s.inactive);
+  if(!strips.length)return true;
+  const jobs=strips.map(async s=>{
+    if(s.posterUrl){
+      await loadPoster(s,'essential');posterPalette(s,'essential');
+      await s.posterState?.loading;
+      if(posterPalette(s,'essential'))return true;
+    }
+    await loadStrip(s,'essential');if(!s.cv)return false;
+    altSource(s,'essential');await s.altLoading;
+    return !!altSource(s,'essential');
+  });
+  // The same eligible legacy/HD alternatives as fighterSpriteReadiness: one
+  // correctly coloured source is enough; optional HD must not block a match.
+  return Promise.any(jobs.map(job=>job.then(ready=>{
+    if(!ready)throw Error('Alternate idle unavailable');return true;
+  }))).catch(()=>false);
 }
 
 /** Remove o fundo liso de uma tira: apaga, a partir das bordas, a cor do canto. */
@@ -183,20 +240,34 @@ export function recolorAlt(px, id = '') {
  * Tira com a paleta do espelho. Bitmaps do worker são recoloridos no worker:
  * até ficar pronta, devolve null e quem desenha repete o último quadro.
  */
-function altSource(s) {
+function altSource(s,priority='background') {
   if (s.cvAlt && s.cvAltOf === s.cv) return s.cvAlt;
   if (!altOffThread(s)) return altCanvas(s);
   if (s.altFor !== s.cv) {
     const of = s.altFor = s.cv;
+    const job=lifecycle(s);
     const strength = s.material === false ? 0 : materialStrength(s.id);
-    decodeAltStripOffThread(s.url, { strength, keyOut: !s.trueAlpha, palette: paletteFor(s.id), blur: Math.round(s.size / 36), signal:lifecycle(s).signal, priority:'background' }).then(r => {
-      if (s.cv === of) { if (s.cvAlt !== s.cv) closeBitmap(s.cvAlt); s.cvAlt = r.bitmap; s.cvAltOf = of; }
+    s.altLoading=decodeAltStripOffThread(s.url, { strength, keyOut: !s.trueAlpha, palette: paletteFor(s.id), blur: Math.round(s.size / 36), signal:job.signal, priority }).then(r => {
+      if (current(s,job)&&s.cv === of) { if (s.cvAlt !== s.cv) closeBitmap(s.cvAlt); s.cvAlt = r.bitmap; s.cvAltOf = of; }
       else closeBitmap(r.bitmap);
-    }, () => { s.altOnMainThread = true; }).finally(() => { if (s.altFor === of) s.altFor = null; });
+    }, () => { if(current(s,job))s.altOnMainThread = true; }).finally(() => { if (s.altFor === of){s.altFor = null;s.altLoading=null;} });
   }
   return null;
 }
-const altOffThread = s => !s.altOnMainThread && typeof ImageBitmap !== 'undefined' && s.cv instanceof ImageBitmap && spriteWorkerAvailable();
+const altOffThread = s => !s.altOnMainThread && !!s.url && spriteWorkerAvailable();
+
+// A normal bitmap alone cannot make an alternate costume eligible. Request its
+// colour work while the selector keeps the available source for this episode.
+function stripDrawable(s, alt) {
+  if (!s) return false;
+  if (!alt) return !!(s.cv || s.posterCv);
+  if (s.cv && (!altOffThread(s) || altSource(s))) return true;
+  if (s.posterCv) {
+    if (!spriteWorkerAvailable() || s.posterState?.onMain) return true;
+    return !!posterPalette(s);
+  }
+  return false;
+}
 
 function altCanvas(s) {
   if (s.cvAlt && s.cvAltOf === s.cv) return s.cvAlt;
@@ -283,6 +354,7 @@ export function prepareSprites(ids, names = ['parado', 'andar', 'golpe-5L', 'def
       s.inactive=inactive;
       if (s.inactive) {
         releaseDecoded(s);
+        closeBitmap(s.posterCv);
         s.posterCv = s.posterState = null;
       }
     }
@@ -294,6 +366,7 @@ export function prepareSprites(ids, names = ['parado', 'andar', 'golpe-5L', 'def
     if (!set || (!activate&&Object.values(set).every(s=>s.inactive))) continue;
     for(const s of Object.values(set)){
       if(retry)cancelStrip(s);
+      if(retry)s.altOnMainThread=false;
       s.inactive=false;s.failed=false;s.posterFailed=false;s.failurePriority=null;s.demandRetried=false;
     }
     // Essential bodies/previews enqueue before any compressed cache warmup.
@@ -524,7 +597,7 @@ export function drawSprite(c, f, frame, presentation) {
   const exact = candidate && REG[candidate.item.pack]?.[candidate.animation.name];
   // Request only the exact approved strip. Its loader never borrows another move.
   if(exact){demandStrip(exact);if(!exact.cv)void loadStrip(exact);}
-  const selected = selectAuthoredAction(f, candidate, !!(exact?.cv || exact?.posterCv));
+  const selected = selectAuthoredAction(f, candidate, stripDrawable(exact, f.alt));
   if (selected?.item.timeline?.endPosture === 'crouch') {
     const crouch = REG[spriteSetId(f)]?.agachar;
     if (crouch && !crouch.cv && !crouch.failed) void loadStrip(crouch);
@@ -538,7 +611,7 @@ export function drawSprite(c, f, frame, presentation) {
     const strip = valid && REG[item.pack]?.[name];
     if(strip){demandStrip(strip);if(!strip.cv)void loadStrip(strip);}
     const candidate = valid ? { item, animation: { name } } : null;
-    const chosen = selectExclusiveAction(f, candidate, !!(strip?.cv || strip?.posterCv));
+    const chosen = selectExclusiveAction(f, candidate, stripDrawable(strip, f.alt));
     exclusive = chosen?.item;
   }
   const set = REG[exclusive?.pack || spriteSetId(f)];
@@ -620,6 +693,7 @@ export function drawSprite(c, f, frame, presentation) {
   if (f.face < 0 && f.ch.spriteFacingPacks?.left) c.scale(-1, 1);
   const sourceCell = pick.poster ? s.posterSize || s.size : s.size;
   c.drawImage(source, denseAlt ? 0 : i * sourceCell, 0, sourceCell, sourceCell, -size * FOOT.x, -size * FOOT.y, size, size);
+  if(f.alt){if(pick.poster)PREVIEW_VISIBLE[s.id]=s;else delete PREVIEW_VISIBLE[s.id];}
   VISIBLE[s.id]=s;
   PRESENTATION.set(owner, { pack: s.id, action: s.name, index: i, preview: !!pick.poster,
     requested: a.name, state: f.state, sf: f.sf, face: f.face, cell: sourceCell,gripPhase:presentation?.phase });

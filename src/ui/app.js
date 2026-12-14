@@ -23,7 +23,7 @@ import { HEROES, BOSSES, ALL } from '../data/characters/index.js';
 import { createMatch, step, resetTraining, BAN_LABEL } from '../core/match.js';
 import { createBrain, aiInput } from '../core/ai.js';
 import { EMPTY_INPUT } from '../core/input.js';
-import { drawEffect, prepareSprites, spritePacksFor, hasSprites, spriteSetId, warmSprites, fighterSpriteReadiness } from '../render/sprites.js';
+import { drawEffect, prepareSprites, prepareAlternatePreviews, spritePacksFor, hasSprites, spriteSetId, warmSprites, fighterSpriteReadiness } from '../render/sprites.js';
 import { laranjaoClone, drawLaranjaoStatus, drawLaranjaoHeadline, drawLaranjaoBanish } from '../render/laranjao-art.js';
 import { drawFighter, drawBoxes } from '../render/mannequin.js';
 import { drawLivePhone, drawBanStamp, drawAnkleZone, drawFired, drawWings } from '../render/boss-art.js';
@@ -170,6 +170,8 @@ export function createApp(canvas, devices, opts = {}) {
     app.vsLoad = { phase: 'loading', degraded: false, errors: [] };
     app.screen = 'vs';
     const ids = [HEROES[app.hero], app.foe].flatMap(spritePacksFor);
+    const mirrored=HEROES[app.hero]?.id===app.foe?.id;
+    let paletteReady=!mirrored;
     const token = app.vsToken = (app.vsToken || 0) + 1;
     // A arena pintada baixa e é pré-montada durante a tela de versus, não no meio da luta.
     setTimeout(warmAudio, 0);
@@ -182,12 +184,16 @@ export function createApp(canvas, devices, opts = {}) {
     ]);
     app.vsLoading = createMatchLoading({
       graceMs: 5000,
-      tasks: [() => loadingArena, () => prepareSprites(ids, undefined, { retry }).then(effects)],
+      tasks: [() => loadingArena, () => {
+        const bodies=prepareSprites(ids, undefined, { retry });
+        const palette=mirrored?prepareAlternatePreviews(fighterSpriteReadiness(app.foe,-1).packs.map(p=>p.id)).then(ready=>{paletteReady=ready;}):Promise.resolve();
+        return Promise.all([bodies,palette]).then(effects);
+      }],
       canStart() {
         const fighters = opts.requireSprites ? [fighterSpriteReadiness(HEROES[app.hero], 1), fighterSpriteReadiness(app.foe, -1)] : [];
         const stage = stageId === 'belem' ? belemStageStatus() : stageArtStatus(stageId);
         const painted = stage.ready || stagePosterStatus(stageId).ready || !opts.requireStageArt;
-        return { ready: painted && fighters.every(f => f.ready),
+        return { ready: painted && paletteReady && fighters.every(f => f.ready),
           degraded: !stage.ready || fighters.some(f => f.degraded), stage: stageId,
           fighters, missing: fighters.map((f, i) => f.ready ? null : i).filter(i => i !== null) };
       },

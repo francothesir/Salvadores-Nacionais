@@ -91,11 +91,13 @@ export function createDevices(target = window) {
  * Chame uma vez por quadro de tela.
  */
 export function pollPad(d) {
+  d.padPolled = true;
   const list = typeof navigator !== 'undefined' && navigator.getGamepads ? [...navigator.getGamepads()].filter((x) => x && x.connected) : [];
   const first = list[0] || null;
   const name = first ? first.id : null;
   const seen = new Set();
   for (const p of list) {
+    (d.padIdentities ||= {})[p.index] = p.id;
     seen.add(p.index);
     if (!d.pads[p.index]) {
       d.pads[p.index] = { id: p.id, now: {}, prev: {}, pressed: {}, raw: [] };
@@ -104,6 +106,7 @@ export function pollPad(d) {
   }
   for (const idx of Object.keys(d.pads)) {
     if (!seen.has(+idx)) {
+      (d.lostPads ||= []).push({ index: +idx, id: d.pads[idx].id });
       delete d.pads[idx];
       d.notice = { text: `CONTROLE ${+idx + 1} DESCONECTADO`, t: 180 };
     }

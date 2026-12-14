@@ -14,6 +14,8 @@ import { createMenuAccess } from './menu-access.js';
 import { createPlaytestRecorder } from './playtest-recorder.js';
 import { createFrameBudget } from './frame-budget.js';
 import { loadPreferences, savePreferences } from './preferences.js';
+import { storageStatus } from './storage.js';
+import { syncControllerRecovery, controllerRecoveryMessage } from './controller-recovery.js';
 import { LESSONS, createLesson, advanceLesson, skipLesson, lessonPrompt, TOUCH_LESSON_KEYS } from './lessons.js';
 import { HERO_ENDINGS, CHAPTERS, ENDING_PANELS, bossTactic } from '../data/story.js';
 import { SYS } from '../data/system.js';
@@ -437,6 +439,7 @@ export function createApp(canvas, devices, opts = {}) {
 
   /** Um passo lógico (1/60 s). */
   function tick() {
+    syncControllerRecovery(app, devices);
     if (app.screen !== 'fight' || app.paused || app.st?.phase !== 'fight') clearCombatInput(devices);
     if (app.uiBlocked) { takePressed(devices); clearPressed(devices); return; }
     app.frame++;
@@ -625,7 +628,8 @@ export function createApp(canvas, devices, opts = {}) {
       if (app.paused) {
         // START nas telas internas da pausa volta direto para a luta; na lista da pausa ele
         // confirma a opção marcada (como em todos os menus), e a pausa abre em CONTINUAR.
-        if (pr.start && app.sub) { if (!app.systemPaused) app.paused = false; app.sub = null; return; }
+        const canResume = !app.systemPaused && !app.missingControllers?.length;
+        if (pr.start && app.sub) { if (canResume) app.paused = false; app.sub = null; return; }
         if (app.sub === 'moves') {
           if (ok || back) app.sub = null;
         } else if (app.sub === 'controls') {
@@ -640,10 +644,10 @@ export function createApp(canvas, devices, opts = {}) {
           else if (ok) app.sub = null;
         } else {
           nav('pcur', PAUSE.length);
-          if (back) app.paused = app.systemPaused;
+          if (back) app.paused = !canResume;
           else if (ok) {
             const item = PAUSE[app.pcur];
-            if (item === 'CONTINUAR') { if (!app.systemPaused) app.paused = false; }
+            if (item === 'CONTINUAR') { if (canResume) app.paused = false; }
             else if (item === 'LISTA DE COMBOS') {
               app.sub = 'combos';
               app.ccur = 0;
@@ -653,7 +657,7 @@ export function createApp(canvas, devices, opts = {}) {
               app.kcur = 0;
               app.remap = 0;
             } else if (item === 'SOM') toggleSound();
-            else if (item === 'REINICIAR LUTA') { if (!app.systemPaused) startFight(); }
+            else if (item === 'REINICIAR LUTA') { if (canResume) startFight(); }
             else { app.screen = 'title'; app.paused = false; app.sub = null; }
           }
         }
@@ -1038,7 +1042,8 @@ export function createApp(canvas, devices, opts = {}) {
   }
 
   function drawNotice() {
-    const n = devices.notice;
+    const warning = !storageStatus().persistent && app.screen !== 'fight';
+    const n = devices.notice?.t > 0 ? devices.notice : warning ? {text:'PROGRESSO SÓ NESTA ABA · SALVAMENTO INDISPONÍVEL',t:60} : null;
     if (!n || n.t <= 0) return;
     n.t--;
     c.globalAlpha = Math.min(1, n.t / 30);
@@ -1047,7 +1052,7 @@ export function createApp(canvas, devices, opts = {}) {
     c.globalAlpha = 1;
   }
 
-  const bossHint = () => bossTactic(app.foe?.id, glyphs(devices), document.documentElement.classList.contains('touch'));
+  const bossHint = () => controllerRecoveryMessage(app) || bossTactic(app.foe?.id, glyphs(devices), document.documentElement.classList.contains('touch'));
 
   function syncAccessibleMenus() {
     const items = [], add = (id, label, x, y, w, h, activate, selected = false, focus) => items.push({ id, label, x, y, w, h, activate, selected, focus });
@@ -1185,7 +1190,8 @@ export function createApp(canvas, devices, opts = {}) {
         item.label += ` · ${app.remap && app.kcur === i ? 'Aperte o botão novo…' : devices.padName ? pad || '—' : g[key] || key}`;
       }
     }
-    if (app.systemPaused && app.screen === 'fight') for (const item of items) {
+    if (!storageStatus().persistent) description += ' Progresso somente nesta aba: não foi possível salvar no navegador.';
+    if ((app.systemPaused || app.missingControllers?.length) && app.screen === 'fight') for (const item of items) {
       if (['pause-0', 'pause-5'].includes(item.id) || item.id.startsWith('combo-') || item.id.startsWith('demo-')) item.disabled = true;
     }
     return syncMenu(title, description, items, { endingPanel, screen: app.screen, sub: app.sub, selectionTheme: app.mode !== 'story' && ['select', 'selectFoe'].includes(app.screen) ? 'retro' : '', preview, opponent: app.screen === 'vs' ? app.foe : app.screen === 'select2' ? HEROES[app.hero2] : null, chapter: app.story?.chapter, details,

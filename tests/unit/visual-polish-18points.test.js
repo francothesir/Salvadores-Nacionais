@@ -48,6 +48,10 @@ test('step cadence slows24% under Tremor and stops at an actual wall',()=>{
   for(let i=0;i<10;i++){step(s,{x:1},{});const t=locomotionClock(s.f[0]);if(i>1)assert.equal(t,last);last=t;}
  }assert.ok(Math.abs(samples[1]/samples[0]-.76)<1e-6);
 });
-test('body compression adds weight without extending recovery',()=>{
- const s=createMatch({chars:[HEROES[0],HEROES[1]],training:true}),f=s.f[0];f.state='prejump';f.sf=3;assert.ok(bodyCompression(f).y<1);f.state='land';f.sf=0;f.landFrames=3;const before=JSON.stringify(f);assert.ok(bodyCompression(f).y<1);assert.equal(JSON.stringify(f),before);f.sf=3;assert.equal(bodyCompression(f).y,1);
+test('all fighters preserve body proportions through jump anticipation and landing',()=>{
+ for(const ch of [...HEROES,...BOSSES])for(const state of ['prejump','land','idle','crouch','attack'])for(const sf of [0,1,3,12]){
+  const f={ch,state,sf,landFrames:3},before=JSON.stringify(f);
+  assert.deepEqual(bodyCompression(f),{x:1,y:1},ch.id+' '+state);
+  assert.equal(JSON.stringify(f),before);
+ }
 });

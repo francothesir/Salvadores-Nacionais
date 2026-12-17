@@ -50,6 +50,20 @@ export async function loadStageArt(all, { prepare = false, isCurrent = () => tru
       } catch { errors.push(key); }
     }));
     if (!(essential.length && essential.every(key => images.has(key)))) return;
+    // Blend a painted upper edge into its sky once, including the unbaked path.
+    // Both layers then meet continuously when the camera reveals negative Y.
+    if (canPrepare()) for (const layer of pack.layers) {
+      const image = images.get(layer.asset);
+      if (!image || !(layer.fadeTop > 0)) continue;
+      const canvas = makeCanvas(image.width, image.height), g = canvas.getContext('2d');
+      g.drawImage(image, 0, 0);
+      const height = Math.min(image.height, layer.fadeTop * image.height / (layer.height || image.height));
+      const fade = g.createLinearGradient(0, 0, 0, height);
+      fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,1)');
+      g.globalCompositeOperation = 'destination-in'; g.fillStyle = fade;
+      g.fillRect(0, 0, image.width, image.height);
+      images.set(layer.asset, canvas);
+    }
     const item = { pack, images, errors, loaded: images.size, fast: null };
     // No navegador, pré-monta o cenário uma vez; a luta desenha poucas camadas prontas.
     if (prepare && canPrepare()) {

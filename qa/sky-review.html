@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#14212b}canvas{width:100vw;display:block}</style><canvas width="1920" height="1080"></canvas><script type="module">
+import {loadStageArt,drawStageArt} from '../src/render/stage-packs.js';
+window.renderReview=async({fade=true,prepare=true,zoom=.4,x=-800}={})=>{
+ const pack=await(await fetch('../production/stages/rio/manifest.json')).json();
+ for(const asset of Object.values(pack.assets))asset.url=new URL('../production/stages/rio/'+asset.path,location.href).href;
+ if(!fade)for(const layer of pack.layers)delete layer.fadeTop;
+ await loadStageArt({rio:pack},{prepare});
+ const c=document.querySelector('canvas').getContext('2d'),offset=930*(1-zoom),view={width:1920/zoom,top:-offset/zoom,bottom:(1080-offset)/zoom};
+ c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,1920,1080);c.setTransform(zoom,0,0,zoom,0,offset);
+ drawStageArt(c,'rio',x,0,{viewport:view});
+ return {zoom,x,view};
+};
+</script>

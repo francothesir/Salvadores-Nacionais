@@ -5,6 +5,12 @@ import {prepareStageObjects,drawPrepared,canPrepare,loadPersistentImage} from '.
 const state={pack:null,images:new Map(),errors:[],ready:false,fast:null};
 const cache={background:null,backgroundCam:null,ground:null,groundCam:null};
 const canvas=(w,h)=>typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});
+function surface(name,width,height){
+ const old=cache[name];if(old&&old.width>=width&&old.height>=height)return old;
+ const w=Math.min(5120,Math.ceil(Math.max(width,(old?.width||0)*1.5)/256)*256);
+ const h=name==='background'?1080:Math.min(768,Math.ceil(Math.max(height,(old?.height||0)*1.5)/128)*128);
+ cache[name]=canvas(w,h);cache[name+'Cam']=null;return cache[name];
+}
 export function belemStageStatus(){return{ready:state.ready,loaded:state.images.size,errors:[...state.errors],groups:state.pack?.groups??0,prepared:!!state.fast};}
 let loading=null,pendingLoading=null;
 function trackLoading(promise,pack=null){
@@ -78,8 +84,10 @@ export function drawBelemStage(c,cam,frame=0,warm=false,options={}){
  if(!state.ready)return false;
  const safeCam=options.viewport?cam:Math.max(0,Math.min(680,cam));
  const pixelCam=Math.round(safeCam);
- cache.background??=canvas(5120,1080);
- if(cache.backgroundCam!==pixelCam||cache.width!==vw){const bg=cache.background.getContext('2d');bg.clearRect(0,0,5120,1080);for(const L of BELEM_LAYERS.slice(0,5))layer(bg,L.id,pixelCam,L.factor,vw);cache.backgroundCam=pixelCam;cache.width=vw;}
+ // Cache only pixels that will be sampled. Oversized mutable canvases forced
+ // full multi-megapixel surface uploads during camera movement.
+ surface('background',vw,1080);
+ if(cache.backgroundCam!==pixelCam||cache.width!==vw){const bg=cache.background.getContext('2d');bg.clearRect(0,0,vw,1080);for(const L of BELEM_LAYERS.slice(0,5))layer(bg,L.id,pixelCam,L.factor,vw);cache.backgroundCam=pixelCam;cache.width=vw;}
  if(view.top<0)drawBelemSkyOverscan(c,image('ceu'),image('ceu').width,1080,view);
  c.drawImage(cache.background,0,0,vw,1080,0,0,vw,1080);
  if(state.fast){drawPrepared(c,state.fast.back,safeCam,frame,false,warm,vw);layer(c,'feira',safeCam,.78,vw);drawPrepared(c,state.fast.front,safeCam,frame,false,warm,vw);}
@@ -88,7 +96,8 @@ export function drawBelemStage(c,cam,frame=0,warm=false,options={}){
  layer(c,'feira',safeCam,.78,vw);
  for(const band of BELEM_BANDS.slice(2))for(const o of BELEM_OBJECTS)if(o.band===band)object(c,o,safeCam,frame,vw);
  }
- cache.ground??=canvas(5120,768);
+ const groundHeight=Math.ceil(view.bottom-826);
+ surface('ground',vw,groundHeight);
  if(cache.groundCam!==pixelCam||cache.groundWidth!==vw||cache.groundBottom!==view.bottom){const floor=cache.ground.getContext('2d');floor.setTransform(1,0,0,1,0,-826);drawBelemGround(floor,image('calcamento'),pixelCam,vw,view.bottom);cache.groundCam=pixelCam;cache.groundWidth=vw;cache.groundBottom=view.bottom;}
  c.drawImage(cache.ground,0,0,vw,view.bottom-826,0,826,vw,view.bottom-826);
  layer(c,'primeiro-plano',safeCam,1.05,vw);

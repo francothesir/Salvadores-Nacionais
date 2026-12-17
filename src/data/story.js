@@ -185,7 +185,7 @@ const BOSS_TACTICS = {
   fujao: 'Se ele escapar do combo, leve-o para a parede. Impeça que fique sozinho perto da escada para não recuperar vida.',
   'pai-fujao': 'O Foro absorve os três primeiros golpes de cada combo. Use agarrão, Super ou combos longos. Evite a área de choque.',
   laranjao: 'Gastar Ginga ou Super dá armadura ao chefe. Entre os clones, só o verdadeiro tem sombra.',
-  djabo: 'Zere as duas formas em cada round. Quando o chão pegar fogo, procure o trecho sem chamas ou pule.',
+  djabo: 'Para vencer por nocaute, zere as duas formas. Por tempo, vale a vida restante total das duas barras. Quando o chão pegar fogo, procure o trecho sem chamas ou pule.',
 };
 
 export function bossTactic(id, keys = {}, touch = false) {

@@ -1,3 +1,4 @@
+import { browserStorage, readStored, readPersisted, writeStored, readStoredRecord, editStoredRecord } from './storage.js';
 import { CHAPTERS, OPENING, BOSS_TALK, CLOSING, HERO_ENDINGS, ENDING_PANELS, bossTactic, heroReply } from '../data/story.js';
 
 /**
@@ -96,6 +97,15 @@ export const closingPages = (run, heroName) => (CLOSING[currentChapter(run).boss
 /** A turnê inteira terminou? (último capítulo vencido) */
 export const tourComplete = (run) => run.cleared && currentChapter(run).n === CHAPTERS.length;
 
+/** One completion message for the canvas, touch menu and accessible summary. */
+export function chapterCompletionMessage(run) {
+  if (!run.cleared) return '';
+  if (tourComplete(run)) return 'TURNÊ COMPLETA! A FOME ACABOU NO MUNDO. FINAL LIBERADO NA GALERIA. JOGUE COM OUTRO SALVADOR PARA VER O FINAL DELE.';
+  const next = nextChapter(run);
+  return next ? `CAPÍTULO VENCIDO! PRÓXIMA PARADA: ${next.place}, CONTRA ${next.bossName}.`
+    : 'CAPÍTULO VENCIDO! O PRÓXIMO CHEGA NUMA PRÓXIMA VERSÃO.';
+}
+
 /** Falas antes da luta atual. '$hero' vira o herói da partida. */
 export function talkLines(run, keys, touch = false) {
   const foe = currentFight(run).foe;
@@ -110,58 +120,59 @@ export const STORY_SCENE_LABELS = { storyIntro: 'Chegada', storyTalk: 'Confronto
 const SEEN_KEY = 'sn-cenas-vistas';
 export const sceneKey = (run, screen) => `${run.hero}:${run.chapter}:${screen}`;
 
-export function readSeenScenes(storage = globalThis.localStorage) {
+export function readSeenScenes(storage = browserStorage()) {
   try {
-    const saved = JSON.parse(storage.getItem(SEEN_KEY));
+    const saved = JSON.parse(readStored(SEEN_KEY, storage));
     return new Set(Array.isArray(saved) ? saved.filter(key => typeof key === 'string') : []);
   } catch { return new Set(); }
 }
 
-export function saveSeenScene(seen, run, screen, storage = globalThis.localStorage) {
+export function saveSeenScene(seen, run, screen, storage = browserStorage()) {
   if (!Object.hasOwn(STORY_SCENE_LABELS, screen)) return;
   seen.add(sceneKey(run, screen));
-  try { storage.setItem(SEEN_KEY, JSON.stringify([...seen])); } catch { /* keep session progress */ }
+  try { writeStored(SEEN_KEY, JSON.stringify([...seen]), storage); } catch { /* keep session progress */ }
 }
 
 
 /** Progresso salvo: quantos capítulos cada herói já venceu. */
-export function loadProgress(storage = globalThis.localStorage) {
-  try {
-    const p = JSON.parse(storage.getItem(KEY) || '{}');
-    if (!p || typeof p !== 'object' || Array.isArray(p)) return {};
-    return Object.fromEntries(Object.entries(p).filter(([id, n]) => Object.hasOwn(HERO_ENDINGS, id) && Number.isInteger(n) && n >= 0).map(([id, n]) => [id, count(n)]));
-  } catch {
-    return {};
+export function loadProgress(storage = browserStorage()) {
+  const result = {};
+  for (const raw of [readPersisted(KEY, storage), readStored(KEY, storage)]) {
+    try {
+      const p = JSON.parse(raw || '{}');
+      if (!p || typeof p !== 'object' || Array.isArray(p)) continue;
+      for (const [id, n] of Object.entries(p)) {
+        if (Object.hasOwn(HERO_ENDINGS, id) && Number.isInteger(n) && n >= 0)
+          result[id] = Math.max(result[id] || 0, count(n));
+      }
+    } catch { /* one corrupt copy must not discard the other */ }
   }
+  return result;
 }
 
-export function saveCleared(run, storage = globalThis.localStorage) {
+export function saveCleared(run, storage = browserStorage()) {
   const p = loadProgress(storage);
   p[run.hero] = Math.max(p[run.hero] || 0, run.chapter + 1);
   run.done = p[run.hero];
   try {
-    storage.setItem(KEY, JSON.stringify(p));
+    writeStored(KEY, JSON.stringify(p), storage);
   } catch { /* sem armazenamento: o progresso vale só nesta sessão */ }
   clearCheckpoint(run.hero, storage);
   return p;
 }
 
 /** Store only validated encounter boundaries, never combat state or objects. */
-export function saveCheckpoint(run, storage = globalThis.localStorage) {
+export function saveCheckpoint(run, storage = browserStorage()) {
   if (run.cleared) return clearCheckpoint(run.hero, storage);
-  let all = {};
-  try { all = JSON.parse(storage.getItem(CHECKPOINTS) || '{}'); } catch { /* replace invalid container */ }
-  if (!all || typeof all !== 'object' || Array.isArray(all)) all = {};
-  all[run.hero] = { version: 2, chapter: run.chapter, idx: run.idx, continues: run.continues, route: run.route };
-  try { storage.setItem(CHECKPOINTS, JSON.stringify(all)); } catch { /* storage optional */ }
+  editStoredRecord(CHECKPOINTS,run.hero,{ version: 2, chapter: run.chapter, idx: run.idx, continues: run.continues, route: run.route },storage);
 }
-export function clearCheckpoint(hero, storage = globalThis.localStorage) {
-  try { const all = JSON.parse(storage.getItem(CHECKPOINTS) || '{}'); if (all && typeof all === 'object') { delete all[hero]; storage.setItem(CHECKPOINTS, JSON.stringify(all)); } } catch { /* storage optional */ }
+export function clearCheckpoint(hero, storage = browserStorage()) {
+  editStoredRecord(CHECKPOINTS,hero,null,storage);
 }
-export function resumeRun(hero, progress, route = 'bosses', storage = globalThis.localStorage) {
+export function resumeRun(hero, progress, route = 'bosses', storage = browserStorage()) {
   const fallback = createRun(hero, progress, route);
   try {
-    const cp = JSON.parse(storage.getItem(CHECKPOINTS) || '{}')?.[hero];
+    const cp = readStoredRecord(CHECKPOINTS, storage)[hero];
     if (cp?.version !== 2 || cp.route !== routeOf(route) || !Number.isInteger(cp.chapter) || cp.chapter < 0 || cp.chapter > count(progress?.[hero]) || !CHAPTERS[cp.chapter]?.ready) return fallback;
     const run = createRunAt(hero, cp.chapter, count(progress?.[hero]), route);
     if (!Number.isInteger(cp.idx) || cp.idx < 0 || cp.idx >= run.fights.length) return fallback;

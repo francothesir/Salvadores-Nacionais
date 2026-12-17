@@ -6,6 +6,7 @@ on:
       - 'tools/smoke-mobile-menus.mjs'
       - 'tools/smoke-play-options.mjs'
       - 'tools/smoke-stage-selection.mjs'
+      - 'tools/smoke-six-findings.mjs'
       - 'tools/menu-smoke-helpers.mjs'
       - 'tests/**'
       - '.github/workflows/mobile-menu.yml'
@@ -34,6 +35,8 @@ jobs:
         run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) node tools/smoke-stage-selection.mjs
       - name: Fullscreen and home-screen installation
         run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) node tools/smoke-play-options.mjs
+      - name: Storage, time-up, campaign ending and controller regressions
+        run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) node tools/smoke-six-findings.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -43,4 +46,5 @@ jobs:
             artifacts/stage-selection/
             artifacts/mobile-arcade/
             artifacts/play-options/
+            artifacts/seis-problemas/browser/
           retention-days: 7

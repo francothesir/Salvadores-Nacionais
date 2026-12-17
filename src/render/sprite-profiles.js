@@ -11,6 +11,7 @@ export function spriteOptions(id, characters, metadata = {}) {
   const ch = characters.find(ch => characterSpriteBases(ch).some(base => [base, `${base}-fx`, `fx-${base}`].includes(id)));
   const effects = id.startsWith('fx-') || id.endsWith('-fx');
   const profile = metadata[id]?.profile || (effects ? ch?.spriteFxProfile || (ch?.spriteProfile !== 'twelve-frame' ? ch?.spriteProfile : undefined) : ch?.spriteProfile);
+  const warmup = ch?.spriteWarmupByPack?.[id];
   const twelve = profile === 'twelve-frame';
   const ten = profile === 'ten-frame', six = profile === 'six-frame';
   return {
@@ -18,6 +19,6 @@ export function spriteOptions(id, characters, metadata = {}) {
     lazy: true, maxDecoded: id === 'fx-dney' ? 7 : ['pai-fujao-fx','laranjao-fx'].includes(id) ? 10 : twelve ? effects ? ch?.spriteFxMaxDecoded || 1 : ch?.spriteBodyMaxDecoded || 1 : effects ? 4 : ten ? 8 : 6,
     trueAlpha: twelve || ten || six, frames: twelve ? 12 : ten ? 10 : six ? 6 : 4,
     cellSize: twelve || ten ? 768 : six ? 500 : undefined,
-    preload: [], prefetch: false, pinIdle: !twelve, material: !twelve, warmAll: twelve && ch?.spriteWarmAll !== false,
+    preload: [], prefetch: false, cacheGroup: warmup?.cacheGroup, cacheWarmup: ch?.spriteCacheWarmup !== false, warmupNames: warmup?.names, warmupPriority: warmup?.priority, preloadPosters: warmup?.posters, pinIdle: !twelve, material: !twelve, warmAll: twelve && ch?.spriteWarmAll !== false,
   };
 }

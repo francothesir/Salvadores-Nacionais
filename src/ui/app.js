@@ -14,6 +14,8 @@ import { createMenuAccess } from './menu-access.js';
 import { createPlaytestRecorder } from './playtest-recorder.js';
 import { createFrameBudget } from './frame-budget.js';
 import { loadPreferences, savePreferences } from './preferences.js';
+import { storageStatus } from './storage.js';
+import { syncControllerRecovery, controllerRecoveryMessage } from './controller-recovery.js';
 import { LESSONS, createLesson, advanceLesson, skipLesson, lessonPrompt, TOUCH_LESSON_KEYS } from './lessons.js';
 import { HERO_ENDINGS, CHAPTERS, ENDING_PANELS, bossTactic } from '../data/story.js';
 import { SYS } from '../data/system.js';
@@ -21,7 +23,7 @@ import { HEROES, BOSSES, ALL } from '../data/characters/index.js';
 import { createMatch, step, resetTraining, BAN_LABEL } from '../core/match.js';
 import { createBrain, aiInput } from '../core/ai.js';
 import { EMPTY_INPUT } from '../core/input.js';
-import { drawEffect, prepareSprites, spritePacksFor, hasSprites, spriteSetId, warmSprites, fighterSpriteReadiness } from '../render/sprites.js';
+import { drawEffect, prepareSprites, prepareAlternatePreviews, spritePacksFor, hasSprites, spriteSetId, warmSprites, fighterSpriteReadiness } from '../render/sprites.js';
 import { laranjaoClone, drawLaranjaoStatus, drawLaranjaoHeadline, drawLaranjaoBanish } from '../render/laranjao-art.js';
 import { drawFighter, drawBoxes } from '../render/mannequin.js';
 import { drawLivePhone, drawBanStamp, drawAnkleZone, drawFired, drawWings } from '../render/boss-art.js';
@@ -43,7 +45,7 @@ import {comicBackground} from '../render/comic-ui.js';
 import { AUDIO_CHANNELS } from './audio-settings.js';
 import { titleItem, optionItem, heroCards, foeCards, chapterBox } from './retro-screens.js';
 import { RETRO as R, ptext, ptextWidth, pwrap, pixelBox, navyBackground, headerBar } from '../render/retro-ui.js';
-import { createRun, createRunAt, moveChapter, nextChapter, currentFight, fightLevel, winFight, continueFight, openingPages, closingPages, talkLines, loadProgress, saveCleared, saveCheckpoint, resumeRun, readSeenScenes, saveSeenScene, sceneKey, STORY_SCENE_LABELS } from './story.js';
+import { createRun, createRunAt, moveChapter, nextChapter, currentFight, fightLevel, winFight, continueFight, openingPages, closingPages, talkLines, loadProgress, saveCleared, saveCheckpoint, resumeRun, readSeenScenes, saveSeenScene, sceneKey, STORY_SCENE_LABELS, chapterCompletionMessage } from './story.js';
 
 const W = SYS.VIEW_W;
 const H = SYS.VIEW_H;
@@ -168,6 +170,8 @@ export function createApp(canvas, devices, opts = {}) {
     app.vsLoad = { phase: 'loading', degraded: false, errors: [] };
     app.screen = 'vs';
     const ids = [HEROES[app.hero], app.foe].flatMap(spritePacksFor);
+    const mirrored=HEROES[app.hero]?.id===app.foe?.id;
+    let paletteReady=!mirrored;
     const token = app.vsToken = (app.vsToken || 0) + 1;
     // A arena pintada baixa e é pré-montada durante a tela de versus, não no meio da luta.
     setTimeout(warmAudio, 0);
@@ -180,12 +184,16 @@ export function createApp(canvas, devices, opts = {}) {
     ]);
     app.vsLoading = createMatchLoading({
       graceMs: 5000,
-      tasks: [() => loadingArena, () => prepareSprites(ids, undefined, { retry }).then(effects)],
+      tasks: [() => loadingArena, () => {
+        const bodies=prepareSprites(ids, undefined, { retry });
+        const palette=mirrored?prepareAlternatePreviews(fighterSpriteReadiness(app.foe,-1).packs.map(p=>p.id)).then(ready=>{paletteReady=ready;}):Promise.resolve();
+        return Promise.all([bodies,palette]).then(effects);
+      }],
       canStart() {
         const fighters = opts.requireSprites ? [fighterSpriteReadiness(HEROES[app.hero], 1), fighterSpriteReadiness(app.foe, -1)] : [];
         const stage = stageId === 'belem' ? belemStageStatus() : stageArtStatus(stageId);
         const painted = stage.ready || stagePosterStatus(stageId).ready || !opts.requireStageArt;
-        return { ready: painted && fighters.every(f => f.ready),
+        return { ready: painted && paletteReady && fighters.every(f => f.ready),
           degraded: !stage.ready || fighters.some(f => f.degraded), stage: stageId,
           fighters, missing: fighters.map((f, i) => f.ready ? null : i).filter(i => i !== null) };
       },
@@ -437,6 +445,7 @@ export function createApp(canvas, devices, opts = {}) {
 
   /** Um passo lógico (1/60 s). */
   function tick() {
+    syncControllerRecovery(app, devices);
     if (app.screen !== 'fight' || app.paused || app.st?.phase !== 'fight') clearCombatInput(devices);
     if (app.uiBlocked) { takePressed(devices); clearPressed(devices); return; }
     app.frame++;
@@ -625,7 +634,8 @@ export function createApp(canvas, devices, opts = {}) {
       if (app.paused) {
         // START nas telas internas da pausa volta direto para a luta; na lista da pausa ele
         // confirma a opção marcada (como em todos os menus), e a pausa abre em CONTINUAR.
-        if (pr.start && app.sub) { if (!app.systemPaused) app.paused = false; app.sub = null; return; }
+        const canResume = !app.systemPaused && !app.missingControllers?.length;
+        if (pr.start && app.sub) { if (canResume) app.paused = false; app.sub = null; return; }
         if (app.sub === 'moves') {
           if (ok || back) app.sub = null;
         } else if (app.sub === 'controls') {
@@ -640,10 +650,10 @@ export function createApp(canvas, devices, opts = {}) {
           else if (ok) app.sub = null;
         } else {
           nav('pcur', PAUSE.length);
-          if (back) app.paused = app.systemPaused;
+          if (back) app.paused = !canResume;
           else if (ok) {
             const item = PAUSE[app.pcur];
-            if (item === 'CONTINUAR') { if (!app.systemPaused) app.paused = false; }
+            if (item === 'CONTINUAR') { if (canResume) app.paused = false; }
             else if (item === 'LISTA DE COMBOS') {
               app.sub = 'combos';
               app.ccur = 0;
@@ -653,7 +663,7 @@ export function createApp(canvas, devices, opts = {}) {
               app.kcur = 0;
               app.remap = 0;
             } else if (item === 'SOM') toggleSound();
-            else if (item === 'REINICIAR LUTA') { if (!app.systemPaused) startFight(); }
+            else if (item === 'REINICIAR LUTA') { if (canResume) startFight(); }
             else { app.screen = 'title'; app.paused = false; app.sub = null; }
           }
         }
@@ -1038,7 +1048,8 @@ export function createApp(canvas, devices, opts = {}) {
   }
 
   function drawNotice() {
-    const n = devices.notice;
+    const warning = !storageStatus().persistent && app.screen !== 'fight';
+    const n = devices.notice?.t > 0 ? devices.notice : warning ? {text:'PROGRESSO SÓ NESTA ABA · SALVAMENTO INDISPONÍVEL',t:60} : null;
     if (!n || n.t <= 0) return;
     n.t--;
     c.globalAlpha = Math.min(1, n.t / 30);
@@ -1047,7 +1058,7 @@ export function createApp(canvas, devices, opts = {}) {
     c.globalAlpha = 1;
   }
 
-  const bossHint = () => bossTactic(app.foe?.id, glyphs(devices), document.documentElement.classList.contains('touch'));
+  const bossHint = () => controllerRecoveryMessage(app) || bossTactic(app.foe?.id, glyphs(devices), document.documentElement.classList.contains('touch'));
 
   function syncAccessibleMenus() {
     const items = [], add = (id, label, x, y, w, h, activate, selected = false, focus) => items.push({ id, label, x, y, w, h, activate, selected, focus });
@@ -1089,7 +1100,7 @@ export function createApp(canvas, devices, opts = {}) {
       if (app.screen === 'storyLose') { title = 'A turnê não pode parar'; ['Continuar', 'Menu'].forEach((label, i) => add(`continue-${i}`, label, 880, 620 + i * 91, 850, 64, () => choose('cur', i))); }
       else {
         if (app.screen === 'storyMap') {
-          description = run.cleared ? 'Capítulo concluído. Os aliados seguem juntos para a próxima parada.' : `Próximo confronto: ${CHAPTERS[run.chapter].bossName}. Sem duelos entre aliados.`;
+          description = run.cleared ? chapterCompletionMessage(run) : `Próximo confronto: ${CHAPTERS[run.chapter].bossName}. Sem duelos entre aliados.`;
           if (!run.cleared && run.idx === 0) CHAPTERS.forEach((ch, i) => { const r = chapterBox(i); if (i <= run.done) add(`chapter-${i}`, `${ch.n} · ${ch.bossName}`, r.x, r.y, r.w, r.h, () => { Object.assign(run, createRunAt(run.hero, i, run.done), { intro: -1 }); saveCheckpoint(run); }); });
         }
         if (app.screen !== 'storyMap' && !app.storyReplay && seenCurrentScene()) add('skip-scene', 'Pular trecho já visto', 690, 1018, 555, 62, () => press('skipScene'));
@@ -1185,7 +1196,8 @@ export function createApp(canvas, devices, opts = {}) {
         item.label += ` · ${app.remap && app.kcur === i ? 'Aperte o botão novo…' : devices.padName ? pad || '—' : g[key] || key}`;
       }
     }
-    if (app.systemPaused && app.screen === 'fight') for (const item of items) {
+    if (!storageStatus().persistent) description += ' Progresso somente nesta aba: não foi possível salvar no navegador.';
+    if ((app.systemPaused || app.missingControllers?.length) && app.screen === 'fight') for (const item of items) {
       if (['pause-0', 'pause-5'].includes(item.id) || item.id.startsWith('combo-') || item.id.startsWith('demo-')) item.disabled = true;
     }
     return syncMenu(title, description, items, { endingPanel, screen: app.screen, sub: app.sub, selectionTheme: app.mode !== 'story' && ['select', 'selectFoe'].includes(app.screen) ? 'retro' : '', preview, opponent: app.screen === 'vs' ? app.foe : app.screen === 'select2' ? HEROES[app.hero2] : null, chapter: app.story?.chapter, details,

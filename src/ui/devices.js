@@ -81,6 +81,14 @@ export function createDevices(target = window) {
     if (k) { d.held[k] = false; captureCombatInput(d); }
   });
   target.addEventListener('blur', () => { d.held = {}; d.touch = {}; clearCombatInput(d); });
+  // Events preserve a disconnect/reconnect that happens between two polls,
+  // including two physical controllers reporting the same model id.
+  target.addEventListener('gamepaddisconnected', ({ gamepad }) => {
+    const previous = d.pads[gamepad.index];
+    if (!previous) return;
+    (d.lostPads ||= []).push({ index: gamepad.index, id: previous.id });
+    delete d.pads[gamepad.index];
+  });
   return d;
 }
 
@@ -91,11 +99,19 @@ export function createDevices(target = window) {
  * Chame uma vez por quadro de tela.
  */
 export function pollPad(d) {
+  d.padPolled = true;
   const list = typeof navigator !== 'undefined' && navigator.getGamepads ? [...navigator.getGamepads()].filter((x) => x && x.connected) : [];
   const first = list[0] || null;
   const name = first ? first.id : null;
-  const seen = new Set();
+  const seen = new Set(), replaced = new Set();
   for (const p of list) {
+    const previous = d.pads[p.index];
+    if (previous && previous.id !== p.id) {
+      (d.lostPads ||= []).push({ index: p.index, id: previous.id });
+      delete d.pads[p.index];
+      replaced.add(p.index);
+    }
+    (d.padIdentities ||= {})[p.index] = p.id;
     seen.add(p.index);
     if (!d.pads[p.index]) {
       d.pads[p.index] = { id: p.id, now: {}, prev: {}, pressed: {}, raw: [] };
@@ -104,6 +120,7 @@ export function pollPad(d) {
   }
   for (const idx of Object.keys(d.pads)) {
     if (!seen.has(+idx)) {
+      (d.lostPads ||= []).push({ index: +idx, id: d.pads[idx].id });
       delete d.pads[idx];
       d.notice = { text: `CONTROLE ${+idx + 1} DESCONECTADO`, t: 180 };
     }
@@ -111,13 +128,13 @@ export function pollPad(d) {
   d.padName = name;
   d.gamepad = first;
   d.gamepads = list;
-  const union = {};
+  const union = {}, menuUnion = {};
   for (const p of list) {
     const s = d.pads[p.index];
     const now = {};
     const raw = p.buttons.map((b) => b.pressed || b.value > 0.5);
     raw.forEach((on, i) => {
-      if (on && !s.raw[i]) {
+      if (on && !s.raw[i] && !replaced.has(p.index)) {
         d.lastRaw = i;
         d.kind = 'controle';
         if (i === 0) {
@@ -138,14 +155,17 @@ export function pollPad(d) {
     if (p.axes[1] < -0.55) now.up = true;
     if (p.axes[1] > 0.55) now.down = true;
     for (const k of Object.keys(now)) {
-      if (!s.prev[k]) s.pressed[k] = true;
+      if (!s.prev[k] && !replaced.has(p.index)) s.pressed[k] = true;
       union[k] = true;
+      if (!replaced.has(p.index)) menuUnion[k] = true;
     }
     s.now = now;
     s.prev = now;
-    captureInput(s.combat ||= createInputQueue(), logicalInput(k => !!now[k]));
+    const input = logicalInput(k => !!now[k]);
+    if (replaced.has(p.index)) resetInputQueue(s.combat ||= createInputQueue(), input);
+    else captureInput(s.combat ||= createInputQueue(), input);
   }
-  for (const k of Object.keys(union)) if (!d.padPrev[k]) d.pressed[k] = true;
+  for (const k of Object.keys(menuUnion)) if (!d.padPrev[k]) d.pressed[k] = true;
   d.pad = union;
   d.padPrev = union;
 }

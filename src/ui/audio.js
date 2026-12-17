@@ -25,7 +25,7 @@ export function adjustAudioVolume(id, delta) {
 let AC = null;
 let muted = false;
 const packs = new Map(), cache = new Map();
-const stage = { id: 'belem', buffers: new Map(), master: null, music: null, ambience: null, active: false, gesture: false, started: false, errors: [], nodes: [], token: 0, loading: null };
+const stage = { id: 'belem', buffers: new Map(), master: null, music: null, ambience: null, active: false, gesture: false, started: false, errors: [], nodes: [], token: 0, loading: null, attempted: false };
 const menu = { active: false, source: null, gain: null };
 let listening = false;
 
@@ -83,15 +83,16 @@ function startStageAudio() {
   stage.started = true; stageGain();
 }
 async function loadCurrentAudio() {
-  if (!stage.gesture || stage.loading) return;
+  if (!stage.gesture || stage.loading || stage.attempted) return;
   const pack = packs.get(stage.id), a = ctx(); if (!pack || !a) return;
+  stage.attempted = true;
   if (cache.has(stage.id)) { stage.buffers = cache.get(stage.id); startStageAudio(); return; }
   const token = stage.token, id = stage.id, buffers = new Map(), errors = [];
   stage.loading = Promise.all(Object.entries(pack.assets).filter(([, v]) => v.kind === 'audio').map(async ([key, v]) => {
     try { const response = await fetch(v.url); if (!response.ok) throw Error(response.status); buffers.set(key, await a.decodeAudioData(await response.arrayBuffer())); } catch { errors.push(key); }
   }));
   await stage.loading;
-  cache.set(id, buffers);
+  if (!errors.length) cache.set(id, buffers);
   if (token !== stage.token) return;
   stage.loading = null; stage.buffers = buffers; stage.errors = errors; startStageAudio();
 }
@@ -111,17 +112,27 @@ export function configureStageAudio(pack, id = 'belem') {
     menuGain();
   });
 }
-export function selectStageAudio(id) {
-  if (stage.id === id) return;
+function stopStageSources() {
   for (const node of stage.nodes) { try { node.stop(); } catch { /* ended intro */ } node.disconnect(); }
   stage.music?.disconnect(); stage.ambience?.disconnect(); stage.master?.disconnect();
-  stage.music = stage.ambience = stage.master = null; stage.nodes = []; stage.id = id; stage.token++; stage.loading = null; stage.started = false; stage.errors = []; stage.buffers = new Map();
+  stage.music = stage.ambience = stage.master = null; stage.nodes = []; stage.started = false;
+}
+function retryStageAudio() {
+  if (!stage.errors.length || stage.loading) return;
+  // Retry only on a deliberate resume/unmute, never on every combat key.
+  // Rebuild the whole partial graph once so recovered layers cannot double up.
+  stopStageSources(); stage.buffers = new Map(); stage.attempted = false;
+}
+export function selectStageAudio(id) {
+  if (stage.id === id) return;
+  stopStageSources();
+  stage.id = id; stage.token++; stage.loading = null; stage.attempted = false; stage.errors = []; stage.buffers = new Map();
   void loadCurrentAudio();
 }
 export function setStageAudioActive(active) {
   if (stage.active === active) return;
   stage.active = active;
-  if (active) void loadCurrentAudio();
+  if (active) { retryStageAudio(); void loadCurrentAudio(); }
   else stopFighterAudio();
   startStageAudio();
   stageGain();
@@ -156,7 +167,7 @@ export const sfx = {
   toggleMute: () => {
     muted = !muted;
     if (muted) stopFighterAudio();
-    else { warmAudio(); void loadCurrentAudio(); startStageAudio(); }
+    else { retryStageAudio(); warmAudio(); void loadCurrentAudio(); startStageAudio(); }
     stageGain();
     menuGain();
     return muted;

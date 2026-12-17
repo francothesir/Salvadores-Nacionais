@@ -143,7 +143,7 @@ export function spriteWorkerSource() {
   return `(${workerMain})((${keyOutPixels}),(${recolorPixels}),${JSON.stringify(MATERIAL_VS)},${JSON.stringify(MATERIAL_FS)});`;
 }
 
-let worker = null, disabled = false, seq = 0, done = 0, lastError = null;
+let worker = null, disabled = false, seq = 0, done = 0, lastError = null, urgency = 0;
 const pending = new Map(), queue = [];
 const MAX_DECODERS = 2;
 
@@ -185,17 +185,19 @@ function spawn() {
 function pump(){
   if(!spriteWorkerAvailable())return;
   const w=spawn();if(!w)return;
-  queue.sort((a,b)=>(b.priority==='essential')-(a.priority==='essential')||a.id-b.id);
+  queue.sort((a,b)=>(b.urgent||0)-(a.urgent||0)||(b.priority==='essential')-(a.priority==='essential')||a.id-b.id);
   while(pending.size<MAX_DECODERS&&queue.length){
     const job=queue.shift();if(job.cancelled)continue;
     pending.set(job.id,job);
+    // The deadline measures active decoding, not time waiting behind valid work.
+    job.timer=setTimeout(()=>disableSpriteWorker(Object.assign(Error('Sprite decoder exceeded its deadline'),{code:'worker-timeout',url:job.url})),job.timeoutMs);
     try {w.postMessage(job.message,job.transfer);}catch(error){disableSpriteWorker(Object.assign(error,{code:'worker-post'}));return;}
   }
 }
 function call(message,transfer=[],{signal,timeoutMs=8000,priority='essential'}={}) {
   if(!spriteWorkerAvailable())return Promise.reject(Object.assign(Error('worker'),{code:'worker'}));
   return new Promise((resolve,reject)=>{
-    const id=++seq,job={id,url:message.url,message:{...message,id},transfer,resolve,reject,signal,priority};
+    const id=++seq,job={id,url:message.url,message:{...message,id},transfer,resolve,reject,signal,priority,timeoutMs};
     job.cancel=()=>{
       job.cancelled=true;reject(Object.assign(Error('Sprite decode cancelled'),{code:'aborted',url:job.url}));
       const at=queue.indexOf(job);if(at>=0){queue.splice(at,1);clearTimeout(job.timer);job.message=null;}
@@ -204,13 +206,12 @@ function call(message,transfer=[],{signal,timeoutMs=8000,priority='essential'}={
     };
     if(signal?.aborted){job.cancel();return;}
     signal?.addEventListener('abort',job.cancel,{once:true});
-    job.timer=setTimeout(()=>disableSpriteWorker(Object.assign(Error('Sprite decoder exceeded its deadline'),{code:'worker-timeout',url:job.url})),timeoutMs);
     queue.push(job);pump();
   });
 }
-export function promoteSpriteDecode(url) {
-  const absolute=url.startsWith('data:')?url:new URL(url,document.baseURI).href;
-  promoteAsset(absolute);for(const job of queue)if(job.url===absolute)job.priority='essential';pump();
+export function promoteSpriteDecode(url,{urgent=false}={}) {
+  const data=url.startsWith('data:'),absolute=data?url:new URL(url,document.baseURI).href;
+  promoteAsset(absolute,{normalized:!data,urgent});for(const job of queue)if(job.url===absolute){job.priority='essential';if(urgent)job.urgent=++urgency;}pump();
 }
 async function decode(url,options={}) {
   if(!spriteWorkerAvailable())throw Object.assign(Error('worker'),{code:'worker'});

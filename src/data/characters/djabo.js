@@ -103,6 +103,8 @@ const base = {
   place: 'INFERNO',
   stage: 'inferno', // cenário próprio (src/render/inferno-stage.js)
   walkF: 5.2, walkB: 4.6, jumpScale: 0.95, hpScale: 0.9, // cada forma tem uma barra; as duas somam 1,8×
+  // Time-up compares the whole round, including the unspent demon bar.
+  timeoutHealth: f => ((f.ch.form === 1 ? 1 : 0) + f.hp / f.maxHp) / 2,
   ai: { aggression: 0.62, block: 0.6, antiAir: 0.7, range: 'mid' },
 };
 

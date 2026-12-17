@@ -2,6 +2,7 @@
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {createServer} from 'node:net';
 const arg=(n,d)=>process.argv.find(a=>a.startsWith(`--${n}=`))?.slice(n.length+3)||d;
@@ -57,23 +58,41 @@ try{
   await fresh();await settle(8);const light=page.locator('[data-k="L"]');
   if(kind==='click')await light.evaluate(el=>el.click());
   else if(kind==='click-detail1')await light.evaluate(el=>el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1})));
-  else if(kind==='pointer')await light.tap();
+  else if(kind==='pointer'){
+   await light.evaluate(el=>{
+    el.addEventListener('pointerdown',e=>window.__lightPointer=e.pointerId,{once:true});
+    // Replace a possible native compatibility click with exactly one explicit
+    // click carrying the observed pointer ID, so this branch is exercised.
+    el.addEventListener('click',e=>{if(e.isTrusted){e.stopImmediatePropagation();e.preventDefault();}},{capture:true,once:true});
+   });
+   await light.tap();
+   await light.evaluate(el=>el.dispatchEvent(new PointerEvent('click',{bubbles:true,cancelable:true,pointerId:window.__lightPointer,pointerType:'touch',detail:1})));
+  }
   else{await light.focus();await page.keyboard.press(kind);}
   await page.waitForFunction(()=>__app.st.f[0].state==='attack');await settle(15);
   const inputs=await page.evaluate(()=>__app.inputLog.filter(e=>e.b.split(' ').includes('J')));
   assert.equal(inputs.length,1,`${kind}: exactly one light-attack edge`);
   assert.equal(await page.evaluate(()=>__app.lastIn.L),0,`${kind}: released`);
   assert.equal(await page.evaluate(()=>__app.lastIn.y),0,`${kind}: Space does not jump`);
-  result.results.push({id:'MOB-04',activation:kind,edges:inputs.length});
+  result.results.push({id:'MOB-04',activation:kind,edges:inputs.length,injectedCompatibilityClick:kind==='pointer'});
  }
  // Repeated keyboard keydown does not produce repeat actions; hidden clears a held finger.
  await fresh();await settle();await page.locator('[data-k="L"]').focus();await page.keyboard.down('Enter');await page.keyboard.down('Enter');await page.keyboard.up('Enter');await settle(15);
  assert.equal(await page.evaluate(()=>__app.inputLog.filter(e=>e.b.split(' ').includes('J')).length),1);
  result.results.push({id:'MOB-04-key-repeat',edges:1});
+ await fresh();await settle();pad=await page.locator('#dpad').boundingBox();finger={id:14,x:pad.x+pad.width*.85,y:pad.y+pad.height*.5};
+ await touch('touchStart',[finger]);await page.waitForFunction(()=>__app.lastIn?.x===1);
+ await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});
+ assert.equal(await page.evaluate(()=>__app.paused&&__app.systemPaused),true);
+ assert.equal(await page.locator('#knob').evaluate(el=>el.style.transform),'');
+ await touch('touchEnd',[]);await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});
+ await fresh();await settle(8);assert.equal((await state()).input.x,0);
+ result.results.push({id:'MOB-01-hidden-fixture',paused:true,staleDirection:false});
  const layouts=[];
  for(const [width,height] of [[280,568],[320,568],[360,640],[390,844],[360,480],[568,320],[667,375],[844,390]])for(const large of [false,true])for(const left of [false,true]){
   await page.setViewportSize({width,height});await page.evaluate(([large,left])=>{__app.preferences.largeButtons=large;__app.preferences.leftHanded=left;},[large,left]);await settle();
   const rects=await page.locator('#dpad,#btns .tb,#tpause,#training-tools summary').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).map(n=>{const r=n.getBoundingClientRect();return{id:n.id||n.dataset.k||'training',x:r.x,y:r.y,w:r.width,h:r.height};}));
+  assert.deepEqual(rects.map(r=>r.id).sort(),['dpad','L','M','H','S','G','T','X','tpause','training'].sort(),'all ten controls are visible');
   for(const r of rects){assert.ok(r.w>=43.9&&r.h>=43.9,JSON.stringify({width,height,r}));assert.ok(r.x>=-.5&&r.y>=-.5&&r.x+r.w<=width+.5&&r.y+r.h<=height+.5,JSON.stringify({width,height,r}));}
   for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){const a=rects[i],b=rects[j];assert.ok(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)<=1||Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)<=1,JSON.stringify({width,height,large,left,a,b}));}
   layouts.push({width,height,large,left,rects});
@@ -83,26 +102,43 @@ try{
  for(const [width,height] of [[390,844],[667,375]]){
   await page.setViewportSize({width,height});await settle();
   const sizes=await page.evaluate(async()=>{const a=__app,old=a.onRender,sizes=[];try{for(const scale of [1,.875,.75,.625]){a.onRender=()=>{a.renderScale=scale;old();};await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));sizes.push({...a.renderResolution,canvas:[game.width,game.height]});}}finally{a.onRender=old;}return sizes;});
-  for(let i=1;i<sizes.length;i++)assert.ok(sizes[i].pixels<sizes[i-1].pixels,'each requested scale saves pixels');
+  for(const r of sizes)assert.equal(r.pixels,r.canvas[0]*r.canvas[1],'reported pixels match the real backing store');
+  for(let i=1;i<sizes.length;i++)assert.ok(sizes[i].canvas[0]*sizes[i].canvas[1]<sizes[i-1].canvas[0]*sizes[i-1].canvas[1],'each requested scale saves actual canvas pixels');
   result.results.push({id:'MOB-02-pixels',viewport:[width,height],dpr:2,sizes});
  }
  await context.close();
  // Genuine DPR1 reproduces the formerly clamped 405x320 short landscape case.
  const low=await browser.newContext({viewport:{width:667,height:375},deviceScaleFactor:1,isMobile:true,hasTouch:true});const lp=await low.newPage();lp.on('pageerror',e=>result.errors.push(e.message));await open(lp);
  await lp.evaluate(()=>{__app.mode='training';__app.hero=0;__app.foe=__roster.HEROES[1];__app.startFight();__app.st.phase='fight';});
- const dpr1=await lp.evaluate(async()=>{const a=__app,old=a.onRender,s=[];try{for(const scale of [1,.875,.75,.625]){a.onRender=()=>{a.renderScale=scale;old();};await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));s.push({...a.renderResolution});}}finally{a.onRender=old;}return s;});
- for(let i=1;i<dpr1.length;i++)assert.ok(dpr1[i].pixels<dpr1[i-1].pixels);result.results.push({id:'MOB-02-DPR1',sizes:dpr1});await low.close();
+ const dpr1=await lp.evaluate(async()=>{const a=__app,old=a.onRender,s=[];try{for(const scale of [1,.875,.75,.625]){a.onRender=()=>{a.renderScale=scale;old();};await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));s.push({...a.renderResolution,canvas:[game.width,game.height]});}}finally{a.onRender=old;}return s;});
+ for(const r of dpr1)assert.equal(r.pixels,r.canvas[0]*r.canvas[1]);
+ for(let i=1;i<dpr1.length;i++)assert.ok(dpr1[i].canvas[0]*dpr1[i].canvas[1]<dpr1[i-1].canvas[0]*dpr1[i-1].canvas[1]);result.results.push({id:'MOB-02-DPR1',sizes:dpr1});await low.close();
  const slow=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});const sp=await slow.newPage();sp.on('pageerror',e=>result.errors.push(e.message));await open(sp);
  const delayed=new Set(await sp.evaluate(()=>Object.values(__STAGEPACKS.belem.assets).filter(a=>a.kind!=='audio').map(a=>new URL(a.url,document.baseURI).href)));
  let release;const held=new Promise(r=>release=r);await sp.route('**/*',async route=>{if(delayed.has(route.request().url()))await held;await route.continue().catch(()=>{});});
  await sp.evaluate(()=>{__app.mode='training';__app.hero=0;__app.foe=__roster.HEROES[1];__app.stageId='belem';__app.enterVs();__app.vsT=-1000000;});
  await sp.waitForFunction(()=>__app.vsReady&&__app.arenaWarm,null,{timeout:120000});
  assert.equal(await sp.evaluate(()=>__app.arenaUseArt),false,'VS warms poster while full arena is delayed');
- await sp.evaluate(()=>{__app.startFight();__app.st.phase='fight';});release();
+ await sp.evaluate(()=>{
+  __app.startFight();__app.st.phase='fight';cancelAnimationFrame(__app.raf);
+  __app.fx.big=null;__app.fx.banner=null;__app.fx.shake=0;__app.fx.flash=0;
+  const old=__app.onRender;__app.onRender=()=>{__app.renderScale=1;old();};
+ });
+ const scenePixels=async()=>{
+  const pixels=await sp.evaluate(()=>{
+   __app.camera=null;__app.render(0);__app.render(0);
+   const c=game.getContext('2d');return [...c.getImageData(0,Math.floor(game.height*.15),game.width,Math.max(1,Math.floor(game.height*.12))).data];
+  });
+  return createHash('sha256').update(Buffer.from(pixels)).digest('hex');
+ };
+ const posterPixels=await scenePixels();release();
  await sp.waitForFunction(()=>__stageStatus().ready,null,{timeout:120000});
  assert.equal(await sp.evaluate(()=>__app.arenaUseArt),false,'late art does not replace warmed poster during fight');
- await sp.evaluate(()=>{__app.enterVs();__app.vsT=-1000000;});await sp.waitForFunction(()=>__app.vsReady&&__app.arenaWarm,null,{timeout:120000});
+ const latePixels=await scenePixels();assert.equal(latePixels,posterPixels,'actual scenery pixels remain the warmed poster');
+ await sp.evaluate(()=>__app.arenaUseArt=true);const fullPixels=await scenePixels();
+ assert.notEqual(fullPixels,posterPixels,'positive control: this crop detects the full arena replacing the poster');
+ await sp.evaluate(()=>{__app.enterVs();__app.vsT=-1000000;});await sp.waitForFunction(()=>{__app.render(0);return __app.vsReady&&__app.arenaWarm;},null,{timeout:120000});
  assert.equal(await sp.evaluate(()=>__app.arenaUseArt),true,'next VS warms already loaded arena');
- result.results.push({id:'MOB-03-slow-network',posterDuringFight:true,fullArtNextVS:true});await slow.close();
+ result.results.push({id:'MOB-03-slow-network',posterDuringFight:true,fullArtNextVS:true,posterPixels,latePixels,fullPixels});await slow.close();
  assert.deepEqual(result.errors,[]);result.passed=true;save();console.log(`PASS: five mobile fixes, ${layouts.length} layouts, resize/cancel/blur, click/keyboard/touch, all pixel scales and late arena.`);
 }catch(e){result.failure=e.stack;save();throw e;}finally{await browser?.close();server?.kill('SIGTERM');}

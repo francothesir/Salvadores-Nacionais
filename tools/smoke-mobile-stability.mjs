@@ -1,0 +1,108 @@
+// Regression scenarios in a real browser; touch/CPU emulation is not a phone certification.
+import {chromium} from 'playwright-core';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {spawn} from 'node:child_process';
+import {createServer} from 'node:net';
+const arg=(n,d)=>process.argv.find(a=>a.startsWith(`--${n}=`))?.slice(n.length+3)||d;
+const out=arg('output','artifacts/mobile-stability');fs.mkdirSync(out,{recursive:true});
+let base=arg('base',''),server,browser;
+const result={method:'isolated Chrome profiles, CDP touch, diagnostic training and network delay',results:[],errors:[]};
+const save=()=>fs.writeFileSync(`${out}/result.json`,JSON.stringify(result,null,2));
+try{
+ if(!base){
+  const port=await new Promise(resolve=>{const s=createServer();s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p));});});
+  let ready=false;server=spawn(process.execPath,['tools/dev-server.mjs',`--port=${port}`],{stdio:['ignore','pipe','pipe']});
+  server.stdout.on('data',b=>{if(b.toString().includes('Servidor'))ready=true;});server.stderr.on('data',b=>process.stderr.write(b));
+  for(let i=0;i<100&&!ready;i++)await new Promise(r=>setTimeout(r,50));assert.ok(ready,'server starts');base=`http://127.0.0.1:${port}`;
+ }
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});result.browser=browser.version();result.base=base;
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+ const page=await context.newPage(),cdp=await context.newCDPSession(page);page.setDefaultTimeout(120000);page.on('pageerror',e=>result.errors.push(e.message));
+ const requests=[];await cdp.send('Network.enable');cdp.on('Network.requestWillBeSent',e=>requests.push(e.request.url));
+ const open=async p=>{await p.goto(base,{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__startupStatus?.phase==='ready'&&__app.frame>5,null,{timeout:120000});};
+ const urls=()=>page.evaluate(()=>Object.values(__STAGEPACKS.belem.assets).filter(a=>a.kind!=='audio').map(a=>new URL(a.url,document.baseURI).href));
+ const settle=async(n=3)=>{const frame=await page.evaluate(()=>__app.frame);await page.waitForFunction(([f,n])=>__app.frame>=f+n,[frame,n]);};
+ const fresh=()=>page.evaluate(()=>{const a=__app;a.paused=false;a.systemPaused=false;a.dummy=0;a.autoplay=false;a.startFight();a.st.phase='fight';a.lastIn=null;});
+ const state=()=>page.evaluate(()=>({frame:__app.st.frame,x:__app.st.f[0].x,input:__app.lastIn,state:__app.st.f[0].state,paused:__app.paused,on:document.querySelectorAll('.tb.on').length,knob:document.querySelector('#knob').style.transform}));
+ const touch=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+ await open(page);const stageUrls=new Set(await urls());await page.waitForTimeout(8000);
+ assert.equal(requests.filter(u=>stageUrls.has(u)).length,0,'title does not request full Belém art');
+ assert.equal(await page.evaluate(()=>__stageStatus().loaded),0);
+ result.results.push({id:'MOB-03-title',belemRequests:0,idleMs:8000});
+ // Exercise the public menus into the selected arena.
+ for(const action of ['training','pick-0','confirm-selection','pick-1','confirm-selection','stage-belem','confirm-stage'])await page.locator(`[data-action="${action}"]`).click();
+ await page.waitForFunction(()=>__app.screen==='fight');await page.waitForFunction(()=>__stageStatus().ready);
+ assert.ok(requests.some(u=>stageUrls.has(u)),'selected arena starts loading');
+ result.results.push({id:'MOB-03-selected',stage:await page.evaluate(()=>__stageStatus())});
+ await fresh();await settle();
+ let pad=await page.locator('#dpad').boundingBox(),button=await page.locator('[data-k="G"]').boundingBox();
+ let finger={id:11,x:pad.x+pad.width*.85,y:pad.y+pad.height*.5},guard={id:12,x:button.x+button.width/2,y:button.y+button.height/2};
+ await touch('touchStart',[finger]);await touch('touchStart',[finger,guard]);
+ await page.waitForFunction(()=>__app.lastIn?.x===1&&__app.lastIn.G===1);const before=await state();
+ await page.setViewportSize({width:390,height:800});await settle(12);
+ finger.x+=2;await touch('touchMove',[finger,guard]);await settle(8);const resized=await state();
+ assert.equal(resized.input.x,1);assert.equal(resized.input.G,1);assert.equal(resized.paused,false);
+ await touch('touchCancel',[]);await settle(8);const cancelled=await state();
+ assert.equal(cancelled.input.x,0);assert.equal(cancelled.input.G,0);assert.equal(cancelled.on,0);assert.equal(cancelled.knob,'');
+ result.results.push({id:'MOB-01-resize-cancel',before,resized,cancelled});
+ await page.setViewportSize({width:390,height:844});await settle();
+ pad=await page.locator('#dpad').boundingBox();finger={id:13,x:pad.x+pad.width*.85,y:pad.y+pad.height*.5};
+ await touch('touchStart',[finger]);await page.waitForFunction(()=>__app.lastIn?.x===1);
+ await page.evaluate(()=>window.dispatchEvent(new Event('blur')));await settle();assert.equal((await state()).paused,true);
+ await touch('touchEnd',[]);await fresh();await settle(8);assert.equal((await state()).input.x,0);
+ result.results.push({id:'MOB-01-blur',paused:true,staleDirection:false});
+ // Count actual input edges, including compatibility clicks from a pointer tap.
+ for(const kind of ['click','click-detail1','Enter','Space','pointer']){
+  await fresh();await settle(8);const light=page.locator('[data-k="L"]');
+  if(kind==='click')await light.evaluate(el=>el.click());
+  else if(kind==='click-detail1')await light.evaluate(el=>el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1})));
+  else if(kind==='pointer')await light.tap();
+  else{await light.focus();await page.keyboard.press(kind);}
+  await page.waitForFunction(()=>__app.st.f[0].state==='attack');await settle(15);
+  const inputs=await page.evaluate(()=>__app.inputLog.filter(e=>e.b.split(' ').includes('J')));
+  assert.equal(inputs.length,1,`${kind}: exactly one light-attack edge`);
+  assert.equal(await page.evaluate(()=>__app.lastIn.L),0,`${kind}: released`);
+  assert.equal(await page.evaluate(()=>__app.lastIn.y),0,`${kind}: Space does not jump`);
+  result.results.push({id:'MOB-04',activation:kind,edges:inputs.length});
+ }
+ // Repeated keyboard keydown does not produce repeat actions; hidden clears a held finger.
+ await fresh();await settle();await page.locator('[data-k="L"]').focus();await page.keyboard.down('Enter');await page.keyboard.down('Enter');await page.keyboard.up('Enter');await settle(15);
+ assert.equal(await page.evaluate(()=>__app.inputLog.filter(e=>e.b.split(' ').includes('J')).length),1);
+ result.results.push({id:'MOB-04-key-repeat',edges:1});
+ const layouts=[];
+ for(const [width,height] of [[280,568],[320,568],[360,640],[390,844],[360,480],[568,320],[667,375],[844,390]])for(const large of [false,true])for(const left of [false,true]){
+  await page.setViewportSize({width,height});await page.evaluate(([large,left])=>{__app.preferences.largeButtons=large;__app.preferences.leftHanded=left;},[large,left]);await settle();
+  const rects=await page.locator('#dpad,#btns .tb,#tpause,#training-tools summary').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).map(n=>{const r=n.getBoundingClientRect();return{id:n.id||n.dataset.k||'training',x:r.x,y:r.y,w:r.width,h:r.height};}));
+  for(const r of rects){assert.ok(r.w>=43.9&&r.h>=43.9,JSON.stringify({width,height,r}));assert.ok(r.x>=-.5&&r.y>=-.5&&r.x+r.w<=width+.5&&r.y+r.h<=height+.5,JSON.stringify({width,height,r}));}
+  for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){const a=rects[i],b=rects[j];assert.ok(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)<=1||Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)<=1,JSON.stringify({width,height,large,left,a,b}));}
+  layouts.push({width,height,large,left,rects});
+  if(width===280&&large&&left)await page.screenshot({path:`${out}/280-large-left.png`});
+ }
+ result.results.push({id:'MOB-05-layouts',count:layouts.length,layouts});
+ for(const [width,height] of [[390,844],[667,375]]){
+  await page.setViewportSize({width,height});await settle();
+  const sizes=await page.evaluate(async()=>{const a=__app,old=a.onRender,sizes=[];try{for(const scale of [1,.875,.75,.625]){a.onRender=()=>{a.renderScale=scale;old();};await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));sizes.push({...a.renderResolution,canvas:[game.width,game.height]});}}finally{a.onRender=old;}return sizes;});
+  for(let i=1;i<sizes.length;i++)assert.ok(sizes[i].pixels<sizes[i-1].pixels,'each requested scale saves pixels');
+  result.results.push({id:'MOB-02-pixels',viewport:[width,height],dpr:2,sizes});
+ }
+ await context.close();
+ // Genuine DPR1 reproduces the formerly clamped 405x320 short landscape case.
+ const low=await browser.newContext({viewport:{width:667,height:375},deviceScaleFactor:1,isMobile:true,hasTouch:true});const lp=await low.newPage();lp.on('pageerror',e=>result.errors.push(e.message));await open(lp);
+ await lp.evaluate(()=>{__app.mode='training';__app.hero=0;__app.foe=__roster.HEROES[1];__app.startFight();__app.st.phase='fight';});
+ const dpr1=await lp.evaluate(async()=>{const a=__app,old=a.onRender,s=[];try{for(const scale of [1,.875,.75,.625]){a.onRender=()=>{a.renderScale=scale;old();};await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));s.push({...a.renderResolution});}}finally{a.onRender=old;}return s;});
+ for(let i=1;i<dpr1.length;i++)assert.ok(dpr1[i].pixels<dpr1[i-1].pixels);result.results.push({id:'MOB-02-DPR1',sizes:dpr1});await low.close();
+ const slow=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});const sp=await slow.newPage();sp.on('pageerror',e=>result.errors.push(e.message));await open(sp);
+ const delayed=new Set(await sp.evaluate(()=>Object.values(__STAGEPACKS.belem.assets).filter(a=>a.kind!=='audio').map(a=>new URL(a.url,document.baseURI).href)));
+ let release;const held=new Promise(r=>release=r);await sp.route('**/*',async route=>{if(delayed.has(route.request().url()))await held;await route.continue().catch(()=>{});});
+ await sp.evaluate(()=>{__app.mode='training';__app.hero=0;__app.foe=__roster.HEROES[1];__app.stageId='belem';__app.enterVs();__app.vsT=-1000000;});
+ await sp.waitForFunction(()=>__app.vsReady&&__app.arenaWarm,null,{timeout:120000});
+ assert.equal(await sp.evaluate(()=>__app.arenaUseArt),false,'VS warms poster while full arena is delayed');
+ await sp.evaluate(()=>{__app.startFight();__app.st.phase='fight';});release();
+ await sp.waitForFunction(()=>__stageStatus().ready,null,{timeout:120000});
+ assert.equal(await sp.evaluate(()=>__app.arenaUseArt),false,'late art does not replace warmed poster during fight');
+ await sp.evaluate(()=>{__app.enterVs();__app.vsT=-1000000;});await sp.waitForFunction(()=>__app.vsReady&&__app.arenaWarm,null,{timeout:120000});
+ assert.equal(await sp.evaluate(()=>__app.arenaUseArt),true,'next VS warms already loaded arena');
+ result.results.push({id:'MOB-03-slow-network',posterDuringFight:true,fullArtNextVS:true});await slow.close();
+ assert.deepEqual(result.errors,[]);result.passed=true;save();console.log(`PASS: five mobile fixes, ${layouts.length} layouts, resize/cancel/blur, click/keyboard/touch, all pixel scales and late arena.`);
+}catch(e){result.failure=e.stack;save();throw e;}finally{await browser?.close();server?.kill('SIGTERM');}

@@ -12,7 +12,9 @@ function surface(name,width,height){
  cache[name]=canvas(w,h);cache[name+'Cam']=null;return cache[name];
 }
 export function belemStageStatus(){return{ready:state.ready,loaded:state.images.size,errors:[...state.errors],groups:state.pack?.groups??0,prepared:!!state.fast};}
-let loading=null,pendingLoading=null;
+let loading=null,pendingLoading=null,registeredPack=null;
+/** Register the first arena without fetching or decoding its art. */
+export function registerBelemStage(pack){registeredPack=pack;}
 function trackLoading(promise,pack=null){
  const request={promise,pack};loading=promise;pendingLoading=request;
  const settled=()=>{if(pendingLoading===request)pendingLoading=null;};
@@ -23,13 +25,15 @@ export function belemStageLoading(){return loading||Promise.resolve();}
 /** Registra um carregamento que ainda vai começar (depois da interface essencial). */
 export function expectBelemStage(promise){trackLoading(promise);}
 export function loadBelemStage(pack){
+ registeredPack=pack;
  if(pendingLoading?.pack===pack)return pendingLoading.promise;
  return trackLoading(loadBelem(pack),pack);
 }
 /** Retry an incomplete arena after its previous request has settled. */
 export function requestBelemStage({retry=false}={}){
  if(pendingLoading)return pendingLoading.promise;
- if(state.pack&&(!state.ready||retry))return loadBelemStage(state.pack);
+ const pack=registeredPack||state.pack;
+ if(pack&&(!state.ready||retry||state.pack!==pack))return loadBelemStage(pack);
  return belemStageLoading();
 }
 async function loadBelem(pack){

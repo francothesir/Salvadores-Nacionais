@@ -28,7 +28,7 @@ export function createTouch(devices, root = document.body) {
   };
   const show = () => { if(document.documentElement.classList.contains('touch'))return;document.documentElement.classList.add('touch');orientation(); };
   for (const el of wrap.querySelectorAll('button')) {
-    const key=el.dataset.k;
+    const key=el.dataset.k,pointerClicks=new Map();
     if(el.classList.contains('tb')) {
       const full=el.textContent, short=({G:'DEF',S:'ESP'})[key]||full;
       const text=document.createElement('span');text.className='arcade-control-text';text.textContent=full;
@@ -39,11 +39,37 @@ export function createTouch(devices, root = document.body) {
     }
     el.addEventListener('pointerdown',e=>{
       if (wrap.dataset.live !== 'true') return;
+      for(const [id,at] of pointerClicks)if(!active.has(id)&&performance.now()-at>1000)pointerClicks.delete(id);
+      pointerClicks.set(e.pointerId,performance.now());
       e.preventDefault(); el.setPointerCapture(e.pointerId); active.set(e.pointerId,key); el.classList.add('on');
       for (const k of keys(key)) set(k,true);
     });
+    const pulse=()=>{
+      if (wrap.dataset.live !== 'true') return;
+      // The combat queue preserves both edges even between simulation ticks.
+      const token=Symbol(key);active.set(token,key);
+      for(const k of keys(key))set(k,true);
+      active.delete(token);
+      for(const k of keys(key))if(![...active.values()].some(other=>keys(other).includes(k)))set(k,false);
+    };
+    el.addEventListener('click',e=>{
+      // Deduplicate only a press actually observed here. Click-only assistive
+      // activation is valid even with detail=1 and no pointerdown.
+      const compatibilityClick=e.pointerId==null&&e.detail>0&&[...pointerClicks.values()].some(at=>performance.now()-at<1000);
+      if(pointerClicks.has(e.pointerId)||compatibilityClick){
+        if(compatibilityClick)pointerClicks.clear();else pointerClicks.delete(e.pointerId);
+        e.preventDefault();return;
+      }
+      e.preventDefault();pulse();
+    });
+    for(const type of ['keydown','keyup'])el.addEventListener(type,e=>{
+      if(!['Enter',' '].includes(e.key))return;
+      e.preventDefault();e.stopPropagation();
+      if(type==='keydown'&&!e.repeat)pulse();
+    });
     const up=e=>{
       if (!active.has(e.pointerId)) return;
+      if(e.type==='pointerup')pointerClicks.set(e.pointerId,performance.now());else pointerClicks.delete(e.pointerId);
       e.preventDefault(); active.delete(e.pointerId);
       for (const k of keys(key)) if (![...active.values()].some(other=>keys(other).includes(k))) set(k,false);
       if (![...active.values()].includes(key)) el.classList.remove('on');
@@ -66,7 +92,8 @@ export function createTouch(devices, root = document.body) {
   wrap.addEventListener('touchstart',e=>{if(wrap.dataset.live==='true'&&e.target.closest('#dpad,.tb,#tpause'))e.preventDefault();},{passive:false});
   wrap.addEventListener('contextmenu',e=>e.preventDefault());
   window.addEventListener('touchstart',show,{once:true,passive:true});
-  window.addEventListener('resize',orientation);
+  // Resizing (including browser toolbars) must not discard a captured finger.
+  // Pointer moves use the current bounds; cancel/blur/visibility still release it.
   document.addEventListener('visibilitychange',orientation);
   window.addEventListener('blur',()=>{reset();app?.interrupt('blur');orientation();});
   if(window.matchMedia?.('(pointer: coarse)').matches)show();

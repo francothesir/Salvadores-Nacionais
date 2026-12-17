@@ -3,11 +3,12 @@ import { createApp } from './ui/app.js';
 import { createDevices } from './ui/devices.js';
 import { registerSprites, spriteLoadStatus, spriteLoadingDiagnostics } from './render/sprites.js';
 import { loadStagePosters, stagePosterStatus } from './render/stage-posters.js';
-import { loadBelemStage, belemStageStatus, expectBelemStage } from './render/belem-stage.js';
+import { registerBelemStage, belemStageStatus } from './render/belem-stage.js';
 import { configureStageAudio, stageAudioStatus, sfx } from './ui/audio.js';
 import { configureFighterAudio, fighterAudioStatus } from './ui/fighter-audio-player.js';
 import { CLIPS } from './ui/fighter-audio-library.js';
 import { createTouch } from './ui/touch.js';
+import { mobileBackingSize } from './ui/mobile-resolution.js';
 import { landscapeTouchLayout, touchSafeInsets } from './ui/touch-layout.js';
 import { createPlayOptions } from './ui/play-options.js';
 import {HEROES, BOSSES} from './data/characters/index.js';
@@ -46,9 +47,9 @@ function fit() {
     {leftHanded:app.preferences.leftHanded,largeButtons:app.preferences.largeButtons,insets}) : null;
   if (landscape) {
     const arena=app.touchLandscapeLayout.arena;
-    const density=Math.min(devicePixelRatio||1,2)*(app.renderScale||1);
-    const height=Math.max(320,Math.min(1080,Math.round(arena.height*density/8)*8));
-    const width=Math.max(1,Math.ceil(height*arena.width/arena.height));
+    const resolution=mobileBackingSize(arena.width,arena.height,{dpr:devicePixelRatio,scale:app.renderScale});
+    app.renderResolution=resolution;
+    const {width,height}=resolution;
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;
       const c=canvas.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';}
     app.fightViewportWidth=canvas.width/canvas.height*1080;
@@ -62,8 +63,9 @@ function fit() {
   const r = Math.min(innerWidth / 1920, (portrait ? Math.max(120, innerHeight - 360) : innerHeight) / 1080);
   document.documentElement.style.setProperty('--arena-height', `${Math.floor(1080*r)}px`);
   // Match the backing store to the displayed arena; simulation stays at 1920×1080 / 60Hz.
-  const nativeWidth = Math.min(1280, Math.max(768, Math.round(1920*r*Math.min(devicePixelRatio || 1,2)/16)*16));
-  const backingWidth = app.touchUI ? Math.max(640,Math.round(nativeWidth*(app.renderScale || 1)/16)*16) : 1920;
+  const resolution=app.touchUI?mobileBackingSize(1920*r,1080*r,{dpr:devicePixelRatio,scale:app.renderScale,portrait:true}):null;
+  app.renderResolution=resolution;
+  const backingWidth=resolution?.width||1920;
   if(canvas.width!==backingWidth||canvas.height!==backingWidth*9/16){canvas.width=backingWidth;canvas.height=backingWidth*9/16;
     const c=canvas.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';}
   canvas.style.width = `${Math.floor(1920 * r)}px`;
@@ -98,11 +100,9 @@ window.__stageStatus = belemStageStatus;
 window.__stageArtStatus = stageArtStatus;
 window.__stageAudioStatus = stageAudioStatus;
 if (q.has('audioLab')) window.__fighterAudioStatus = fighterAudioStatus;
-// Cenários só começam a baixar depois do essencial do título, para não atrasar a abertura.
-if (belemPack && q.get('stage') !== 'off') {
-  expectBelemStage(uiReady.then(() => loadBelemStage(belemPack)));
-  // Each arena selects its own registered audio pack.
-}
+// Metadata only: Belém downloads when the chosen encounter enters VS,
+// like the other arenas. No speculative arena traffic on slow/data-saving links.
+if (belemPack && q.get('stage') !== 'off') registerBelemStage(belemPack);
 for (const [id, pack] of Object.entries(window.__STAGEPACKS || {})) configureStageAudio(pack, id);
 // Arenas pintadas só registram metadados; cada uma baixa quando aparece.
 registerStageArt(window.__STAGEPACKS || {});

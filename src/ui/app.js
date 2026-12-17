@@ -177,6 +177,7 @@ export function createApp(canvas, devices, opts = {}) {
     setTimeout(warmAudio, 0);
     app.vsPacks = ids;
     app.arenaWarm = false;
+    app.arenaUseArt = null;
     const stageId = encounterStage(app), loadingArena = stageId === 'belem' ? requestBelemStage({retry}) : requestStageArt(stageId,{retry:true});
     const effects = () => Promise.all([
       prepareSprites(ids.filter(id => id.startsWith('zanata') && id.endsWith('-fx')), ['fx-estalo','fx-impacto','fx-defesa'], { activate: false, retry }),
@@ -739,8 +740,11 @@ export function createApp(canvas, devices, opts = {}) {
 
   // Use current arena art; the embedded current poster covers loading failures.
   function drawArena(stage, frame, warm = false, viewport, cameraX = app.cam) {
-    const ready = stage === 'belem' ? drawBelemStage(c, cameraX, frame, warm, { viewport })
-      : drawStageArt(c, stage, cameraX, frame, { reducedEffects: preferences.reducedEffects, warm, viewport });
+    // A late arena must not upload its full textures in the middle of a fight.
+    // Keep the warmed poster for this match; the next VS can warm the full art.
+    const useArt=app.screen!=='fight'||app.arenaUseArt!==false;
+    const ready = useArt && (stage === 'belem' ? drawBelemStage(c, cameraX, frame, warm, { viewport })
+      : drawStageArt(c, stage, cameraX, frame, { reducedEffects: preferences.reducedEffects, warm, viewport }));
     if (!ready) drawStageBackdrop(c, stage, 0, viewport?.top || 0, viewport?.width || W, (viewport?.bottom || H) - (viewport?.top || 0));
     return ready;
   }
@@ -752,7 +756,7 @@ export function createApp(canvas, devices, opts = {}) {
     c.save();
     try {
       const stage = encounterStage(app);
-      drawArena(stage, 0, true);
+      app.arenaUseArt=drawArena(stage, 0, true);
       warmSprites(c, app.vsPacks || []);
       app.arenaWarm = true;
     } catch (error) {

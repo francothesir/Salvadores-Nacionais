@@ -7,7 +7,7 @@
  */
 import { HEROES, ALL } from '../data/characters/index.js';
 import { CHAPTERS } from '../data/story.js';
-import { currentChapter, nextChapter, tourComplete } from './story.js';
+import { currentChapter, nextChapter, chapterCompletionMessage } from './story.js';
 import { isRivalLocked, rivalUnlockChapter } from './rivals.js';
 import {
   RETRO as R, ptext, ptextWidth, pwrap, pixelIcon, pixelPortrait, navyBackground, pixelBox, playerTag, fighterCard, drawLockedPortrait,
@@ -284,9 +284,7 @@ function storyMap(c, a, keys) {
   ptext(c, `CAPÍTULO ${ch.n} — ${ch.place}`, 52, 918, 4, 'gold', 'left', 1800);
   let msg;
   if (run.cleared) {
-    const next = nextChapter(run);
-    msg = tourComplete(run) ? 'TURNÊ COMPLETA! A FOME ACABOU NO MUNDO. JOGUE COM OUTRO SALVADOR PARA VER O FINAL DELE.'
-      : next ? `CAPÍTULO VENCIDO! PRÓXIMA PARADA: ${next.place}, CONTRA ${next.bossName}.` : 'CAPÍTULO VENCIDO! O PRÓXIMO CHEGA NUMA PRÓXIMA VERSÃO.';
+    msg = chapterCompletionMessage(run);
   } else msg = run.fights.map((f, i) => `${i < run.idx ? '✓' : i === run.idx ? '▶' : '•'} CHEFE: ${ALL[f.foe].name}`).join('   ');
   pwrap(msg, 1800, 3).slice(0, 2).forEach((l, i) => ptext(c, l, 52, 958 + i * 30, 3, 'cream', 'left'));
   const chooser = !run.cleared && run.idx === 0 && run.done > 0;

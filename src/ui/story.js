@@ -97,6 +97,15 @@ export const closingPages = (run, heroName) => (CLOSING[currentChapter(run).boss
 /** A turnê inteira terminou? (último capítulo vencido) */
 export const tourComplete = (run) => run.cleared && currentChapter(run).n === CHAPTERS.length;
 
+/** One completion message for the canvas, touch menu and accessible summary. */
+export function chapterCompletionMessage(run) {
+  if (!run.cleared) return '';
+  if (tourComplete(run)) return 'TURNÊ COMPLETA! A FOME ACABOU NO MUNDO. FINAL LIBERADO NA GALERIA. JOGUE COM OUTRO SALVADOR PARA VER O FINAL DELE.';
+  const next = nextChapter(run);
+  return next ? `CAPÍTULO VENCIDO! PRÓXIMA PARADA: ${next.place}, CONTRA ${next.bossName}.`
+    : 'CAPÍTULO VENCIDO! O PRÓXIMO CHEGA NUMA PRÓXIMA VERSÃO.';
+}
+
 /** Falas antes da luta atual. '$hero' vira o herói da partida. */
 export function talkLines(run, keys, touch = false) {
   const foe = currentFight(run).foe;

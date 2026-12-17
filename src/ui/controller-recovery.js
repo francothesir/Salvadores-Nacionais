@@ -1,10 +1,21 @@
-import { clearCombatInput } from './devices.js';
+import { clearCombatInput, clearPressed } from './devices.js';
+
+function clearRecoveryInput(devices) {
+  devices.pressed = {};
+  clearPressed(devices);
+  clearCombatInput(devices);
+}
 
 /** Only a device assigned to this match can interrupt it. Never auto-resume. */
 export function syncControllerRecovery(app, devices) {
   const lost = devices.lostPads || [];
   devices.lostPads = [];
-  if (app.screen !== 'fight') { app.missingControllers = []; return; }
+  if (app.screen !== 'fight') {
+    app.missingControllers = [];
+    // Loading must not erase a same-index substitution before combat checks it.
+    if (app.screen === 'vs') devices.lostPads = lost;
+    return;
+  }
   app.missingControllers ||= [];
   // Loss during VS/loading must also be detected on the first combat tick.
   const assigned = app.mode === 'vs2' ? app.slots : [app.p1src];
@@ -17,7 +28,7 @@ export function syncControllerRecovery(app, devices) {
     if (slot < 0 || app.missingControllers.some(p => p.slot === slot)) continue;
     app.missingControllers.push({ ...pad, slot });
     app.paused = true; app.sub = null; app.pcur = 0;
-    clearCombatInput(devices);
+    clearRecoveryInput(devices);
   }
   if (!app.missingControllers.length) return;
   // A keyboard may explicitly replace the single-player device. Local VS never
@@ -31,6 +42,7 @@ export function syncControllerRecovery(app, devices) {
     const same = devices.pads[missing.index];
     if (same?.id === missing.id) {
       app.missingControllers = app.missingControllers.filter(p => p !== missing);
+      clearRecoveryInput(devices);
       continue;
     }
     const occupied = app.mode === 'vs2' ? app.slots.filter((_, slot) => slot !== missing.slot) : [];
@@ -41,8 +53,7 @@ export function syncControllerRecovery(app, devices) {
     if (app.mode === 'vs2') app.slots[missing.slot] = +index;
     else app.p1src = +index;
     app.missingControllers = app.missingControllers.filter(p => p !== missing);
-    pad.pressed = {}; devices.pressed = {}; devices.kbPressed = {};
-    clearCombatInput(devices);
+    clearRecoveryInput(devices);
   }
 }
 

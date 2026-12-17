@@ -202,8 +202,8 @@ export function step(st, in0 = EMPTY_INPUT, in1 = EMPTY_INPUT) {
       let w = null;
       if (dead.length === 1) w = 1 - dead[0].side;
       else if (!dead.length) {
-        const ra = a.hp / a.maxHp;
-        const rb = b.hp / b.maxHp;
+        const ra = a.ch.timeoutHealth?.(a) ?? a.hp / a.maxHp;
+        const rb = b.ch.timeoutHealth?.(b) ?? b.hp / b.maxHp;
         w = ra > rb ? 0 : rb > ra ? 1 : null;
         emit(st, { t: 'timeup' });
       }

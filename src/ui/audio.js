@@ -3,13 +3,20 @@ import { fighterAudioBuffer, fighterAudioReady, playFighterCue, setFighterAudioG
 
 import { createCombatFoley } from './combat-foley.js';
 import { AUDIO_CHANNELS, readAudioVolumes, storeAudioVolumes } from './audio-settings.js';
+import { createSoundtrackPlayer } from './soundtrack.js';
 
 const fighterCues = createFighterAudioCues();
 const foleyCues = createCombatFoley();
+export const COMBAT_EFFECT_GAIN = .22;
 function getStorage() {
   try { return globalThis.localStorage; } catch { return undefined; }
 }
 const levels = readAudioVolumes(getStorage());
+const soundtrack = createSoundtrackPlayer({ context: ctx, onChange: () => { stageGain(); menuGain(); } });
+export function configureSoundtrack(tracks) { soundtrack.configure(tracks); }
+export function selectSoundtrack(selection, options) { soundtrack.select(selection, options); }
+export function setSoundtrackActive(active) { soundtrack.setActive(active); }
+export function soundtrackStatus() { return soundtrack.status(); }
 
 export function audioVolume(id) { return levels[id]; }
 export function adjustAudioVolume(id, delta) {
@@ -17,6 +24,7 @@ export function adjustAudioVolume(id, delta) {
   levels[id] = Math.max(0, Math.min(100, Math.round(levels[id] + delta)));
   storeAudioVolumes(getStorage(), levels);
   setFighterAudioGain(levels.effects / 100);
+  soundtrack.setMix({ muted, volume: levels.music / 100 });
   stageGain();
   menuGain();
 }
@@ -31,7 +39,7 @@ let listening = false;
 
 function menuGain() {
   if (!menu.gain || !AC) return;
-  const audible = menu.active && !stage.active && !muted && !globalThis.document?.hidden;
+  const audible = menu.active && !stage.active && !soundtrack.status().active && !muted && !globalThis.document?.hidden;
   menu.gain.gain.setTargetAtTime(audible ? .17 * levels.music / 100 : 0, AC.currentTime, .03);
 }
 
@@ -59,7 +67,8 @@ function stageGain() {
   const audible = stage.active && !muted && !(typeof document !== 'undefined' && document.hidden);
   if (!stage.master || !AC) return;
   for (const [channel, output] of [['music', stage.music], ['ambience', stage.ambience]]) {
-    output.gain.setTargetAtTime(levels[channel] / 100, AC.currentTime, .025);
+    const replaced = channel === 'music' && soundtrack.status().active && soundtrack.status().available;
+    output.gain.setTargetAtTime(replaced ? 0 : levels[channel] / 100, AC.currentTime, .025);
   }
   stage.master.gain.setTargetAtTime(audible ? .6 : 0, AC.currentTime, .025);
 }
@@ -102,12 +111,15 @@ export function configureStageAudio(pack, id = 'belem') {
   const unlock = () => {
     stage.gesture = true;
     warmAudio();
+    soundtrack.setMix({ muted, volume: levels.music / 100 });
+    soundtrack.unlock();
     void loadCurrentAudio();
     startStageAudio();
   };
   window.addEventListener('pointerdown', unlock, { passive: true }); window.addEventListener('keydown', unlock);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopFighterAudio();
+    soundtrack.visibilityChanged();
     stageGain();
     menuGain();
   });
@@ -161,13 +173,15 @@ function menuCue(clip, gain) {
 }
 
 export const sfx = {
-  menu: () => menuCue('ui-tick', .15),
-  ok: () => menuCue('ui-ok', .24),
+  menu: () => menuCue('ui-tick', .055),
+  ok: () => menuCue('ui-ok', .075),
   isMuted: () => muted,
   toggleMute: () => {
     muted = !muted;
     if (muted) stopFighterAudio();
     else { retryStageAudio(); warmAudio(); void loadCurrentAudio(); startStageAudio(); }
+    soundtrack.setMix({ muted, volume: levels.music / 100 });
+    if (!muted) soundtrack.retry();
     stageGain();
     menuGain();
     return muted;
@@ -184,7 +198,10 @@ export function audioEvents(st, mode) {
   const signature = fighterCues(st);
   const common = foleyCues(st, mode, fighterAudioReady());
   if (muted || globalThis.document?.hidden) return;
+  const contacts = st.events.filter(e => e.t === 'hit');
+  soundtrack.duck(contacts.some(e => e.super) ? [...contacts, { t: 'super' }] : contacts, levels.effects / 100);
   if (st.events.some(e => e.t === 'trainingReset')) stopFighterAudio();
-  for (const cue of common) playFighterCue(cue);
-  for (const cue of signature) playFighterCue(cue);
+  // Combat sits below the approved music mix; menu feedback keeps its own level.
+  for (const cue of common) playFighterCue({ ...cue, gain: cue.gain * COMBAT_EFFECT_GAIN });
+  for (const cue of signature) playFighterCue({ ...cue, gain: cue.gain * COMBAT_EFFECT_GAIN });
 }

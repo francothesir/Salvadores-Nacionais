@@ -1,9 +1,10 @@
-const VOICE_LIMIT = 10;
+const VOICE_LIMIT = 6;
 let context, bus, loading, effectsGain = 1;
 let clips = {};
 
 export function configureFighterAudio(library) { clips = library; }
 const buffers = new Map(), voices = new Set();
+const retiringVoices = new Set();
 let played = 0, lastCue = null;
 const errors = [], counts = new Map();
 
@@ -41,19 +42,34 @@ export function setFighterAudioGain(value) {
 }
 
 function stopVoice(voice) {
-  if (!voices.delete(voice)) return;
+  const active = voices.delete(voice), retiring = retiringVoices.delete(voice);
+  if (!active && !retiring) return;
   voice.source.stop();
   voice.source.disconnect();
   voice.gain.disconnect();
   voice.pan?.disconnect();
 }
 
+function fadeContact(voice) {
+  if (!voices.delete(voice)) return;
+  retiringVoices.add(voice);
+  voice.gain.gain.cancelScheduledValues(context.currentTime);
+  voice.gain.gain.setTargetAtTime(0, context.currentTime, .002);
+  voice.source.stop(context.currentTime + .008);
+}
+
 export function stopFighterAudio() {
   for (const voice of voices) stopVoice(voice);
+  for (const voice of retiringVoices) stopVoice(voice);
 }
 
 export function playFighterCue(cue) {
   if (!effectsGain || !context || context.state !== 'running' || !buffers.has(cue.clip)) return;
+  const contact = cue.clip.startsWith('impact-') || cue.clip === 'guard';
+  // Dry contact tails are short; keep at most two, so projectile bursts and
+  // rapid strings cannot pile up a wall of identical impacts.
+  const contacts = [...voices].filter(v => v.contact);
+  if (contact && contacts.length >= 2) fadeContact(contacts[0]);
   if (voices.size >= VOICE_LIMIT) stopVoice(voices.values().next().value);
   const source = context.createBufferSource();
   const gain = context.createGain();
@@ -66,10 +82,11 @@ export function playFighterCue(cue) {
     pan.pan.value = cue.side === 0 ? -.18 : cue.side === 1 ? .18 : 0;
     gain.connect(pan).connect(bus);
   } else gain.connect(bus);
-  const voice = { source, gain, pan };
+  const voice = { source, gain, pan, contact };
   voices.add(voice);
   source.onended = () => {
-    if (!voices.delete(voice)) return;
+    const active = voices.delete(voice), retiring = retiringVoices.delete(voice);
+    if (!active && !retiring) return;
     source.disconnect();
     gain.disconnect();
     pan?.disconnect();

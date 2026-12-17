@@ -6,7 +6,8 @@ import {chromium} from 'playwright-core';
 
 const executablePath=process.env.CHROMIUM_PATH||['/usr/bin/chromium','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(existsSync);
 const moduleURL=async file=>'data:text/javascript;base64,'+Buffer.from(await fs.readFile(new URL(file,import.meta.url),'utf8')).toString('base64');
-const urls={fixed:await moduleURL('../../src/render/belem-sky.js'),legacy:await moduleURL('../../src/render/stage-viewport.js')};
+// A negative control must retain the historical bug even when shared helpers improve.
+const urls={fixed:await moduleURL('../../src/render/belem-sky.js'),legacy:await moduleURL('../fixtures/stage-viewport-before-20261217.js'),current:await moduleURL('../../src/render/stage-viewport.js')};
 
 test('Belém sky stays exact on CPU/default and rejects legacy seams with software GPU AA',async t=>{
  assert.ok(executablePath,'Set CHROMIUM_PATH to execute the real Canvas raster regression');
@@ -27,12 +28,12 @@ test('Belém sky stays exact on CPU/default and rejects legacy seams with softwa
   const page=await browser.newPage();
   for(const readFrequently of [false,true]){
   const result=await page.evaluate(async({urls,readFrequently})=>{
-   const {drawBelemSkyOverscan}=await import(urls.fixed),{drawSkyOverscan,drawHorizontalBleed}=await import(urls.legacy);
+   const {drawBelemSkyOverscan}=await import(urls.fixed),{drawSkyOverscan,drawHorizontalBleed:drawLegacyHorizontalBleed}=await import(urls.legacy),{drawHorizontalBleed}=await import(urls.current);
    const image=new OffscreenCanvas(1920,1080),ic=image.getContext('2d');ic.fillStyle='rgb(108,82,127)';ic.fillRect(0,0,1920,1080);
    function render(zoom,sx,sy,fixed){
     const canvas=new OffscreenCanvas(1920,1080),c=canvas.getContext('2d',{willReadFrequently:readFrequently}),offsetY=930*(1-zoom),width=Math.ceil(1920/zoom+256),top=-offsetY/zoom-128;
     c.fillStyle='#14101e';c.fillRect(0,0,1920,1080);
-    const background=new OffscreenCanvas(width,1080),bg=background.getContext('2d');drawHorizontalBleed(bg,image,0,0,1920,1080,width);
+    const background=new OffscreenCanvas(width,1080),bg=background.getContext('2d');(fixed?drawHorizontalBleed:drawLegacyHorizontalBleed)(bg,image,0,0,1920,1080,width);
     c.translate(sx,sy+offsetY);c.scale(zoom,zoom);c.translate(-128,0);
     if(fixed)drawBelemSkyOverscan(c,image,1920,1080,{top,width});else drawSkyOverscan(c,image,0,1920,1080,{top,width});
     c.drawImage(background,0,0);

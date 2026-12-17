@@ -40,6 +40,9 @@ export function spriteProgress(f, animation) {
   if (f.state === 'prejump') return Math.min(0.499, f.sf / SYS.JUMP.pre * 0.5);
   if (f.state === 'land') return Math.max(0, 0.499 * (1 - f.sf / Math.max(1, f.landFrames || SYS.JUMP.land)));
   if (f.state === 'guard') return Math.min(0.499, f.sf / 8 * 0.5);
+  // M'Dep's later low-guard drawings recover to standing. A held low block
+  // must remain on its planted crouching pose for the entire incoming hit.
+  if (f.state === 'blockstun' && f.crouchBlock && f.y <= 0) return .499;
   if (f.state === 'blockstun') return Math.min(0.899, 0.45 + f.sf / Math.max(1, f.sf + f.stun) * 0.45);
   if (['hitstun', 'frozen', 'slip'].includes(f.state)) return progress(f.sf / Math.max(1, f.sf + f.stun));
   if (f.state === 'air' && !f.airGuard) {

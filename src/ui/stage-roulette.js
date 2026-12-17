@@ -7,8 +7,9 @@ export function createStageRoll(count, random = Math.random) {
 }
 export function advanceStageRoll(roll) {
   roll.tick++;
-  const hop = Math.floor(roll.tick / 3);
+  const hopTicks = Math.max(1, Math.min(3, Math.floor(42 / (2 * roll.count))));
+  const hop = Math.floor(roll.tick / hopTicks);
   roll.index = Math.min(hop, roll.hops - 1) % roll.count;
-  // Brief hold on the result; overall duration is 0.5–0.8 s for seven maps.
-  return roll.tick >= roll.hops * 3 + 6;
+  // Keep the complete pass and short result hold below 0.8 s for the current catalog.
+  return roll.tick >= roll.hops * hopTicks + 6;
 }

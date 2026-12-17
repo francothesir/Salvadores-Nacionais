@@ -4,7 +4,9 @@ import { stagePosterStatus, drawStageBackdrop } from '../render/stage-posters.js
 import { controlsHint } from './retro-screens.js';
 
 // Shared PC hit targets. Mobile reflows these same choices as native buttons.
-export const stageCard = i => ({ x: 65 + i % 2 * 430, y: 195 + Math.floor(i / 2) * 175, w: 410, h: 150 });
+export const STAGE_COLUMNS = STAGES.length + 1 > 8 ? 3 : 2;
+export const stageCard = i => ({ x: 65 + i % STAGE_COLUMNS * (860 / STAGE_COLUMNS),
+  y: 195 + Math.floor(i / STAGE_COLUMNS) * 175, w: 860 / STAGE_COLUMNS - 20, h: 150 });
 export const stageConfirm = { x: 980, y: 890, w: 850, h: 76 };
 const previews = new Map();
 export function stagePreviewKey(id) {

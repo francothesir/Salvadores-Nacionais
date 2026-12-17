@@ -13,8 +13,8 @@ function selectRival(app, devices, mode) {
   app.foeCur = 1; press(app, devices); assert.equal(app.screen, 'selectStage');
 }
 
-test('seven arenas override the opponent only in versus/training; story stays canonical', () => {
-  assert.equal(new Set(STAGES.map(s => s.id)).size, 7);
+test('eight arenas override the opponent only in versus/training; seven story chapters stay canonical', () => {
+  assert.equal(new Set(STAGES.map(s => s.id)).size, 8);
   for (const stage of STAGES) {
     for (const mode of ['versus', 'vs2', 'training']) assert.equal(encounterStage({ mode, stageId: stage.id, foe: ALL.zanata }), stage.id);
     for (let chapter = 0; chapter < 7; chapter++) assert.equal(encounterStage({ mode: 'story', story: { chapter }, stageId: stage.id }), CHAPTER_STAGES[chapter]);
@@ -46,7 +46,7 @@ test('versus and training choose rival, then map, before entering VS; back prese
       press(app, devices, 'back'); assert.equal(app.screen, 'selectStage');
     }
     app.stageCur = 0; press(app, devices, 'left'); assert.equal(app.stageCur, STAGES.length);
-    press(app, devices, 'down'); assert.equal(app.stageCur, 1);
+    press(app, devices, 'down'); assert.equal(app.stageCur, 2);
   }
 });
 
@@ -55,7 +55,7 @@ test('random chooses a valid map once; restart and rematch preserve it', t => {
   selectRival(app, devices, 'training'); app.stageCur = STAGES.length;
   press(app, devices);
   for (let i = 0; i < 60 && app.screen === 'selectStage'; i++) app.tick();
-  const id = app.stageId; assert.ok(CHAPTER_STAGES.includes(id));
+  const id = app.stageId; assert.ok(STAGES.some(stage => stage.id === id));
   app.startFight(); assert.equal(encounterStage(app), id);
   const previous = app.st; app.paused = true; app.pcur = 5; press(app, devices);
   assert.notEqual(app.st, previous); assert.equal(encounterStage(app), id);

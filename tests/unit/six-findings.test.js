@@ -25,14 +25,18 @@ test('SN-01: an app starts and reopens campaign progress with a denied storage g
   setup(t);
   const prior = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new DOMException('Denied', 'SecurityError'); } });
-  t.after(() => Object.defineProperty(globalThis, 'localStorage', prior));
-  const app = createApp(document.createElement('canvas'), createDevices(window));
-  assert.equal(app.screen, 'title');
-  saveCleared(createRunAt('dney', 0));
-  app.hero = HEROES.findIndex(h => h.id === 'dney'); app.startStory();
-  assert.equal(loadProgress().dney, 1); assert.equal(app.story.chapter, 1);
-  app.render(0);
-  assert.ok(descendants(document.body).some(n => n.textContent?.includes('Progresso somente nesta aba')));
+  // Restore before setup's cleanup, regardless of Node's after-hook ordering.
+  try {
+    const app = createApp(document.createElement('canvas'), createDevices(window));
+    assert.equal(app.screen, 'title');
+    saveCleared(createRunAt('dney', 0));
+    app.hero = HEROES.findIndex(h => h.id === 'dney'); app.startStory();
+    assert.equal(loadProgress().dney, 1); assert.equal(app.story.chapter, 1);
+    app.render(0);
+    assert.ok(descendants(document.body).some(n => n.textContent?.includes('Progresso somente nesta aba')));
+  } finally {
+    Object.defineProperty(globalThis, 'localStorage', prior);
+  }
 });
 
 for (const bossSide of [0, 1]) test(`SN-04: transforming on the final frame cannot reverse time-up victory (boss side ${bossSide})`, () => {

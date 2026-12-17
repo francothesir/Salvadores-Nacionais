@@ -1,6 +1,7 @@
 import { SYS } from '../data/system.js';
 
 const LIGHTS = {
+  rio: { rim: 'rgba(255,244,216,.35)', brightness: 1.015 },
   inferno: { rim: 'rgba(255,180,116,.7)', brightness: 1.08 },
   mansao: { rim: 'rgba(255,222,164,.48)', brightness: 1.025 },
   palco: { rim: 'rgba(170,195,255,.5)', brightness: 1.035 },

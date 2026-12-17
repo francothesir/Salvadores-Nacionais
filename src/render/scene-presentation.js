@@ -38,15 +38,7 @@ export function drawFighterShadow(c, f, presentation) {
   c.beginPath(); c.arc(0, 0, 1, 0, Math.PI * 2); c.fill(); c.restore();
 }
 
-/** Small body-only squash keeps feet planted and preserves all recovery times. */
-export function bodyCompression(f) {
-  if (f.state === 'prejump') {
-    const q = Math.min(1, (f.sf || 0) / SYS.JUMP.pre);
-    return { x: 1 + q * .018, y: 1 - q * .035 };
-  }
-  if (f.state === 'land') {
-    const q = Math.min(1, (f.sf || 0) / Math.max(1, f.landFrames || SYS.JUMP.land));
-    return { x: 1 + .025 * (1 - q), y: 1 - .045 * (1 - q) };
-  }
+/** Painted poses already contain anticipation/landing; preserve their proportions. */
+export function bodyCompression(_f) {
   return { x: 1, y: 1 };
 }

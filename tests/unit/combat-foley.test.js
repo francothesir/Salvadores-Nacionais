@@ -38,7 +38,7 @@ test('embedded WAVs have independent PCM and no clipping', () => {
   assert.equal(hashes.size, files.length);
 });
 
-test('a real Dney shot sounds at launch, dry fire clicks, and reloading has its own cue', () => {
+test('Dney misses and bullet launches are silent; dry fire and reloading keep quiet resource feedback', () => {
   const { st, select } = practice('dney');
   const shots = [];
   for (let n = 0; n < 48; n++) {
@@ -47,7 +47,7 @@ test('a real Dney shot sounds at launch, dry fire clicks, and reloading has its 
     if (cues.some(cue => cue.clip === 'shot')) assert.ok(st.events.some(e => e.t === 'spawn' && e.kind === 'shot'));
     shots.push(...cues.map(cue => cue.clip));
   }
-  assert.equal(shots.filter(clip => clip === 'shot').length, 1);
+  assert.equal(shots.filter(clip => clip === 'shot').length, 0);
   st.f[0].res.ammo = 0;
   const dry = [];
   for (let n = 0; n < 42; n++) {
@@ -64,12 +64,14 @@ test('a real Dney shot sounds at launch, dry fire clicks, and reloading has its 
   assert.equal(reload.filter(clip => clip === 'reload').length, 1);
 });
 
-test('a delayed hazard is silent on spawn and sounds on strike, with same-frame repeats limited', () => {
+test('a delayed hazard stays silent until it actually contacts the opponent, with repeats limited', () => {
   const { st, select } = practice('trunks');
   st.events = [{ t: 'spawn', side: 0, kind: 'ambulance' }];
   assert.deepEqual(select(st, 'training'), []);
   st.events = Array.from({ length: 3 }, () => ({ t: 'strike', side: 0, kind: 'ambulance' }));
-  assert.deepEqual(select(st, 'training').map(cue => cue.clip), ['ambulance']);
+  assert.deepEqual(select(st, 'training'), []);
+  st.events.push({t:'hit',side:0,power:'H',kind:'ambulance'});
+  assert.deepEqual(select(st,'training').map(cue=>cue.clip),['ambulance','impact-heavy']);
 });
 
 test('defense and results have separate cues and Majis does not double a signature sample', () => {
@@ -84,7 +86,7 @@ test('defense and results have separate cues and Majis does not double a signatu
   assert.equal(select(st, 'vs2')[0].clip, 'cue-draw');
 });
 
-test('every roster entry produces a valid cue for each released move', () => {
+test('every roster entry produces valid contact cues, while release alone never implies a hit', () => {
   const exists = new Set(readdirSync(audioDir));
   for (const ch of [...HEROES, ...BOSSES]) {
     const { st, select } = practice(ch.id);
@@ -95,7 +97,7 @@ test('every roster entry produces a valid cue for each released move', () => {
       st.f[0].move = m;
       st.f[0].sf = m.hits[0]?.from ?? m.startup;
       st.events = [{ t: 'move', side: 0, type: m.type, key },
-        ...m.spawn.map(entity => ({ t: 'spawn', side: 0, kind: entity.kind }))];
+        ...m.spawn.map(entity => ({ t: 'spawn', side: 0, kind: entity.kind })), {t:'hit',side:0,power:m.btn,combo:1}];
       for (const cue of select(st, 'training', false)) {
         assert.ok(exists.has(cue.clip + '.wav'), `${ch.id} ${key} ${cue.clip}`);
         if (!['cloth', 'rush'].includes(cue.clip)) ownCues.add(cue.clip);

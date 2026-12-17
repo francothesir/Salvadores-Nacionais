@@ -41,6 +41,8 @@ jobs:
       - run: npx playwright-core install --with-deps chromium
       - name: Exercise the actual compact site
         run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) node tools/smoke-compact-site.mjs --root="$RUNNER_TEMP/site" --output="$RUNNER_TEMP/compact-evidence"
+      - name: Verify artist music and contact-only quiet effects in the compact delivery
+        run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) node tools/smoke-published-audio.mjs --root="$RUNNER_TEMP/site" --output="$RUNNER_TEMP/compact-evidence/audio"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

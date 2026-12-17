@@ -28,6 +28,8 @@ for(let i=0;i<names.length;i++){
  assert.ok(end>start);globals[names[i]]=JSON.parse(html.slice(start,end));
 }
 const urls=new Set();
+const musicStart=html.indexOf('window.__SOUNDTRACK=');
+if(musicStart>=0){const start=musicStart+'window.__SOUNDTRACK='.length;const music=JSON.parse(html.slice(start,html.indexOf(';\n',start)));for(const track of Object.values(music))urls.add(track.url);}
 for(const packs of [globals.SPRITES,globals.SPRITEPOSTERS])for(const pack of Object.values(packs))for(const url of Object.values(pack))urls.add(url);
 assert.deepEqual(Object.keys(globals.STAGEPOSTERS).sort(),Object.keys(globals.STAGEPACKS).sort(),'every current arena has an embedded preview');
 for(const [id,url] of Object.entries(globals.STAGEPOSTERS)){

@@ -38,7 +38,7 @@ import { text, slab, halftone } from '../render/draw.js';
 import { readInput, takePressed, pollPad, clearCombatInput, glyphs, rumble, remapPad, resetPad, PS_NAMES, readInputFrom, takePressedFrom, clearPressed, rumbleOn, padLabel } from './devices.js';
 import { COMBOS } from '../data/combos.js';
 import { createTracker, trackCombo, createRunner, runnerInput, runnerDone, stepLabel } from '../core/combos.js';
-import { audioEvents, audioVolume, adjustAudioVolume, sfx, setMenuAudioActive, setStageAudioActive, selectStageAudio, warmAudio } from './audio.js';
+import { audioEvents, audioVolume, adjustAudioVolume, sfx, setMenuAudioActive, setStageAudioActive, selectStageAudio, warmAudio, selectSoundtrack, setSoundtrackActive } from './audio.js';
 import { banterEvents } from './banter.js';
 import {drawComicScreen,drawComicPause,FOE_COLS} from './comic-screens.js';
 import {comicBackground} from '../render/comic-ui.js';
@@ -164,6 +164,7 @@ export function createApp(canvas, devices, opts = {}) {
 
   // Entra na tela de versus e prepara os sprites só dos dois lutadores.
   function enterVs(retry = false) {
+    selectSoundtrack({ mode: app.mode, hero: HEROES[app.hero].id, opponent: app.foe?.id }, { reset: !retry && app.mode !== 'story' });
     app.vsLoading?.cancel();
     app.vsT = 0;
     app.vsReady = false;
@@ -399,6 +400,7 @@ export function createApp(canvas, devices, opts = {}) {
 
   /** Modo História: começa a turnê com o herói escolhido. */
   function startStory() {
+    selectSoundtrack({ mode: 'story', hero: HEROES[app.hero].id }, { reset: true });
     app.storyReplay = false;
     app.story = resumeRun(HEROES[app.hero].id, loadProgress());
     app.storyPages = openingPages(app.story, shortName(HEROES[app.hero]));
@@ -464,8 +466,9 @@ export function createApp(canvas, devices, opts = {}) {
     // Portrait freezes combat, but the pause menu must still allow controls,
     // move lists and Exit. Hidden tabs remain fully suspended.
     if (app.systemPaused && (document.hidden || app.screen !== 'fight' || !app.paused)) return;
-    if (pr.up || pr.down || pr.left || pr.right) sfx.menu();
-    if (ok) sfx.ok();
+    const menuInput = app.screen !== 'fight' || app.paused;
+    if (menuInput && (pr.up || pr.down || pr.left || pr.right)) sfx.menu();
+    if (menuInput && ok) sfx.ok();
 
     if (app.screen === 'title') {
       nav('cur', MENU.length);
@@ -1211,6 +1214,8 @@ export function createApp(canvas, devices, opts = {}) {
     if (Number.isFinite(now)) lastPresentationTime = now;
     if(document.body.dataset.screen!==app.screen)document.body.dataset.screen=app.screen;
     if (app.screen !== 'selectStage') selectStageAudio(encounterStage(app));
+    const storyMusic = app.mode === 'story' && !app.storyReplay && ['storyIntro', 'storyMap', 'storyTalk', 'storyEnd', 'storyLose'].includes(app.screen);
+    setSoundtrackActive((storyMusic || ['vs', 'fight', 'over'].includes(app.screen)) && !app.paused && !document.hidden);
     setStageAudioActive(app.screen === 'fight' && !app.paused && !document.hidden);
     setMenuAudioActive(menuMusicScreens.has(app.screen));
     app.onRender?.();

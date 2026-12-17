@@ -1,0 +1,99 @@
+{
+  "provider": "ElevenLabs",
+  "flow": "Z5KL5oaw9o3WlqdSbvow",
+  "takes": [
+    {
+      "kind": "light",
+      "variant": 0,
+      "id": "Na0ZYg1sSqMggzymOwOP",
+      "model": "eleven_text_to_sound_v2",
+      "prompt": "One single dry light fist punch into a padded body, close foley. Tight compact flesh thwack, natural low mid body, very short 100 millisecond decay then silence. Clean fighting game contact sound. No ",
+      "file": "source/light-1.mp3",
+      "sha256": "0db9ef4cab3b1f0148fe9f54d37261d35bd9b24b9824034b1e43cbf6f93af8f3",
+      "bytes": 34305
+    },
+    {
+      "kind": "light",
+      "variant": 1,
+      "id": "cTg2lYCcWW8HqLp5xAF5",
+      "model": "eleven_text_to_sound_v2",
+      "prompt": "One single dry light fist punch into a padded body, close foley. Tight compact flesh thwack, natural low mid body, very short 100 millisecond decay then silence. Clean fighting game contact sound. No ",
+      "file": "source/light-2.mp3",
+      "sha256": "baf452d633720708feedc915e93be83558a089b0dce8c8acbd0ff6824b7d58b8",
+      "bytes": 34305
+    },
+    {
+      "kind": "light",
+      "variant": 2,
+      "id": "eQfsEZibl7v8eHuBVZae",
+      "model": "eleven_text_to_sound_v2",
+      "prompt": "One single dry light fist punch into a padded body, close foley. Tight compact flesh thwack, natural low mid body, very short 100 millisecond decay then silence. Clean fighting game contact sound. No ",
+      "file": "source/light-3.mp3",
+      "sha256": "99aa45768587d6330515d07f8147db876626f643f2975bc86dff5843385e0a3a",
+      "bytes": 50187
+    },
+    {
+      "kind": "medium",
+      "variant": 0,
+      "id": "AUzvRrKUEI6dI2CdoVr9",
+      "model": "eleven_text_to_sound_v2",
+      "prompt": "One single solid fist punch landing into a padded torso, close dry foley. Dense organic smack and firm low mid thud, crisp short transient, 150 millisecond decay then silence. Fighting game impact. No",
+      "file": "source/medium-1.mp3",
+      "sha256": "dd0035626c153673d2fa80cd16929ebbd75432d12eff784a3d5432904517adb7",
+      "bytes": 34305
+    },
+    {
+      "kind": "medium",
+      "variant": 1,
+      "id": "i99gRn1P8qXrnSkYtI3V",
+      "model": "eleven_text_to_sound_v2",
+      "prompt": "One single solid fist punch landing into a padded torso, close dry foley. Dense organic smack and firm low mid thud, crisp short transient, 150 millisecond decay then silence. Fighting game impact. No",
+      "file": "source/medium-2.mp3",
+      "sha256": "2a06a594244fe6b5e64037fce7ab5da82511367232a77748c01e687b92f16c1e",
+      "bytes": 50187
+    },
+    {
+      "kind": "medium",
+      "variant": 2,
+      "id": "FKIN0t0x6RSIjmU6ntdc",
+      "model": "eleven_text_to_sound_v2",
+      "prompt": "One single solid fist punch landing into a padded torso, close dry foley. Dense organic smack and firm low mid thud, crisp short transient, 150 millisecond decay then silence. Fighting game impact. No",
+      "file": "source/medium-3.mp3",
+      "sha256": "12fd79445f084b0b0bd79fb1d10b4fc7de4242cc463dc16b20b11f11e2cf9cd8",
+      "bytes": 50187
+    },
+    {
+      "kind": "heavy",
+      "variant": 0,
+      "id": "pHgRGsXYM1dV2YeS4VSG",
+      "model": "eleven_text_to_sound_v2",
+      "prompt": "One single heavy body punch impact, dense dry close foley. Firm meaty low mid thump with a compact leathery crack, forceful but natural, short 200 millisecond tail then silence. Fighting game contact.",
+      "file": "source/heavy-1.mp3",
+      "sha256": "ec476b03f5888e352cfd289ad11188a6fb39ff3fbff47c6d388715cfa4f7f8db",
+      "bytes": 50187
+    },
+    {
+      "kind": "heavy",
+      "variant": 1,
+      "id": "IBn9XJ1RKAvBFjkIiPC6",
+      "model": "eleven_text_to_sound_v2",
+      "prompt": "One single heavy body punch impact, dense dry close foley. Firm meaty low mid thump with a compact leathery crack, forceful but natural, short 200 millisecond tail then silence. Fighting game contact.",
+      "file": "source/heavy-2.mp3",
+      "sha256": "3cc378a25e22ce5b3d65bf692c0a7556c6d73593f9b99c8dd4159ac0bfc1daaf",
+      "bytes": 50187
+    },
+    {
+      "kind": "heavy",
+      "variant": 2,
+      "id": "kIMTNEjz2SFFARt0bsiG",
+      "model": "eleven_text_to_sound_v2",
+      "prompt": "One single heavy body punch impact, dense dry close foley. Firm meaty low mid thump with a compact leathery crack, forceful but natural, short 200 millisecond tail then silence. Fighting game contact.",
+      "file": "source/heavy-3.mp3",
+      "sha256": "cd6d495e6c37543cc959376364a5aa06ee77636af3d61f5941bb75ea29c32ab6",
+      "bytes": 50187
+    }
+  ],
+  "generatedTakes": 12,
+  "selectedTakes": 9,
+  "credits": 600
+}

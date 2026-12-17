@@ -19,6 +19,7 @@ export function createTouch(devices, root = document.body) {
   const superButton = wrap.querySelector('[data-k="X"]');
   const active = new Map(); let padPointer = null, padGesture = null, app = null;
   const set = (key, value, capture = true) => { if (value && !devices.touch[key]) devices.pressed[key] = true; devices.touch[key] = value; if (capture) captureCombatInput(devices); };
+  const viewOrientation=()=>window.screen?.orientation?.angle??window.orientation??(innerHeight>innerWidth?'portrait':'landscape');
   const keys = key => key === 'question' ? ['G','T'] : [key];
   const reset = () => { active.clear(); devices.touch = {}; captureCombatInput(devices); padPointer = null; padGesture = null; wrap.querySelectorAll('.on').forEach(el=>el.classList.remove('on')); wrap.querySelector('#knob').style.transform=''; };
   const orientation = () => {
@@ -80,12 +81,13 @@ export function createTouch(devices, root = document.body) {
   const pad=wrap.querySelector('#dpad'),knob=wrap.querySelector('#knob');
   const dirs=e=>{
     if(!padGesture)return;
+    const angle=viewOrientation();if(padGesture.orientation!==angle)resizePadGesture(padGesture,angle);
     const {dx,dy}=movePadGesture(padGesture,e);
     const len=Math.hypot(dx,dy),on=len>.22,nx=on?dx/len:0,ny=on?dy/len:0;
     set('left',nx<-.38,false);set('right',nx>.38,false);set('up',ny<-.38,false);set('down',ny>.38,false);captureCombatInput(devices);
     knob.style.transform=`translate(${nx*Math.min(1,len)*32}%, ${ny*Math.min(1,len)*32}%)`;
   };
-  pad.addEventListener('pointerdown',e=>{if(padPointer!==null||wrap.dataset.live!=='true')return;e.preventDefault();padPointer=e.pointerId;padGesture=createPadGesture(pad.getBoundingClientRect(),e,innerHeight>innerWidth);pad.setPointerCapture(e.pointerId);dirs(e);});
+  pad.addEventListener('pointerdown',e=>{if(padPointer!==null||wrap.dataset.live!=='true')return;e.preventDefault();padPointer=e.pointerId;padGesture=createPadGesture(pad.getBoundingClientRect(),e,viewOrientation());pad.setPointerCapture(e.pointerId);dirs(e);});
   pad.addEventListener('pointermove',e=>{if(e.pointerId===padPointer)dirs(e);});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(ev,e=>{if(e.pointerId!==padPointer)return;padPointer=null;padGesture=null;for(const k of ['left','right','up','down'])set(k,false);knob.style.transform='';});
   // Safari gesture events supplement touch-action for pinch/double-tap protection.
@@ -96,7 +98,10 @@ export function createTouch(devices, root = document.body) {
   wrap.addEventListener('contextmenu',e=>e.preventDefault());
   window.addEventListener('touchstart',show,{once:true,passive:true});
   // A resize must neither drop the finger nor turn a held axis into a diagonal.
-  window.addEventListener('resize',()=>resizePadGesture(padGesture,innerHeight>innerWidth));
+  const resizeGesture=()=>resizePadGesture(padGesture,viewOrientation());
+  window.addEventListener('resize',resizeGesture);
+  window.addEventListener('orientationchange',resizeGesture);
+  window.screen?.orientation?.addEventListener?.('change',resizeGesture);
   document.addEventListener('visibilitychange',orientation);
   window.addEventListener('blur',()=>{reset();app?.interrupt('blur');orientation();});
   if(window.matchMedia?.('(pointer: coarse)').matches)show();

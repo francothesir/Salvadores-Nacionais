@@ -23,3 +23,8 @@ test('browsers without screen coordinates re-anchor safely and a new gesture sta
  same(movePadGesture(g,{clientX:60,clientY:360}),0,-.8);
  same(movePadGesture(createPadGesture(bounds,{clientX:60,clientY:150},true),{clientX:60,clientY:150}),0,0);
 });
+
+test('a 180-degree rotation rebases even when the viewport keeps its aspect',()=>{
+ const g=createPadGesture(bounds,start,0);resizePadGesture(g,180);
+ same(movePadGesture(g,{clientX:200,clientY:600,screenX:300,screenY:700}),.7,0);
+});

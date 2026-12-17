@@ -10,6 +10,8 @@ const out=arg('output','artifacts/mobile-stability');fs.mkdirSync(out,{recursive
 let base=arg('base',''),server,browser;
 const result={method:'isolated Chrome profiles, CDP touch, diagnostic training and network delay',results:[],errors:[]};
 const save=()=>fs.writeFileSync(`${out}/result.json`,JSON.stringify(result,null,2));
+const push=result.results.push.bind(result.results);
+result.results.push=(...items)=>{const n=push(...items);for(const item of items)console.log('PASS checkpoint',item.id,item.activation||'');save();return n;};
 try{
  if(!base){
   const port=await new Promise(resolve=>{const s=createServer();s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p));});});
@@ -24,7 +26,7 @@ try{
  const open=async p=>{await p.goto(base,{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__startupStatus?.phase==='ready'&&__app.frame>5,null,{timeout:120000});};
  const urls=()=>page.evaluate(()=>Object.values(__STAGEPACKS.belem.assets).filter(a=>a.kind!=='audio').map(a=>new URL(a.url,document.baseURI).href));
  const settle=async(n=3)=>{const frame=await page.evaluate(()=>__app.frame);await page.waitForFunction(([f,n])=>__app.frame>=f+n,[frame,n]);};
- const fresh=()=>page.evaluate(()=>{const a=__app;a.paused=false;a.systemPaused=false;a.dummy=0;a.autoplay=false;a.startFight();a.st.phase='fight';a.lastIn=null;});
+ const fresh=()=>page.evaluate(()=>{const a=__app;a.paused=false;a.systemPaused=false;a.dummy=0;a.autoplay=false;a.startFight();a.st.phase='fight';a.lastIn=null;window.__mobileAttackSeen=false;if(!window.__mobileRecordStep){window.__mobileRecordStep=a.playtest.recordStep;a.playtest.recordStep=function(st,...args){if(st.f[0].state==='attack')window.__mobileAttackSeen=true;return window.__mobileRecordStep.call(this,st,...args);};}});
  const state=()=>page.evaluate(()=>({frame:__app.st.frame,x:__app.st.f[0].x,input:__app.lastIn,state:__app.st.f[0].state,paused:__app.paused,on:document.querySelectorAll('.tb.on').length,knob:document.querySelector('#knob').style.transform}));
  const touch=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
  await open(page);const stageUrls=new Set(await urls());await page.waitForTimeout(8000);
@@ -67,6 +69,18 @@ try{
  await page.evaluate(()=>window.dispatchEvent(new Event('blur')));await settle();assert.equal((await state()).paused,true);
  await touch('touchEnd',[]);await fresh();await settle(8);assert.equal((await state()).input.x,0);
  result.results.push({id:'MOB-01-blur',paused:true,staleDirection:false});
+ await fresh();await settle();
+ await page.locator('#dpad').evaluate(el=>el.addEventListener('pointerdown',e=>window.__rotationPoint={id:e.pointerId,clientX:e.clientX,clientY:e.clientY,screenX:e.screenX,screenY:e.screenY},{once:true}));
+ pad=await page.locator('#dpad').boundingBox();finger={id:16,x:pad.x+pad.width*.85,y:pad.y+pad.height*.5};
+ await touch('touchStart',[finger]);await page.waitForFunction(()=>__app.lastIn?.x===1&&__app.lastIn.y===0);
+ await page.evaluate(()=>{
+  const orientation=screen.orientation;window.__savedAngle=Object.getOwnPropertyDescriptor(orientation,'angle');
+  Object.defineProperty(orientation,'angle',{configurable:true,value:180});orientation.dispatchEvent(new Event('change'));
+  const p=__rotationPoint;document.querySelector('#dpad').dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerId:p.id,clientX:p.clientX+200,clientY:p.clientY-280,screenX:p.screenX+200,screenY:p.screenY-280}));
+ });
+ await settle(8);const rotation=await state();assert.equal(rotation.input.x,1);assert.equal(rotation.input.y,0);assert.equal(rotation.paused,false);
+ await touch('touchCancel',[]);await page.evaluate(()=>{if(__savedAngle)Object.defineProperty(screen.orientation,'angle',__savedAngle);else delete screen.orientation.angle;screen.orientation.dispatchEvent(new Event('change'));});
+ result.results.push({id:'MOB-01-rotation-fixture',rotation});
  // Count actual input edges, including compatibility clicks from a pointer tap.
  for(const kind of ['click','click-detail1','Enter','Space','pointer']){
   await fresh();await settle(8);const light=page.locator('[data-k="L"]');
@@ -83,7 +97,8 @@ try{
    await light.evaluate(el=>el.dispatchEvent(new PointerEvent('click',{bubbles:true,cancelable:true,pointerId:window.__lightPointer,pointerType:'touch',detail:1})));
   }
   else{await light.focus();await page.keyboard.press(kind);}
-  await page.waitForFunction(()=>__app.st.f[0].state==='attack');await settle(15);
+  // Latch simulation steps: protocol latency must not miss a short attack.
+  await page.waitForFunction(()=>window.__mobileAttackSeen,null,{timeout:5000});await settle(15);
   const inputs=await page.evaluate(()=>__app.inputLog.filter(e=>e.b.split(' ').includes('J')));
   assert.equal(inputs.length,1,`${kind}: exactly one light-attack edge`);
   assert.equal(await page.evaluate(()=>__app.lastIn.L),0,`${kind}: released`);

@@ -2,7 +2,7 @@
 
 Correções sobre a versão publicada pelo PR54 (`edc2af52`), preservando arte, regras de combate e simulação determinística de 60 Hz.
 
-- **MOB-01:** resize conserva ponteiros ativos e direção/defesa. Os próximos movimentos usam os bounds atuais. Blur, ocultação, cancelamento, perda de captura e troca de tela continuam limpando comandos.
+- **MOB-01:** resize conserva ponteiros ativos e direção/defesa. O gesto usa deslocamentos de tela para que mudanças de layout não criem diagonais nem descartem o primeiro arrasto. Rotação ou falta de coordenadas de tela recalibram a referência, preservando o vetor mantido. Blur, ocultação, cancelamento, perda de captura e troca de tela continuam limpando comandos.
 - **MOB-02:** os pisos de tamanho são aplicados à resolução nativa antes da escala. Todos os níveis reduzem pixels, incluindo retrato e paisagem curta DPR1. `app.renderResolution` expõe resolução nativa, solicitada e efetiva. CSS, HUD nativo e regras não mudam.
 - **MOB-03:** Belém registra apenas metadados na abertura e inicia imagens/preparação quando o encontro entra no VS. A apresentação aquecida no VS fica fixada para a partida: se foi necessário o poster, a arena completa que chega tarde só entra num próximo VS. Não há preload especulativo de arena em redes lentas/economia de dados.
 - **MOB-04:** cliques isolados (inclusive detail=1), Enter e Espaço geram pulso na fila determinística. O clique de compatibilidade de um ponteiro observado é consumido sem gerar ação dupla; repetição de tecla não repete a ação. Um pulso não solta o mesmo botão mantido por outro dedo.

@@ -8,11 +8,11 @@ const aborted=(url,signal)=>signal?.reason instanceof AssetLoadError?signal.reas
 const urlKey=(url,base)=>{try{return new URL(url,base).href;}catch{return url;}};
 
 export function createAssetLoader({maxConcurrent=6,fetchImpl=(...args)=>globalThis.fetch(...args),imageFactory=()=>new globalThis.Image()}={}) {
-  let active=0,backgroundActive=0,sequence=0;const queue=[],history=[];
+  let active=0,backgroundActive=0,sequence=0,urgency=0;const queue=[],history=[];
   const note=event=>{history.push({...event,at:Date.now()});if(history.length>100)history.shift();};
   function pump(){
     while(active<maxConcurrent&&queue.length){
-      queue.sort((a,b)=>b.priority-a.priority||a.order-b.order);
+      queue.sort((a,b)=>b.urgent-a.urgent||b.priority-a.priority||a.order-b.order);
       // Keep two network slots available for fighter bodies/previews even while
       // several background scenery requests stall. Small test pools keep one.
       if(queue[0].priority===0&&backgroundActive>=Math.max(1,maxConcurrent-2))break;
@@ -26,7 +26,7 @@ export function createAssetLoader({maxConcurrent=6,fetchImpl=(...args)=>globalTh
   function schedule(url,start,signal,priority){return new Promise((resolve,reject)=>{
     if(signal?.aborted){reject(aborted(url,signal));return;}
     const keyBase=globalThis.document?.baseURI;
-    const job={url,key:urlKey(url,keyBase),keyBase,start,signal,priority:priority==='background'?0:1,order:++sequence,resolve,reject};
+    const job={url,key:urlKey(url,keyBase),keyBase,start,signal,priority:priority==='background'?0:1,urgent:0,order:++sequence,resolve,reject};
     job.cancel=()=>{const at=queue.indexOf(job);if(at>=0){queue.splice(at,1);reject(aborted(url,signal));}};
     signal?.addEventListener('abort',job.cancel,{once:true});queue.push(job);pump();
   });}
@@ -94,13 +94,13 @@ export function createAssetLoader({maxConcurrent=6,fetchImpl=(...args)=>globalTh
     }),options);
   }
   return {fetchBytes:(url,options)=>fetchData(url,'arrayBuffer',options),fetchBlob:(url,options)=>fetchData(url,'blob',options),loadImage,
-    promote(url,{normalized=false}={}){
+    promote(url,{normalized=false,urgent=false}={}){
       const base=globalThis.document?.baseURI,target=normalized?url:urlKey(url,base);
       for(const job of queue){
         // Keep only queue-owned keys. A changed <base> retains the previous
         // resolution semantics without reparsing every URL on every frame.
         if(job.keyBase!==base){job.key=urlKey(job.url,base);job.keyBase=base;}
-        if(job.key===target)job.priority=1;
+        if(job.key===target){job.priority=1;if(urgent)job.urgent=++urgency;}
       }
       pump();
     },

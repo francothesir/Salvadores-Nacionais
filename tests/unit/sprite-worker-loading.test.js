@@ -89,3 +89,30 @@ test('a warm fetch promoted before completion enters the decoder as essential wi
  assert.ok(workers[0].messages[2].url.endsWith('/promoted'));assert.equal('getPriority' in workers[0].messages[2],false,'callbacks never enter worker structured-clone payload');
  workers[0].complete(1);await flush();workers[0].complete(2);workers[0].complete(3);await Promise.all([first,second,promoted,background]);
 });
+
+test('the most recently visible decode overtakes stale essential poses after an active slot frees',async t=>{
+ const workers=install(t);
+ const jobs=['active-a','active-b','old-essential','previous-visible','current-visible'].map(name=>decodeStripOffThread('urgent-'+name+'.webp'));
+ await flush();const w=workers[0];
+ const {promoteSpriteDecode}=await import('../../src/render/sprite-worker.js');
+ promoteSpriteDecode('urgent-previous-visible.webp',{urgent:true});
+ promoteSpriteDecode('urgent-current-visible.webp',{urgent:true});
+ w.complete(0);await flush();assert.ok(w.messages[2].url.endsWith('/urgent-current-visible.webp'));
+ w.complete(1);await flush();assert.ok(w.messages[3].url.endsWith('/urgent-previous-visible.webp'));
+ w.complete(2);await flush();assert.ok(w.messages[4].url.endsWith('/urgent-old-essential.webp'));
+ w.complete(3);w.complete(4);await Promise.all(jobs);
+});
+
+
+test('queued work gets its full decode deadline after dispatch, without disabling a healthy worker',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});const workers=install(t);
+ const a=decodeStripOffThread('queue-deadline-a',{timeoutMs:100});
+ const b=decodeStripOffThread('queue-deadline-b',{timeoutMs:100});
+ const waiting=decodeStripOffThread('queue-deadline-waiting',{timeoutMs:20});
+ await flush();t.mock.timers.tick(30);await flush();
+ assert.equal(spriteWorkerStatus().disabled,false,'waiting past its decode budget is not a decoder failure');
+ assert.equal(spriteWorkerStatus().queued,1);
+ workers[0].complete(0);await flush();
+ t.mock.timers.tick(19);await flush();assert.equal(spriteWorkerStatus().disabled,false);
+ workers[0].complete(2);workers[0].complete(1);await Promise.all([a,b,waiting]);
+});

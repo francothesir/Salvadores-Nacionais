@@ -21,6 +21,8 @@ import { fetchAssetBytes, loadAssetImage, promoteAsset, assetErrorInfo, assetLoa
 const REG = {}; // id do personagem → { nome da tira → { cv, n, size } }
 const LIMITS = {};
 const GROUPS = {};
+const WARMUPS = {};
+const WARM_PRIORITIES = {};
 const VISIBLE = {}; // native body actually painted while its requested replacement may still be pending
 const PREVIEW_VISIBLE = {}; // alternate preview last painted; P1's normal pose cannot replace this owner
 const DEMANDED = {}; // latest visible/requested strip per facing pack; bounded by the existing cache budget
@@ -86,11 +88,13 @@ function loadStrip(s,priority=demandPriority(s)) {
     s.warmError=s.lastError;s.failed=false;s.demandRetried=true;
   }
   if(s.failed)return Promise.resolve();
-  if(s.loading){if(priority==='essential'){if(s.loadJob)s.loadJob.priority='essential';if(spriteWorkerAvailable())promoteSpriteDecode(s.url);else promoteAsset(s.url);}return s.loading;}
+  if(s.loading){if(priority==='essential'){if(s.loadJob)s.loadJob.priority='essential';if(spriteWorkerAvailable())promoteSpriteDecode(s.url,{urgent:DEMANDED[s.id]===s});else promoteAsset(s.url,{urgent:DEMANDED[s.id]===s});}return s.loading;}
   s.used=++access;const job=lifecycle(s);job.priority=priority;s.loadJob=job;
   const task=spriteWorkerAvailable()?loadStripOffThread(s,job,priority):loadStripOnMainThread(s,job);
   const loading=task.finally(()=>{if(s.loading===loading){s.loading=null;s.loadJob=null;}});
-  s.loading=loading;return loading;
+  s.loading=loading;
+  if(priority==='essential'&&DEMANDED[s.id]===s){if(spriteWorkerAvailable())promoteSpriteDecode(s.url,{urgent:true});else promoteAsset(s.url,{urgent:true});}
+  return loading;
 }
 function loadStripOffThread(s,job,priority) {
   const strength=s.material===false?0:materialStrength(s.id);
@@ -131,7 +135,7 @@ function cacheFiles(urls,id) {
 }
 function loadPoster(s,priority='background') {
   if(s.inactive||!s.posterUrl||s.posterCv||s.posterFailed)return Promise.resolve();
-  if(s.posterLoading){if(priority==='essential'){if(s.posterJob)s.posterJob.priority=priority;if(spriteWorkerAvailable())promoteSpriteDecode(s.posterUrl);else promoteAsset(s.posterUrl);}return s.posterLoading;}
+  if(s.posterLoading){if(priority==='essential'){if(s.posterJob)s.posterJob.priority=priority;if(spriteWorkerAvailable())promoteSpriteDecode(s.posterUrl,{urgent:DEMANDED[s.id]===s});else promoteAsset(s.posterUrl,{urgent:DEMANDED[s.id]===s});}return s.posterLoading;}
   const job=lifecycle(s);job.priority=priority;s.posterJob=job;
   const accept=(cv,w,h)=>{
     if(!current(s,job)){closeBitmap(cv);return;}
@@ -150,7 +154,9 @@ function loadPoster(s,priority='background') {
     }):onMain();
   const loading=task.catch(error=>{if(current(s,job)){s.posterFailed=true;s.posterError=assetErrorInfo(error);}})
     .finally(()=>{if(s.posterLoading===loading){s.posterLoading=null;s.posterJob=null;}});
-  s.posterLoading=loading;return loading;
+  s.posterLoading=loading;
+  if(priority==='essential'&&DEMANDED[s.id]===s){if(spriteWorkerAvailable())promoteSpriteDecode(s.posterUrl,{urgent:true});else promoteAsset(s.posterUrl,{urgent:true});}
+  return loading;
 }
 
 function clearPosterPalette(s) {
@@ -325,8 +331,10 @@ export function registerSprites(id, sheets, options = {}) {
   const limit = options.maxDecoded || Infinity;
   LIMITS[group] = options.cacheGroup ? Math.min(LIMITS[group] || Infinity, limit) : limit;
   const preload = new Set(options.preload || ['parado']);
+  WARMUPS[id] = options.warmupNames ? [...options.warmupNames] : undefined;
+  WARM_PRIORITIES[id] = options.warmupPriority;
   for (const [name, url] of Object.entries(sheets)) {
-    REG[id][name] = { id, name, url, n: options.frames || 1, size: options.cellSize || CELL, cv: null, lazy: !!options.lazy, trueAlpha: !!options.trueAlpha, used: 0, inactive: false, pinIdle: options.pinIdle !== false, material: options.material !== false, warmAll: !!options.warmAll, warmRest: options.warmRest !== false, optionalWarmup: !!options.optionalWarmup, preloadPoster: options.preloadPosters !== false, posterUrl: options.posters?.[name] };
+    REG[id][name] = { id, name, url, n: options.frames || 1, size: options.cellSize || CELL, cv: null, lazy: !!options.lazy, trueAlpha: !!options.trueAlpha, used: 0, inactive: false, pinIdle: options.pinIdle !== false, material: options.material !== false, warmAll: !!options.warmAll, warmRest: options.warmRest !== false, cacheWarmup: options.cacheWarmup !== false, optionalWarmup: !!options.optionalWarmup, preloadPoster: Array.isArray(options.preloadPosters) ? options.preloadPosters.includes(name) : options.preloadPosters !== false, posterUrl: options.posters?.[name] };
   }
   if (options.lazy && options.prefetch !== false) {
     for (const s of Object.values(REG[id])) s.prefetched = true;
@@ -343,7 +351,7 @@ export function registerSprites(id, sheets, options = {}) {
  * @param {{activate?:boolean}} options false for supplemental preloads in the current selection
  * @returns {Promise<void>}
  */
-export function prepareSprites(ids, names = ['parado', 'andar', 'golpe-5L', 'defesa-em-pe', 'dano-alto'], { activate = true, retry = false } = {}) {
+export function prepareSprites(ids, names, { activate = true, retry = false } = {}) {
   const jobs = [];
   if(retry)resetSpriteWorker();
   if (activate) {
@@ -371,8 +379,9 @@ export function prepareSprites(ids, names = ['parado', 'andar', 'golpe-5L', 'def
     }
     // Essential bodies/previews enqueue before any compressed cache warmup.
     for(const s of Object.values(set))if(s.posterUrl&&s.preloadPoster)jobs.push(optionalWarmup(loadPoster(s,s.name==='parado'&&!effectPack(s)?'essential':'background')));
-    for(const name of names)if(set[name]){const s=set[name],job=loadStrip(s,name==='parado'?demandPriority(s):'background');jobs.push(s.optionalWarmup?optionalWarmup(job):job);}
-    const pending = Object.values(set).filter(s => s.lazy && !s.prefetched).sort((a, b) => warmRank(a.name) - warmRank(b.name));
+    const warmNames = names ?? WARMUPS[id] ?? ['parado', 'andar', 'golpe-5L', 'defesa-em-pe', 'dano-alto'];
+    for(const name of warmNames)if(set[name]){const s=set[name],job=loadStrip(s,WARM_PRIORITIES[id]||(name==='parado'?demandPriority(s):'background'));jobs.push(s.optionalWarmup?optionalWarmup(job):job);}
+    const pending = Object.values(set).filter(s => s.lazy && s.cacheWarmup && !s.prefetched).sort((a, b) => warmRank(a.name) - warmRank(b.name));
     const warmAll = Object.values(set).some(s => s.warmAll);
     const first = warmAll ? pending : pending.filter(s => warmRank(s.name) < WARM_FIRST.length);
     const rest = warmAll ? [] : pending.filter(s => !first.includes(s));

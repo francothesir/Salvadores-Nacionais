@@ -62,3 +62,22 @@ test('data URL promotion retains URL canonicalization and original transport inp
   qa.loader.promote(data);assert.equal(qa.parses(),1);
   qa.finish();await flush();assert.equal(qa.started[1],data);
 });
+
+test('the latest visible pose overtakes stale essential work without changing ordinary FIFO',async t=>{
+ const qa=install(t,'https://example.test/game/');
+ qa.enqueue('old-essential.webp',{priority:'essential'});
+ qa.enqueue('previous-pose.webp');qa.enqueue('current-pose.webp');
+ qa.loader.promote('previous-pose.webp',{urgent:true});
+ qa.loader.promote('current-pose.webp',{urgent:true});
+ qa.finish();await flush();
+ assert.deepEqual(qa.started.slice(1),['current-pose.webp','previous-pose.webp','old-essential.webp']);
+});
+
+test('ordinary essential promotion retains FIFO and cancellation still removes a visible pose',async t=>{
+ const qa=install(t,'https://example.test/game/'),cancel=new AbortController();
+ qa.enqueue('essential.webp',{priority:'essential'});qa.enqueue('warm.webp');
+ const rejected=assert.rejects(qa.enqueue('cancel-visible.webp',{signal:cancel.signal}),{code:'aborted'});
+ qa.loader.promote('cancel-visible.webp',{urgent:true});cancel.abort();await rejected;
+ qa.loader.promote('warm.webp');qa.finish();await flush();
+ assert.deepEqual(qa.started.slice(1),['essential.webp','warm.webp']);
+});

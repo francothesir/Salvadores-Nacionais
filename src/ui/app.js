@@ -5,7 +5,7 @@ import { drawStageBackdrop } from '../render/stage-posters.js';
 import { stagePosterStatus } from '../render/stage-posters.js';
 import { createMatchLoading } from './match-loading.js';
 import { encounterStage, STAGES, stageName, canChooseStage } from '../data/stages.js';
-import { stageCard, stageConfirm } from './stage-select.js';
+import { stageCard, stageConfirm, STAGE_COLUMNS } from './stage-select.js';
 import { createStageRoll, advanceStageRoll } from './stage-roulette.js';
 import { availableRivals, rivalRoster, isRivalLocked, rivalUnlockChapter } from './rivals.js';
 import { drawStageArt, requestStageArt, stageArtStatus } from '../render/stage-packs.js';
@@ -584,7 +584,7 @@ export function createApp(canvas, devices, opts = {}) {
         }
       } else {
         const n = STAGES.length + 1;
-        const move = (pr.right ? 1 : 0) - (pr.left ? 1 : 0) + (pr.down ? 2 : 0) - (pr.up ? 2 : 0);
+        const move = (pr.right ? 1 : 0) - (pr.left ? 1 : 0) + (pr.down ? STAGE_COLUMNS : 0) - (pr.up ? STAGE_COLUMNS : 0);
         app.stageCur = (app.stageCur + n + move) % n;
         if (back) {
           app.screen = app.stageFrom;

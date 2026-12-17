@@ -36,6 +36,14 @@ export function drawFloorOverscan(c, image, x, y, width, height, view) {
   const end = y + height;
   if (view.bottom <= end) return;
   c.save(); c.beginPath(); c.rect(0, end, view.width, view.bottom - end); c.clip();
-  c.translate(0, 2 * end); c.scale(1, -1);
-  drawHorizontalBleed(c, image, x, y, width, height, view.width); c.restore();
+  // Aerial/mobile cameras may reveal more than one floor-height below the arena.
+  for (let at = end, n = 1; at < view.bottom; at += height, n++) {
+    c.save();
+    if (n % 2) {
+      c.translate(0, at + height); c.scale(1, -1);
+      drawHorizontalBleed(c, image, x, 0, width, height, view.width);
+    } else drawHorizontalBleed(c, image, x, at, width, height, view.width);
+    c.restore();
+  }
+  c.restore();
 }

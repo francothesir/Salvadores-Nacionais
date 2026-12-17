@@ -31,7 +31,10 @@ test('Rio art manifest matches exported files and leaves the fighter foot line o
  const dir='production/stages/rio',p=JSON.parse(readFileSync(join(dir,'manifest.json')));
  assert.equal(p.world.width,2600);assert.equal(p.world.feetY,930);assert.equal(p.ground.y+p.ground.height,1080);
  assert.ok(p.ground.y<p.world.feetY);assert.equal(p.ground.projection,'flat');
- assert.equal(p.layers[0].height,p.ground.y);assert.equal(p.layers[0].factor,p.ground.factor);
+ const street=p.layers.find(layer=>layer.asset==='fundo');
+ assert.equal(street.height,p.ground.y);assert.equal(street.factor,p.ground.factor);
+ assert.equal(p.layers[0].asset,'ceu');assert.ok(p.essential.includes('ceu'));
+ assert.equal(p.layers[0].factor,0);assert.deepEqual(p.art.skyExtension.crop,[900,0,800,190]);
  for(const [key,a]of Object.entries(p.assets)){
   const path=join(dir,a.path);assert.ok(existsSync(path),key);
   const bytes=readFileSync(path);assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sha256,key);

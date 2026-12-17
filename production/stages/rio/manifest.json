@@ -12,10 +12,19 @@
     "groundTopY": 810
   },
   "essential": [
+    "ceu",
     "fundo",
     "calcadao"
   ],
   "layers": [
+    {
+      "asset": "ceu",
+      "x": 0,
+      "y": 0,
+      "width": 2600,
+      "height": 1080,
+      "factor": 0
+    },
     {
       "asset": "fundo",
       "x": 0,
@@ -84,6 +93,15 @@
       "frames": 1,
       "bytes": 41370,
       "sha256": "14b0c492a0883bfd4b423edbfac9847e3ba590c63c950d61e14e365230997670"
+    },
+    "ceu": {
+      "path": "ceu.webp",
+      "kind": "image",
+      "frames": 1,
+      "width": 2600,
+      "height": 1080,
+      "bytes": 74468,
+      "sha256": "344f48c06fd4c14c98b5980ffb0dd7f2e8d76d7924b4686ae96d10d53e8f9ec9"
     }
   },
   "art": {
@@ -92,6 +110,26 @@
     "venueReference": "Foto fornecida pelo autor em 17/12/2026",
     "composition": "Colagem artística do Centro, Corcovado e Copacabana; geografia não literal",
     "animation": "Pintura estática; câmera acompanha o combate",
-    "audio": "Música e público originais da arena palco, reutilizados"
+    "audio": "Música e público originais da arena palco, reutilizados",
+    "skyExtension": {
+      "source": "source/rio-lado-b-dia-master.png",
+      "worldCanvas": [
+        2600,
+        1080
+      ],
+      "crop": [
+        900,
+        0,
+        800,
+        190
+      ],
+      "exportCanvas": [
+        2600,
+        1080
+      ],
+      "fit": "cover",
+      "webpQuality": 94,
+      "purpose": "Only clouds/blue sky extend above the arena; architectural landmarks stay in the street layer."
+    }
   }
 }

@@ -113,6 +113,13 @@ try{
  const dpr1=await lp.evaluate(async()=>{const a=__app,old=a.onRender,s=[];try{for(const scale of [1,.875,.75,.625]){a.onRender=()=>{a.renderScale=scale;old();};await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));s.push({...a.renderResolution,canvas:[game.width,game.height]});}}finally{a.onRender=old;}return s;});
  for(const r of dpr1)assert.equal(r.pixels,r.canvas[0]*r.canvas[1]);
  for(let i=1;i<dpr1.length;i++)assert.ok(dpr1[i].canvas[0]*dpr1[i].canvas[1]<dpr1[i-1].canvas[0]*dpr1[i-1].canvas[1]);result.results.push({id:'MOB-02-DPR1',sizes:dpr1});await low.close();
+ const fractional=await browser.newContext({viewport:{width:1140,height:768},deviceScaleFactor:.75,isMobile:true,hasTouch:true});
+ const fp=await fractional.newPage();fp.on('pageerror',e=>result.errors.push(e.message));await open(fp);
+ await fp.evaluate(()=>{__app.mode='training';__app.hero=0;__app.foe=__roster.HEROES[1];__app.startFight();__app.st.phase='fight';});
+ const fractionalSize=await fp.evaluate(async()=>{const a=__app,old=a.onRender;try{a.onRender=()=>{a.renderScale=1;old();};await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return{dpr:devicePixelRatio,arena:a.touchLandscapeLayout.arena,canvas:[game.width,game.height],resolution:a.renderResolution};}finally{a.onRender=old;}});
+ assert.equal(fractionalSize.canvas[1],Math.max(320,Math.min(1080,Math.round(fractionalSize.arena.height*.75/8)*8)));
+ assert.equal(fractionalSize.resolution.pixels,fractionalSize.canvas[0]*fractionalSize.canvas[1]);
+ result.results.push({id:'MOB-02-fractional-DPR',...fractionalSize});await fractional.close();
  const slow=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});const sp=await slow.newPage();sp.on('pageerror',e=>result.errors.push(e.message));await open(sp);
  const delayed=new Set(await sp.evaluate(()=>Object.values(__STAGEPACKS.belem.assets).filter(a=>a.kind!=='audio').map(a=>new URL(a.url,document.baseURI).href)));
  let release;const held=new Promise(r=>release=r);await sp.route('**/*',async route=>{if(delayed.has(route.request().url()))await held;await route.continue().catch(()=>{});});

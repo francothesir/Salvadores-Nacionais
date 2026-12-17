@@ -4,7 +4,7 @@ const quantize=(n,step)=>Math.max(step,Math.round(n/step)*step);
  * CSS geometry, native HUD and the 60 Hz simulation remain independent.
  */
 export function mobileBackingSize(width,height,{dpr=1,scale=1,portrait=false}={}) {
-  const density=clamp(Number(dpr)||1,1,2),quality=clamp(Number(scale)||1,.5,1);
+  const density=Math.min(Number(dpr)||1,2),quality=clamp(Number(scale)||1,.5,1);
   let nativeWidth,nativeHeight,backingWidth,backingHeight;
   if(portrait){
     nativeWidth=clamp(quantize(width*density,16),768,1280);

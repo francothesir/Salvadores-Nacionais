@@ -55,14 +55,27 @@ try{
  assert.equal(cancelled.input.x,0);assert.equal(cancelled.input.y,0);assert.equal(cancelled.input.G,0);assert.equal(cancelled.on,0);assert.equal(cancelled.knob,'');
  result.results.push({id:'MOB-01-resize-cancel',before,resized,movedAfterResize,cancelled});
  await fresh();await settle();pad=await page.locator('#dpad').boundingBox();
+ // Chromium 141 CDP reports screenX/Y=0 for emulated touch. The preceding
+ // unmodified CDP scenario covers the client-coordinate fallback. Supply a
+ // documented screen-coordinate fixture only for this physical-delta contract.
+ await page.locator('#dpad').evaluate(el=>{
+  window.__screenCoordinatesFixture=false;window.__originalScreenCoordinates=[];
+  const provide=e=>{
+   window.__originalScreenCoordinates.push({type:e.type,client:[e.clientX,e.clientY],screen:[e.screenX,e.screenY]});
+   if(e.type==='pointerdown')window.__screenCoordinatesFixture=e.screenX===0&&e.screenY===0;
+   if(window.__screenCoordinatesFixture)Object.defineProperties(e,{screenX:{value:e.clientX},screenY:{value:e.clientY}});
+  };
+  el.addEventListener('pointerdown',provide,true);el.addEventListener('pointermove',provide,true);
+  window.__removeScreenFixture=()=>{el.removeEventListener('pointerdown',provide,true);el.removeEventListener('pointermove',provide,true);};
+ });
  finger={id:15,x:pad.x+pad.width*.85,y:pad.y+pad.height*.5};
  await touch('touchStart',[finger]);await page.waitForFunction(()=>__app.lastIn?.x===1&&__app.lastIn.y===0);
  await page.setViewportSize({width:390,height:790});await settle(8);
  finger.x=pad.x+pad.width*.5;finger.y=pad.y+pad.height*.1;
  await touch('touchMove',[finger]);
  await page.waitForFunction(()=>__app.lastIn?.x===0&&__app.lastIn.y===1,null,{timeout:2000,polling:'raf'});
- const firstDrag=await state();await touch('touchCancel',[]);await settle(4);
- result.results.push({id:'MOB-01-first-drag-after-resize',firstDrag});
+ const firstDrag=await state(),{screenCoordinatesFixture,originalCoordinates}=await page.evaluate(()=>({screenCoordinatesFixture:__screenCoordinatesFixture,originalCoordinates:__originalScreenCoordinates}));await touch('touchCancel',[]);await page.evaluate(()=>__removeScreenFixture());await settle(4);
+ result.results.push({id:'MOB-01-first-drag-after-resize',firstDrag,screenCoordinatesFixture,originalCoordinates});
  await page.setViewportSize({width:390,height:844});await settle();
  pad=await page.locator('#dpad').boundingBox();finger={id:13,x:pad.x+pad.width*.85,y:pad.y+pad.height*.5};
  await touch('touchStart',[finger]);await page.waitForFunction(()=>__app.lastIn?.x===1);

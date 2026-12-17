@@ -19,3 +19,8 @@ test('native quality keeps the existing size floors and high-DPR cap',()=>{
  assert.equal(mobileBackingSize(390,219.375,{portrait:true,dpr:2,scale:.625}).width,496);
  assert.deepEqual(mobileBackingSize(504,278,{dpr:3}),mobileBackingSize(504,278,{dpr:2}));
 });
+
+test('unclamped landscape levels preserve the original pixel budget without double rounding',()=>{
+ const heights=[1,.875,.75,.625].map(scale=>mobileBackingSize(503.9,278,{dpr:2,scale}).height);
+ assert.deepEqual(heights,[560,488,416,344]);
+});

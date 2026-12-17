@@ -5,7 +5,7 @@ import { setup } from '../helpers/inert-app.js';
 import { STAGES } from '../../src/data/stages.js';
 const press = (app, devices, key = 'ok') => { devices.pressed[key] = true; app.tick(); };
 
-test('every sampled result visits all seven maps and lands within 0.8 seconds', () => {
+test('every sampled result visits all selectable maps and lands within 0.8 seconds', () => {
   for (let target = 0; target < STAGES.length; target++) {
     let draws = 0;
     const roll = createStageRoll(STAGES.length, () => { draws++; return (target + .5) / STAGES.length; });

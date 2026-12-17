@@ -69,8 +69,8 @@ try {
   await p.goto(base); await p.waitForFunction(() => __app?.frame > 5 && !document.getElementById('loading'));
   await click(p, 'versus'); await screen(p, 'select'); await click(p, 'confirm-selection'); await screen(p, 'selectFoe');
   await rivals(p, 16); await click(p, 'pick-1'); await click(p, 'confirm-selection'); await screen(p, 'selectStage');
-  assert.equal(await p.locator('[data-action^="stage-"]').count(), 8);
-  for (const id of ['belem', 'palco', 'banheiros', 'aeroporto', 'mansao', 'washington', 'inferno', 'random']) {
+  assert.equal(await p.locator('[data-action^="stage-"]').count(), 9);
+  for (const id of ['belem', 'palco', 'banheiros', 'aeroporto', 'mansao', 'washington', 'inferno', 'rio', 'random']) {
     await click(p, `stage-${id}`);
     await p.locator(`[data-action="stage-${id}"][aria-pressed="true"]`).waitFor();
   }
@@ -81,7 +81,11 @@ try {
   await fightOn(p, 'washington'); assert.equal(await p.evaluate(() => __app.foe.id), 'belga');
   await p.waitForFunction(() => __stageArtStatus('washington').ready);
   await assertOnlyLoadedArenas(p,['belem','washington']);
-  await exitFight(p); checks.push('fresh save shows seven locked boss silhouettes; seven maps/random and lazy preview; selected arena/audio independent of rival');
+  await exitFight(p); checks.push('fresh save shows seven locked boss silhouettes; eight maps/random and lazy preview; selected arena/audio independent of rival');
+  await chooseRival(p, 'training'); await fightOn(p, 'rio');
+  await p.waitForFunction(() => __stageArtStatus('rio').ready);
+  await p.screenshot({ path: `${output}/rio-desktop-fight.png` });
+  await exitFight(p); checks.push('Rio current art and audio load through the normal training selection');
   await chooseRival(p, 'training'); await fightOn(p, 'inferno');
   await p.keyboard.press('Enter'); await p.waitForFunction(() => __app.paused);
   await click(p, 'pause-5'); await p.waitForFunction(() => !__app.paused && __app.st.phase === 'fight');
@@ -113,14 +117,16 @@ try {
   await click(m, 'training'); await screen(m, 'select'); await click(m, 'confirm-selection'); await screen(m, 'selectFoe'); await rivals(m, 16, ['zanata']);
   await m.screenshot({ path: `${output}/mobile-unlocked-rival.png` });
   await click(m, 'pick-8'); await click(m, 'confirm-selection'); await screen(m, 'selectStage');
-  await click(m, 'stage-aeroporto');
+  await click(m, 'stage-rio');
   const layout = await m.locator('#accessible-menu').evaluate(root => ({ width: root.clientWidth, scroll: root.scrollWidth,
     heights: [...root.querySelectorAll('button')].filter(button => button.getClientRects().length).map(button => button.getBoundingClientRect().height) }));
   assert.ok(layout.scroll <= layout.width && layout.heights.every(height => height >= 44));
   await m.screenshot({ path: `${output}/mobile-maps-portrait.png` });
   await m.setViewportSize({ width: 844, height: 390 }); await m.screenshot({ path: `${output}/mobile-maps-landscape.png` });
   await m.locator('[data-action="confirm-stage"]').tap(); await m.waitForFunction(() => __app.screen === 'fight' && __app.st.phase === 'fight');
-  assert.equal(await m.evaluate(() => __app.stageId), 'aeroporto'); assert.equal(await m.evaluate(() => __app.foe.id), 'zanata');
+  assert.equal(await m.evaluate(() => __app.stageId), 'rio');
+  await m.waitForFunction(() => __stageArtStatus('rio').ready);
+  await m.screenshot({ path: `${output}/rio-mobile-fight.png` }); assert.equal(await m.evaluate(() => __app.foe.id), 'zanata');
   await exitFight(m, true); checks.push('mobile portrait/landscape map chooser, full boss roster UI, touch confirm and selected arena in training');
   assert.deepEqual(errors, []);
   await writeFile(`${output}/result.json`, JSON.stringify({ passed: true, checks, errors, combatOutcome: 'injected victory; does not certify gameplay balance', physicalMobile: false }, null, 2));

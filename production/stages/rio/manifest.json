@@ -1,0 +1,97 @@
+{
+  "id": "rio",
+  "version": 1,
+  "status": "delivered-v1",
+  "name": "RIO • LADO B",
+  "world": {
+    "width": 2600,
+    "height": 1080,
+    "viewWidth": 1920,
+    "cameraMax": 680,
+    "feetY": 930,
+    "groundTopY": 810
+  },
+  "essential": [
+    "fundo",
+    "calcadao"
+  ],
+  "layers": [
+    {
+      "asset": "fundo",
+      "x": 0,
+      "y": 0,
+      "width": 2600,
+      "height": 810,
+      "factor": 1
+    }
+  ],
+  "objects": [],
+  "ground": {
+    "asset": "calcadao",
+    "projection": "flat",
+    "x": 0,
+    "y": 810,
+    "width": 2600,
+    "height": 270,
+    "factor": 1
+  },
+  "foreground": [],
+  "assets": {
+    "fundo": {
+      "path": "fundo.webp",
+      "kind": "image",
+      "frames": 1,
+      "width": 2600,
+      "height": 810,
+      "bytes": 744688,
+      "sha256": "a2146605c2854c9f4f032e9d9fb2c7feb81f7e99043330573a1aade8165e6d04"
+    },
+    "calcadao": {
+      "path": "calcadao.webp",
+      "kind": "image",
+      "frames": 1,
+      "width": 2600,
+      "height": 270,
+      "bytes": 332260,
+      "sha256": "95f1139e731db170a2b8de8f8568579159ca10e372918dfbae61e9fe81d6eb5a"
+    },
+    "miniatura": {
+      "path": "miniatura.webp",
+      "kind": "image",
+      "frames": 1,
+      "width": 640,
+      "height": 360,
+      "bytes": 107172,
+      "sha256": "47d399ee6d69f71882b1be1466a1684407e6ebce4882fcc3393de819dda48530"
+    },
+    "trilha-intro": {
+      "path": "../palco/audio/trilha-intro.ogg",
+      "kind": "audio",
+      "frames": 1,
+      "bytes": 33938,
+      "sha256": "fe45b7d23ba331ebbb23fb0a3a7c5673a1089fb8392975858890336cb374b038"
+    },
+    "trilha-loop": {
+      "path": "../palco/audio/trilha-loop.ogg",
+      "kind": "audio",
+      "frames": 1,
+      "bytes": 272847,
+      "sha256": "c4907544bbe853c9076768fd5ca664fbfc454f905b027bbcc89028ba6ae20dd5"
+    },
+    "ambiente-publico": {
+      "path": "../palco/audio/ambiente-publico.ogg",
+      "kind": "audio",
+      "frames": 1,
+      "bytes": 41370,
+      "sha256": "14b0c492a0883bfd4b423edbfac9847e3ba590c63c950d61e14e365230997670"
+    }
+  },
+  "art": {
+    "source": "source/rio-lado-b-dia-master.png",
+    "style": "HQ de rua brasileira; pintura diurna",
+    "venueReference": "Foto fornecida pelo autor em 17/12/2026",
+    "composition": "Colagem artística do Centro, Corcovado e Copacabana; geografia não literal",
+    "animation": "Pintura estática; câmera acompanha o combate",
+    "audio": "Música e público originais da arena palco, reutilizados"
+  }
+}

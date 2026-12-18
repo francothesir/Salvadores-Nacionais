@@ -1,3 +1,5 @@
+import {readFile} from 'node:fs/promises';
+import {createMotionPreview} from '../../tools/lib/motion-preview.mjs';
 import {drawCicaAttack,drawCicaMic} from '../../src/render/cica-art.js';
 import {createCombatFoley} from '../../src/ui/combat-foley.js';
 import {SYS} from '../../src/data/system.js';
@@ -61,8 +63,11 @@ test('41 tiras, 246 células RGBA, sem cortes e com base comum',async()=>{
  assert.equal(actions.length,41);assert.equal(frames,6);
  for(const action of actions){
   const path='production/sprites/final/cica/'+action+'.webp';
-  const poster=await sharp('production/sprites/final/cica/__first-'+action+'.webp').metadata();
-  assert.equal(poster.width,6*poster.height);
+  const poster=await readFile('production/sprites/final/cica/__first-'+action+'.webp');
+  const expected=await createMotionPreview(await readFile(path));
+  assert.equal(expected.cell,128);
+  assert.equal(expected.frames,frames);
+  assert.ok(poster.equals(expected.bytes),action+' deve usar a prévia oficial do site');
   const {data,info}=await sharp(path).extractChannel('alpha').raw().toBuffer({resolveWithObject:true});
   assert.equal(info.width,frames*w);assert.equal(info.height,w);
   for(let frame=0;frame<frames;frame++){

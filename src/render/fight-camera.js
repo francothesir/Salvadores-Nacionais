@@ -7,7 +7,8 @@ const follow = (from, to, rate, seconds) => to + (from - to) * Math.exp(-rate * 
 export function fighterCameraBounds(f) {
   const down = ['knockdown', 'ko'].includes(f.state) && f.y <= 0;
   const radius = down ? 260 : f.state === 'attack' ? 250 : 190;
-  const height = down ? 200 : f.ch?.id === 'djabo' && f.ch.form === 2 ? 660 : 580;
+  // Both authored Djabo forms raise the trident above the generic 580px silhouette.
+  const height = down ? 200 : f.ch?.id === 'djabo' ? 660 : 580;
   return { left: f.x - radius, right: f.x + radius,
     top: SYS.GROUND_Y - f.y - height, bottom: SYS.GROUND_Y + 20 };
 }

@@ -1,0 +1,27 @@
+[
+  {
+    "asset": "chupetinha-defesa-agachado",
+    "tool": "built-in image_gen",
+    "finalPrompt": "Precise production-sprite EDIT of image1 (3×2 grid,512px cells1536x1024). Image2 is scale reference,500px cells; account for512/500. Keep the corrected head/face and the existing six LOW BLOCK poses. Make ONLY these final corrections: (1) reduce the lower hand gripping the chain in EVERY frame by about20–25%, matching the reference palm size, with natural wrist/sleeve attachment; protective fist must also be the reference adult-hand size. (2) reduce shoe length/bulk about15% to match the ordinary crouch reference, retaining the existing sole ground line and foot-contact positions; don't move the legs or shrink the whole character. (3) REMOVE ALL EXTERNAL COLORED GLOW, fog, vignette, backdrop and soft shadow. Outside actual ink outlines every pixel must be fully transparent, including holes between limbs and chain links; retain clean anti-aliased subject edges only. Do not leave any diffuse low-alpha cloud around the silhouettes. Preserve exact recognizable face, mouth pacifier, curly hair, suit, chain-flail, colors and all six frame placements. Single1536x1024 transparent RGBA atlas, exact3columns×2rows, no labels. No background at all. Keep feet baseline at localy466, equivalent to455 in500px production cells."
+  },
+  {
+    "asset": "pai-fujao-defesa-agachado",
+    "tool": "built-in image_gen",
+    "prompt": "Production six-frame LOW BLOCK atlas,3×2 cells500px. Reference: same character idle, high guard and coherent half-crouch at identical physical scale. Correct oversized head/face (~70px), palms, shoulders and shoes throughout; no whole-body/bbox shrink. Keep adult identity, brown suit, cane, ankle monitor, defensive fist,6poses, soles/cane grounded and transparent background. Preserve detailed ink/painterly style, no shield/FX/glow/backdrop/text."
+  },
+  {
+    "asset": "pai-fujao-agachar",
+    "tool": "built-in image_gen",
+    "prompt": "Anatomical correction of6-frame crouch transition3×2. Preserve original0/1, correct2..5 with constant adult skull/face65–70px, face~43px and palm~30px per500px cell, same shoe size/build as neutral reference. Standing→bend→progressively lower crouch; no global silhouette shrink. Keep outfit, identity, cane, ankle monitor, sole line455 and alpha. No background/shadows/text. Preserve detailed ink/painterly style."
+  },
+  {
+    "asset": "rio-skyline",
+    "tool": "built-in image_gen",
+    "prompt": "Background-extraction/precise-object-edit of Rio painting. Preserve city landmarks, architecture, perspective, palette, people and exact LADO B lettering. Remove all sky/clouds to real alpha following irregular skyline, mountains, statue/palm fronds. Remove entire connected cropped tree fragment from upper-left/top, including leaves/branches/trunk; preserve palace ornaments. Keep dome, Christ/Corcovado, aqueduct, storefront, tram and palms. No rectangular blue remnant, fuzzy horizon band, glow, matte or redesign. Transparent wide panorama, full city edges."
+  },
+  {
+    "asset": "rio-ceu",
+    "tool": "built-in image_gen",
+    "finalPrompt": "Generate a standalone painted SKY LAYER for the same Brazilian comic-style daytime game arena shown in the reference. The reference is STYLE/COLOR/LIGHTING ONLY; do not include any of its city, trees, mountains, statue, people, buildings or ground. Wide2600x1080 sky texture: vivid natural daylight blue with the same rich hand-painted white cumulus clouds, fine wisps and illustrated brush/ink feel as the reference sky. Most cloud mass in the lower two-thirds; upper edge is calm continuous blue with a few gentle wisps so extending/reflection above the camera won't create a boundary line. No horizon stripe, no gradients with sharp bands, no frame, no sun disk, no text, no objects. Keep the reference's blue hue and crisp detailed cloud texture, not a blurred enlarged photograph and not an empty flat-blue plate. Opaque RGB sky, full bleed on all edges, approximately2.4:1 panorama."
+  }
+]

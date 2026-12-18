@@ -262,6 +262,12 @@
     #arcade-caption span {display:block;color:#b6a1c2;font-size:8px;letter-spacing:1px;}
   }
   @media (orientation:portrait) and (max-height:700px) {#touch #arcade-caption {display:none!important;} #touch #dpad {bottom:max(30px,env(safe-area-inset-bottom));} #touch #training-tools {justify-content:flex-start;} #touch #training-tools button {min-width:44px;} }
+  @media (orientation:portrait) and (max-width:319px) {
+    #touch #dpad {width:96px;height:96px;left:max(6px,env(safe-area-inset-left));}
+    #touch #btns {right:max(6px,env(safe-area-inset-right));}
+    .touch.left-handed #touch #dpad {left:auto;right:max(6px,env(safe-area-inset-right));}
+    .touch.left-handed #touch #btns {right:auto;left:max(6px,env(safe-area-inset-left));}
+  }
 /*__ARCADE_SKIN__*/
 </style>
 </head>

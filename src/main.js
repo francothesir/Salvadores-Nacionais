@@ -4,7 +4,7 @@ import { createDevices } from './ui/devices.js';
 import { registerSprites, spriteLoadStatus, spriteLoadingDiagnostics } from './render/sprites.js';
 import { loadStagePosters, stagePosterStatus } from './render/stage-posters.js';
 import { registerBelemStage, belemStageStatus } from './render/belem-stage.js';
-import { configureStageAudio, stageAudioStatus, sfx } from './ui/audio.js';
+import { configureStageAudio, stageAudioStatus, sfx, configureSoundtrack, soundtrackStatus } from './ui/audio.js';
 import { configureFighterAudio, fighterAudioStatus } from './ui/fighter-audio-player.js';
 import { CLIPS } from './ui/fighter-audio-library.js';
 import { createTouch } from './ui/touch.js';
@@ -22,6 +22,7 @@ import {assetLoadStatus} from './render/asset-loading.js';
 import {persistentImageStatus} from './render/persistent-image.js';
 
 configureFighterAudio(CLIPS);
+configureSoundtrack(window.__SOUNDTRACK || {});
 const canvas = document.getElementById('game');
 const devices = createDevices(window);
 const q = new URLSearchParams(location.search);
@@ -99,7 +100,7 @@ const belemPack = (window.__STAGEPACKS || {}).belem;
 window.__stageStatus = belemStageStatus;
 window.__stageArtStatus = stageArtStatus;
 window.__stageAudioStatus = stageAudioStatus;
-if (q.has('audioLab')) window.__fighterAudioStatus = fighterAudioStatus;
+if (q.has('audioLab')) { window.__fighterAudioStatus = fighterAudioStatus; window.__soundtrackStatus = soundtrackStatus; }
 // Metadata only: Belém downloads when the chosen encounter enters VS,
 // like the other arenas. No speculative arena traffic on slow/data-saving links.
 if (belemPack && q.get('stage') !== 'off') registerBelemStage(belemPack);

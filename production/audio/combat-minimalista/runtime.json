@@ -1,0 +1,97 @@
+{
+  "sampleRate": 24000,
+  "channels": 1,
+  "bits": 16,
+  "outputs": [
+    {
+      "clip": "impact-light",
+      "file": "src/audio/fighters/impact-light.wav",
+      "generation_id": "Na0ZYg1sSqMggzymOwOP",
+      "sourceOffset": 0.049,
+      "duration": 0.105,
+      "bytes": 5084,
+      "sha256": "6998bf0e71cc228902a5df94dea0463b7818f976d5524ae645aafeeeec720743",
+      "peakDbfs": -1.7237229523256667
+    },
+    {
+      "clip": "impact-light-b",
+      "file": "src/audio/fighters/impact-light-b.wav",
+      "generation_id": "cTg2lYCcWW8HqLp5xAF5",
+      "sourceOffset": 0.0,
+      "duration": 0.105,
+      "bytes": 5084,
+      "sha256": "4f5fe744f3c61607060d0bafcce661e329eb73770d2b86faf29e03c9a55ac368",
+      "peakDbfs": -1.7237229523256667
+    },
+    {
+      "clip": "impact-light-c",
+      "file": "src/audio/fighters/impact-light-c.wav",
+      "generation_id": "eQfsEZibl7v8eHuBVZae",
+      "sourceOffset": 1.433,
+      "duration": 0.105,
+      "bytes": 5084,
+      "sha256": "af62086ec130495517c9842d370f0361919da35e4f03f84b3b0bf00c6722674a",
+      "peakDbfs": -1.7237229523256667
+    },
+    {
+      "clip": "impact-medium",
+      "file": "src/audio/fighters/impact-medium.wav",
+      "generation_id": "AUzvRrKUEI6dI2CdoVr9",
+      "sourceOffset": 0.0,
+      "duration": 0.145,
+      "bytes": 7004,
+      "sha256": "39ac3a9cb40cb3bdf021d926f6d4bce1b5b732e30bfe2faced57bfe6cff50cb1",
+      "peakDbfs": -1.7237229523256667
+    },
+    {
+      "clip": "impact-medium-b",
+      "file": "src/audio/fighters/impact-medium-b.wav",
+      "generation_id": "i99gRn1P8qXrnSkYtI3V",
+      "sourceOffset": 0.033,
+      "duration": 0.145,
+      "bytes": 7004,
+      "sha256": "3c2f41167a750ad4c1036e358e70047185fb61b05deaed12ffcd8ace344d1e3c",
+      "peakDbfs": -1.7237229523256667
+    },
+    {
+      "clip": "impact-medium-c",
+      "file": "src/audio/fighters/impact-medium-c.wav",
+      "generation_id": "FKIN0t0x6RSIjmU6ntdc",
+      "sourceOffset": 0.017,
+      "duration": 0.145,
+      "bytes": 7004,
+      "sha256": "6a9b02a4cf9079ebe1104294c29a315199da8dbe238f81231095d5d081e35054",
+      "peakDbfs": -1.7237229523256667
+    },
+    {
+      "clip": "impact-heavy",
+      "file": "src/audio/fighters/impact-heavy.wav",
+      "generation_id": "pHgRGsXYM1dV2YeS4VSG",
+      "sourceOffset": 0.089,
+      "duration": 0.195,
+      "bytes": 9404,
+      "sha256": "7c6d1d84938818ec1b07fec1053f54bae0008a006e7ad63f535bbffd90f83ef6",
+      "peakDbfs": -1.7237229523256667
+    },
+    {
+      "clip": "impact-heavy-b",
+      "file": "src/audio/fighters/impact-heavy-b.wav",
+      "generation_id": "IBn9XJ1RKAvBFjkIiPC6",
+      "sourceOffset": 0.0,
+      "duration": 0.195,
+      "bytes": 9404,
+      "sha256": "9460ef4dd02c0c37141e852cedfe3b10db0688edd787987b5c84f1f5a551cc9e",
+      "peakDbfs": -1.7237229523256667
+    },
+    {
+      "clip": "impact-heavy-c",
+      "file": "src/audio/fighters/impact-heavy-c.wav",
+      "generation_id": "kIMTNEjz2SFFARt0bsiG",
+      "sourceOffset": 0.089,
+      "duration": 0.195,
+      "bytes": 9404,
+      "sha256": "c6b3276ff874bc1532372c50c8844c8b02ec5146ea2ccfd96373c4ed2c497344",
+      "peakDbfs": -1.7237229523256667
+    }
+  ]
+}

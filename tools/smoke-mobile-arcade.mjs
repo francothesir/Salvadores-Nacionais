@@ -18,7 +18,19 @@ try {
  const fullArt=process.env.MOBILE_ARCADE_FULL_ART==='1';
  await p.goto(base+'/'+(fullArt?'?touch=1':'?sprites=off&stage=off'));
  await p.waitForFunction(()=>window.__app?.frame>5&&!document.getElementById('loading'));
- await p.evaluate(()=>{__app.mode='training';__app.foe=__roster.HEROES[1];__app.startFight();});
+ await p.evaluate(fullArt=>{
+  __app.mode='training';__app.foe=__roster.HEROES[1];
+  if(fullArt){__app.enterVs();__app.vsT=-1000000;}else __app.startFight();
+ },fullArt);
+ if(fullArt){
+  // Full art is requested by the chosen encounter, never speculatively by title.
+  await p.waitForFunction(()=>__app.vsReady&&__app.arenaWarm&&__stageStatus().ready);
+  if(await p.evaluate(()=>__app.arenaUseArt===false)){
+   await p.evaluate(()=>{__app.enterVs();__app.vsT=-1000000;});
+   await p.waitForFunction(()=>__app.vsReady&&__app.arenaWarm&&__app.arenaUseArt);
+  }
+  await p.evaluate(()=>__app.startFight());
+ }
  await p.waitForFunction(()=>__app.screen==='fight'&&!__app.paused&&__app.st.phase==='fight');
  if(fullArt)await p.waitForFunction(()=>__spriteLoadStatus('franco').parado==='decoded'&&__spriteLoadStatus('belga').parado==='decoded'&&__stageStatus().ready);
  const matchFrame=await p.evaluate(()=>__app.st.frame);await p.waitForFunction(frame=>__app.st.frame>frame,matchFrame,{timeout:2000,polling:'raf'});assert.ok(await p.evaluate(()=>__app.st.frame)>matchFrame);

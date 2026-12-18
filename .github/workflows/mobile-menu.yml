@@ -7,6 +7,7 @@ on:
       - 'tools/smoke-play-options.mjs'
       - 'tools/smoke-stage-selection.mjs'
       - 'tools/smoke-six-findings.mjs'
+      - 'tools/smoke-mobile-stability.mjs'
       - 'tools/menu-smoke-helpers.mjs'
       - 'tests/**'
       - '.github/workflows/mobile-menu.yml'
@@ -37,6 +38,8 @@ jobs:
         run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) node tools/smoke-play-options.mjs
       - name: Storage, time-up, campaign ending and controller regressions
         run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) node tools/smoke-six-findings.mjs
+      - name: Mobile stability, resize, accessible controls and deferred arenas
+        run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) node tools/smoke-mobile-stability.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -47,4 +50,5 @@ jobs:
             artifacts/mobile-arcade/
             artifacts/play-options/
             artifacts/seis-problemas/browser/
+            artifacts/mobile-stability/
           retention-days: 7

@@ -51,6 +51,15 @@ try{
   await p.waitForFunction(()=>__app.screen==='fight'&&__app.st.phase==='fight');
   await p.evaluate(()=>{const a=__app;cancelAnimationFrame(a.raf);a.dummy=0;});
   await p.evaluate(installSpriteDrawCapture,{drawsKey:'__heroDraws',compositesKey:'__heroCompositedLayers',renderWidths:[...new Set([768,...Object.values(HERO_ART_ACTIONS[id]||{}).flatMap(facings=>Object.values(facings).map(item=>768*item.runtimeScale))])]});
+  // Prime a real low recovery so isolation is checked independently of the
+  // random autoplay pose that happened to be active when the RAF was stopped.
+  if(id==='majis'){
+   currentAction={id,pack:'majis-hd12',action:'golpe-2S',phase:'prime-low-recovery'};
+   await p.evaluate(()=>{const a=__app,f=a.st.f[0],m=f.ch.moves['2S'];Object.assign(f,{x:1000,y:0,face:1,state:'attack',sf:m.total-1,move:m,moveKey:'2S',hitstop:0});a.st.f[1].x=1900;a.render();});
+   await p.waitForFunction(()=>{__app.render();const v=__spritePresentationStatus(__app.st.f[0]);return v?.action==='golpe-2S'&&!v.preview;});
+   const recovery=await p.evaluate(()=>{const f=__app.st.f[0];Object.assign(f,{state:'crouch',sf:0,move:null,moveKey:null});__app.render();return __spritePresentationStatus(f)?.requested;});
+   assert.equal(recovery,'golpe-2S','a real low recovery retains its approved final drawing');
+  }
   const files=(await fs.readdir('production/sprites/final/'+id)).filter(f=>f.endsWith('.webp')&&!f.startsWith('__first-')).sort();
   for(const file of files){
    const action=file.slice(0,-5),authored=HERO_ART_ACTIONS[id]?.[action]?.right,pack=authored?.pack||id,meta=await sharp('production/sprites/final/'+pack+'/'+file).metadata(),frames=meta.width/meta.height;
@@ -61,8 +70,12 @@ try{
     a.st.phase='fight';a.st.freeze=0;a.st.ents=[];a.fx.parts=[];a.fx.pops=[];a.fx.big=null;a.fx.banner=null;a.fx.shake=0;a.fx.flash=0;
     Object.assign(o,{x:1900,y:0,state:'idle',sf:0,move:null,moveKey:null});
     Object.assign(f,{x:1000,y:['pulo','defesa-no-ar','dano-no-ar'].includes(action)?260:0,vy:0,vx:action==='andar-tras'?-5:5,face:1,alt:false,state:move?'attack':states[action],sf:0,stun:24,move:move||null,moveKey:move?key:null,hitstop:0,holdT:0,crouchBlock:['dano-baixo','defesa-agachado'].includes(action),airGuard:false,rollDir:1,sj:false,comboHits:2});
+    // Each isolated action starts a new presentation owner; an earlier low
+    // attack recovery must not replace the strip this fixture is requesting.
+    f.spriteSource={x:f.x};
     a.render();
    },action);
+   if(id==='majis'&&action==='agachar')assert.equal(await p.evaluate(()=>__spritePresentationStatus(__app.st.f[0])?.requested),'agachar','isolated crouch requests its own strip after low recovery');
    await snapshot('native-demand');periodic=setInterval(()=>{void snapshot('waiting-native');},5000);
    try{await p.waitForFunction(({pack,action})=>{__app.render();return __spriteLoadStatus(pack)[action]==='decoded';},{pack,action});}finally{clearInterval(periodic);periodic=null;}
    currentAction.phase='sample-native';

@@ -1,6 +1,8 @@
-// Manual facial landmarks reviewed against the eight heroes; fractions of each approved UI source.
+// Manual facial landmarks reviewed against the heroes; fractions of each approved UI source.
 // See docs/portrait-framing.md. Sources remain intact; framing happens before pixel reduction.
 export const PORTRAIT_FRAMING = {
+  "portrait-cica": { "faceX": 0.515, "eye": 0.146, "chin": 0.216 },
+  "icon-cica": { "source": "portrait-cica", "faceX": 0.515, "eye": 0.146, "chin": 0.216 },
   "portrait-zanata": {
     "top": 0.0712890625,
     "faceX": 0.545,

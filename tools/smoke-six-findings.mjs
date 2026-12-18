@@ -64,7 +64,7 @@ try {
     }
     return messages;
   });
-  assert.equal(endings.length, 8); assert.ok(endings.every(e => /TURNÊ COMPLETA.*FINAL LIBERADO/.test(e.text)));
+  assert.equal(endings.length, 9); assert.ok(endings.every(e => /TURNÊ COMPLETA.*FINAL LIBERADO/.test(e.text)));
   await p.screenshot({ path: `${output}/tour-complete-portrait.png` });
   await p.setViewportSize({ width: 844, height: 390 });
   await p.screenshot({ path: `${output}/tour-complete-landscape.png` });

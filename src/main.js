@@ -117,7 +117,7 @@ Promise.all(Object.entries(packs).map(([id, sheets]) => {
   document.getElementById('loading')?.remove();
   const labHero = q.get('audioLab');
   if (HEROES.some(ch => ch.id === labHero)) {
-    const rival = labHero === 'majis' ? 'belga' : 'majis';
+    const rival = ['majis','cica'].includes(labHero) ? 'belga' : 'majis';
     app.mode = 'training';
     app.hero = HEROES.findIndex(ch => ch.id === labHero);
     app.foe = HEROES.find(ch => ch.id === rival);

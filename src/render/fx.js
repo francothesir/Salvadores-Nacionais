@@ -1,3 +1,4 @@
+import { drawCicaMic } from './cica-art.js';
 import { tagNativeMuzzle, resolveNativeMuzzle } from './native-muzzle-fx.js';
 import { aerialContactFxEvent } from './aerial-contact-fx.js';
 import { syncLaranjaoFx, queueLaranjaoEvent, drawLaranjaoParticle, drawLaranjaoEntity } from './laranjao-art.js';
@@ -224,6 +225,12 @@ export function drawEntities(c, st) {
     const x = e.x;
     const y = GY - e.y - e.h / 2;
     const owner = st.f[e.owner];
+    if (e.kind === 'microfone' && owner?.ch?.id === 'cica') {
+      c.save(); c.translate(x, y); c.scale(e.dir, 1);
+      drawCicaMic(c, e.age);
+      c.restore();
+      continue;
+    }
     if (e.kind === 'shot' && owner?.ch?.spriteProfile === 'ten-frame' && hasSpriteStrip(owner.ch.id, 'fx-ak-projetil')) {
       c.save();
       c.translate(x, y);

@@ -9,7 +9,7 @@ import {drawStageSelect} from './stage-select.js';
 import {portraitId} from '../render/portrait-framing.js';
 import {drawRetroScreen,FOE_GRID,controlsHint,faceFlip} from './retro-screens.js';
 const W=1920,H=1080;
-export const TITLE_CAST=[['ryuchi',1100,150,330,440],['mdep',1390,165,330,440],['majis',1665,130,330,440],['franco',900,420,360,480],['chapuh',1240,410,360,480],['dney',1580,410,360,480],['belga',1080,660,390,520],['trunks',1500,650,420,560]];
+export const TITLE_CAST=[['ryuchi',1100,150,330,440],['mdep',1390,165,330,440],['majis',1665,130,330,440],['franco',900,420,360,480],['chapuh',1240,410,360,480],['dney',1580,410,360,480],['cica',865,655,360,480],['belga',1195,660,390,520],['trunks',1530,650,420,560]];
 export const FOE_COLS=FOE_GRID;
 /** Fundo dividido na diagonal: vermelho do 1P à esquerda, azul do rival à direita. */
 function splitBackground(c){

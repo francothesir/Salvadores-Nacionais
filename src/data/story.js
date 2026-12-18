@@ -167,6 +167,7 @@ export const CLOSING = {
 
 /** Página final de cada herói (página {ending} do fechamento do Djabo). */
 export const HERO_ENDINGS = {
+  cica: 'Ciça entrega o microfone à primeira fila. A praça inteira canta junto.',
   franco: 'Franco fotografa a primeira mesa cheia do mundo inteiro. A foto vira quadro, e o quadro vai para a parede de todas as cozinhas comunitárias.',
   belga: 'Belga solta o último disco da turnê. O BPM nunca mais baixa: em cada esquina tem um som e um prato de comida.',
   majis: 'Majis toca o acorde final. O chão treme, mas desta vez é de festa: a guitarra vira sino de almoço.',
@@ -212,6 +213,7 @@ export function heroReply(hero, boss) {
 
 /** Título, fundo e cor dos epílogos individuais. */
 export const ENDING_PANELS = {
+  cica: { title: 'A voz da praça', stage: 'palco', color: '#4ddbc9', detail: 'O último buquê fica na mesa da cozinha comunitária. A roda de rima continua depois do jantar.' },
   franco: { title: 'A foto na parede', stage: 'belem', color: '#eab37a', detail: 'Na primeira cozinha, uma criança aponta para a foto. Ela estava naquela mesa. Franco entrega a câmera para ela registrar a próxima.' },
   belga: { title: 'O lado B da turnê', stage: 'palco', color: '#f2bd54', detail: 'A última faixa acaba e a roda continua no pandeiro. Belga deixa os discos na mesa e entra na fila para servir o jantar.' },
   majis: { title: 'O último acorde', stage: 'palco', color: '#e586bd', detail: 'Majis abaixa o volume. Da beira do rio, ouve a multidão devolver a melodia sem amplificador. É a primeira vez que deixa a última nota para outra pessoa.' },

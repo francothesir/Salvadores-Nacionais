@@ -31,9 +31,9 @@ try{
  await tap(p,'versus');await p.waitForFunction(()=>window.__app.screen==='select');await tap(p,'pick-0');await tap(p,'confirm-selection');await p.waitForFunction(()=>window.__app.screen==='selectFoe');
  // All sixteen choices fit below the previews and above the current roster footer.
  const rects=await p.locator('[data-action^="pick-"]').evaluateAll(items=>items.map(e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,bottom:r.bottom}}));
- assert.equal(rects.length,16);assert.ok(rects.every(r=>r.y>=470*720/1080&&r.bottom<920*720/1080));
+ assert.equal(rects.length,17);assert.ok(rects.every(r=>r.y>=470*720/1080&&r.bottom<920*720/1080));
  await p.screenshot({path:'artifacts/smoke/rival-selector.png'});
- await tap(p,'pick-14');await tap(p,'confirm-selection');await confirmMap(p,'inferno');await p.waitForFunction(()=>window.__app.screen==='fight');assert.equal(await p.evaluate(()=>window.__app.foe.id),'djabo');
+ await tap(p,'pick-15');await tap(p,'confirm-selection');await confirmMap(p,'inferno');await p.waitForFunction(()=>window.__app.screen==='fight');assert.equal(await p.evaluate(()=>window.__app.foe.id),'djabo');
  await p.waitForFunction(()=>{const a=__stageAudioStatus();return a.stage==='inferno'&&a.available&&a.started&&a.decoded>0;});
  const audio=await p.evaluate(()=>window.__stageAudioStatus());assert.equal(audio.stage,'inferno');assert.deepEqual(audio.errors,[]);
  const mobile=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2}),m=await load(mobile);

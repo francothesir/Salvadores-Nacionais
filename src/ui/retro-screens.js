@@ -34,12 +34,12 @@ export function rosterCards(n, columns) {
   const left = (W - (Math.min(n, columns) - 1) * stepX - w) / 2;
   return Array.from({ length: n }, (_, i) => ({ x: left + i % columns * stepX, y: y + Math.floor(i / columns) * stepY, w, h }));
 }
-/** Story retains its map layout; versus uses four columns and the shared cards. */
+/** Story retains its map layout; versus uses five columns and the shared cards. */
 export function heroCards(story) {
-  return story ? HEROES.map((_, i) => ({ x: 560 + i % 4 * 205, y: 505 + Math.floor(i / 4) * 228, w: 190, h: 172 }))
-    : rosterCards(HEROES.length, 4);
+  return story ? HEROES.map((_, i) => ({ x: 560 + i % 5 * 165, y: 505 + Math.floor(i / 5) * 228, w: 155, h: 172 }))
+    : rosterCards(HEROES.length, 5);
 }
-export const FOE_GRID = 8;
+export const FOE_GRID = 9;
 export const foeCards = n => rosterCards(n, FOE_GRID);
 export const chapterBox = (i) => ({ x: 22 + i * 265, y: 682, w: 255, h: 188 });
 

@@ -16,6 +16,7 @@
     "mdep",
     "chapuh",
     "dney",
+    "cica",
     "zanata",
     "chupetinha",
     "pavanassi",
@@ -314,6 +315,22 @@
       "sha256": "a674153563ff62245fd478c721568e06f1878ddb07611bcd08c81b28568c8773",
       "bytes": 22388,
       "provisional": false
+    },
+    "portrait-cica": {
+      "path": "portraits/cica.webp",
+      "width": 768,
+      "height": 1024,
+      "alpha": true,
+      "sha256": "3104d15abc88d028ee513e73ca12dba1ccbddbae2a74617468c2858bf91b59cc",
+      "bytes": 189060
+    },
+    "icon-cica": {
+      "path": "icons/cica.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "ca85aa08cfdba70d04e1c168b55e897603121b9b5335ce2b36653302f321e563",
+      "bytes": 33214
     }
   }
 }

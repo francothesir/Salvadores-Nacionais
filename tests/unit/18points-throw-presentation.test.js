@@ -48,7 +48,7 @@ test('escape immediately removes both paired presentation transforms',()=>{
 
 test('every native throw pack declares valid held/pull/release drawings and both authored sides resolve independently',async()=>{
  const {THROW_ART_PROFILES,throwArtProfile}=await import('../../src/render/throw-art-profiles.js');
- assert.equal(Object.keys(THROW_ART_PROFILES).length,19);
+ assert.equal(Object.keys(THROW_ART_PROFILES).length,20);
  for(const [key,p]of Object.entries(THROW_ART_PROFILES)){
   for(const cell of [p.hold,p.pull,p.release,...(p.back==null?[]:[p.back])])assert.ok(Number.isInteger(cell)&&cell>=0&&cell<p.frames,key);
   assert.notEqual(p.hold,p.release,`${key}: grip and release must be real different drawings`);

@@ -5,6 +5,7 @@ import { HERO_ART_ACTIONS } from '../data/hero-art-actions.js';
  * forward hand with the victim's upper torso; native left art has its own fit.
  */
 export const THROW_ART_PROFILES = {
+  cica: {frames:6,hold:1,pull:2,release:4,clinch:{right:147}},
   franco: {frames:12,hold:3,pull:5,back:6,release:7,clinch:{right:135,left:136}},
   belga: {frames:6,hold:2,pull:3,release:4,clinch:{right:114}},
   majis: {frames:4,hold:1,pull:2,release:3,clinch:{right:117}},

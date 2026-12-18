@@ -37,6 +37,6 @@ try{
   report.scenes.push({hero:scene.hero.id,foe:scene.foe.id,packs,portrait:true,landscape:true,pauseResume:true});
   console.log('PASS roster',id);await writeFile(out+'/result.json',JSON.stringify(report,null,2));
  }
- assert.equal(report.scenes.length,15);assert.deepEqual(report.errors,[]);report.passed=true;
+ assert.equal(report.scenes.length,HEROES.length+BOSSES.length);assert.deepEqual(report.errors,[]);report.passed=true;
 }finally{await writeFile(out+'/result.json',JSON.stringify(report,null,2));await browser.close();}
 console.log('PASS: eight heroes and seven bosses warm and render in portrait/landscape.');

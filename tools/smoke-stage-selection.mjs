@@ -36,7 +36,7 @@ async function exitFight(p, touch = false) {
   await p.waitForFunction(() => __app.paused);
   await click(p, 'pause-6'); await screen(p, 'title');
 }
-async function rivals(p, count = 16, unlocked = []) {
+async function rivals(p, count = 17, unlocked = []) {
   const names = await p.locator('[data-action^="pick-"] .menu-button-text').allTextContents();
   assert.equal(names.length, count);
   assert.equal(await p.locator('[data-action^="pick-"][data-locked="true"]').count(), 7 - unlocked.length);
@@ -68,7 +68,7 @@ try {
   p.on('pageerror', error => errors.push(error.message)); p.on('request', request => requests.push(request.url()));
   await p.goto(base); await p.waitForFunction(() => __app?.frame > 5 && !document.getElementById('loading'));
   await click(p, 'versus'); await screen(p, 'select'); await click(p, 'confirm-selection'); await screen(p, 'selectFoe');
-  await rivals(p, 16); await click(p, 'pick-1'); await click(p, 'confirm-selection'); await screen(p, 'selectStage');
+  await rivals(p, 17); await click(p, 'pick-1'); await click(p, 'confirm-selection'); await screen(p, 'selectStage');
   assert.equal(await p.locator('[data-action^="stage-"]').count(), 9);
   for (const id of ['belem', 'palco', 'banheiros', 'aeroporto', 'mansao', 'washington', 'inferno', 'rio', 'random']) {
     await click(p, `stage-${id}`);
@@ -76,7 +76,7 @@ try {
   }
   await assertOnlyLoadedArenas(p,['belem']);
   await click(p, 'stage-washington'); await p.screenshot({ path: `${output}/desktop-maps.png` });
-  await click(p, 'back'); await screen(p, 'selectFoe'); await rivals(p, 16);
+  await click(p, 'back'); await screen(p, 'selectFoe'); await rivals(p, 17);
   await click(p, 'confirm-selection'); await screen(p, 'selectStage');
   await fightOn(p, 'washington'); assert.equal(await p.evaluate(() => __app.foe.id), 'belga');
   await p.waitForFunction(() => __stageArtStatus('washington').ready);
@@ -106,17 +106,17 @@ try {
   await p.reload(); await p.waitForFunction(() => __app?.frame > 5 && !document.getElementById('loading'));
   for (const mode of ['versus', 'training']) {
     await click(p, mode); await screen(p, 'select'); await click(p, 'confirm-selection'); await screen(p, 'selectFoe');
-    await rivals(p, 16, ['zanata']);
-    assert.ok(await p.locator('[data-action="pick-8"]').textContent().then(text => text.includes('ZANATA')));
+    await rivals(p, 17, ['zanata']);
+    assert.ok(await p.locator('[data-action="pick-9"]').textContent().then(text => text.includes('ZANATA')));
     await click(p, 'back'); await screen(p, 'select'); await click(p, 'back'); await screen(p, 'title');
   }
   checks.push('campaign victory records one completed chapter and survives reload; only the defeated boss becomes available; campaign keeps its chapter arena');
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, storageState: await context.storageState() });
   const m = currentPage = await mobile.newPage(); m.setDefaultTimeout(90000); m.on('pageerror', error => errors.push(error.message));
   await m.goto(base); await m.waitForFunction(() => __app?.frame > 5 && !document.getElementById('loading'));
-  await click(m, 'training'); await screen(m, 'select'); await click(m, 'confirm-selection'); await screen(m, 'selectFoe'); await rivals(m, 16, ['zanata']);
+  await click(m, 'training'); await screen(m, 'select'); await click(m, 'confirm-selection'); await screen(m, 'selectFoe'); await rivals(m, 17, ['zanata']);
   await m.screenshot({ path: `${output}/mobile-unlocked-rival.png` });
-  await click(m, 'pick-8'); await click(m, 'confirm-selection'); await screen(m, 'selectStage');
+  await click(m, 'pick-9'); await click(m, 'confirm-selection'); await screen(m, 'selectStage');
   await click(m, 'stage-rio');
   const layout = await m.locator('#accessible-menu').evaluate(root => ({ width: root.clientWidth, scroll: root.scrollWidth,
     heights: [...root.querySelectorAll('button')].filter(button => button.getClientRects().length).map(button => button.getBoundingClientRect().height) }));

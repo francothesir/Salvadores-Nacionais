@@ -23,7 +23,7 @@ try{
  await tap('versus');await page.waitForFunction(()=>window.__app.screen==='select');
  await tap('pick-1');await tap('confirm-selection');await page.waitForFunction(()=>window.__app.screen==='selectFoe');
  assert.equal(stageRequests().length,0,'banheiros must not download before foe selection');
- await tap('pick-10');await tap('confirm-selection');await confirmMap(page, 'banheiros');
+ await tap('pick-11');await tap('confirm-selection');await confirmMap(page, 'banheiros');
  await page.waitForFunction(()=>window.__app.screen==='fight'&&window.__app.st.phase==='fight');
  await page.waitForFunction(()=>window.__stageArtStatus('banheiros').ready,null,{timeout:90000});
  await page.waitForFunction(()=>window.__stageAudioStatus().decoded===6,null,{timeout:90000});

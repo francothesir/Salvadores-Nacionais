@@ -4,6 +4,12 @@
  * `tests/unit/combos.test.js` executa todos: cada combo daqui funciona no jogo.
  */
 export const COMBOS = {
+  cica: [
+    { name: 'Passagem de Som', steps: ['5L','5M','5H'], tip: 'Dois toques de microfone, depois o buquê.' },
+    { name: 'Apaga o Fogo', steps: ['5M','5S'], tip: 'Cancele a Microfonada no Extintor.' },
+    { name: 'Voz no Alto', steps: ['2H','sj','jL','jM','jH'], tip: 'Segure para cima depois do gancho.' },
+    { name: 'Mina Quente', steps: ['5M','5H','SA3'], tip: 'Com três barras, use Super após as rosas.' },
+  ],
   franco: [
     { name: 'Básico do Sir', steps: ['2L', '5M', '5H', '6S'], tip: 'Leve agachado, Médio, Flash e Giro do Guetto.' },
     { name: 'Pressão Nacional', steps: ['2L', '5M', '2S'], tip: 'Na Pressão Nacional, aperte Especial várias vezes para mais acertos.' },

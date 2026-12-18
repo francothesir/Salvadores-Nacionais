@@ -18,7 +18,7 @@ try {
   await p.goto('http://127.0.0.1:8806'); await p.waitForFunction(()=>window.__app?.frame>5&&!document.getElementById('loading'));
   await click(p,'versus');await p.waitForFunction(()=>__app.screen==='select');
   await p.waitForTimeout(300);
-  assert.equal(await p.locator('[data-action^="pick-"]').count(),8);
+  assert.equal(await p.locator('[data-action^="pick-"]').count(),9);
   assert.equal(await p.locator('#accessible-menu').getAttribute('data-selection-theme'),'retro');
   const heroStyle=await p.locator('[data-action="pick-1"]').evaluate(el=>{
     const root=getComputedStyle(document.getElementById('accessible-menu')),s=getComputedStyle(el),r=el.getBoundingClientRect();
@@ -32,7 +32,7 @@ try {
     return {background:root.backgroundColor,texture:root.backgroundImage,border:s.borderTopColor,tile:s.backgroundImage,w:r.width,h:r.height};
   });
   assert.deepEqual(heroStyle,rivalStyle,'both steps share theme and card metrics');
-  assert.equal(await p.locator('[data-action^="pick-"]').count(),16);
+  assert.equal(await p.locator('[data-action^="pick-"]').count(),17);
   assert.equal(await p.evaluate(()=>localStorage.getItem('sn-historia')),null);
   assert.equal(await p.evaluate(()=>__app.foes.filter(ch=>ch?.boss).length),7);
   await p.waitForTimeout(500);
@@ -42,7 +42,7 @@ try {
   if(mobile) assert.ok(layout.buttons.every(r=>r.w>=44&&r.h>=44));
   await p.screenshot({path:`${output}/${mobile?'mobile':'desktop'}-roster.png`});
   assert.equal(await p.locator('[data-action^="pick-"][data-locked="true"]').count(),7);
-  for(let i=8;i<15;i++) {
+  for(let i=9;i<16;i++) {
     await click(p,`pick-${i}`);await p.waitForTimeout(50);
     assert.equal(await p.locator('[data-action="confirm-selection"]').isDisabled(),true);
     assert.equal(await p.locator(`[data-action="pick-${i}"] img`).count(),0,'locked art must not reveal the boss');
@@ -63,7 +63,7 @@ try {
   await p.reload();await p.waitForFunction(()=>window.__app?.frame>5&&!document.getElementById('loading'));
   await click(p,'versus');await click(p,'confirm-selection');await p.waitForFunction(()=>__app.screen==='selectFoe');
   assert.equal(await p.locator('[data-action^="pick-"][data-locked="true"]').count(),6);
-  await click(p,'pick-8');assert.equal(await p.locator('[data-action="confirm-selection"]').isDisabled(),false);
+  await click(p,'pick-9');assert.equal(await p.locator('[data-action="confirm-selection"]').isDisabled(),false);
   await p.screenshot({path:`${output}/${mobile?'mobile':'desktop'}-first-boss-unlocked.png`});
   await click(p,'confirm-selection');await p.waitForFunction(()=>__app.screen==='selectStage');
   assert.equal(await p.evaluate(()=>__app.foe.id),'zanata');

@@ -286,7 +286,7 @@ export function createApp(canvas, devices, opts = {}) {
       const okp = p.ok || p.S || p.start || (src === 'kb' && p.L);
       const backp = p.cancel || p.back || (src === 'kb' && p.M);
       if (!app.ready[i]) {
-        const mv = (p.right ? 1 : 0) - (p.left ? 1 : 0) + (p.down ? 4 : 0) - (p.up ? 4 : 0);
+        const mv = (p.right ? 1 : 0) - (p.left ? 1 : 0) + (p.down ? 5 : 0) - (p.up ? 5 : 0);
         if (mv) {
           app[key] = (app[key] + n + mv) % n;
           sfx.menu();
@@ -525,7 +525,7 @@ export function createApp(canvas, devices, opts = {}) {
       if (controlsTick(pr, ok, back)) { app.screen = 'settings'; app.kcur = OPTIONS.findIndex(([o]) => o === 'controls'); }
     } else if (app.screen === 'select') {
       const n = HEROES.length;
-      app.hero = (app.hero + n + (pr.right ? 1 : 0) - (pr.left ? 1 : 0) + (pr.down ? 4 : 0) - (pr.up ? 4 : 0)) % n;
+      app.hero = (app.hero + n + (pr.right ? 1 : 0) - (pr.left ? 1 : 0) + (pr.down ? 5 : 0) - (pr.up ? 5 : 0)) % n;
       if (back) app.screen = 'title';
       else if ((pr.T || pr.fundamentals) && app.mode === 'training') startFundamentals();
       else if (ok && ['versus', 'training'].includes(app.mode)) enterRivalSelect();

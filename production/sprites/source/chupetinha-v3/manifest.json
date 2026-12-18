@@ -2024,7 +2024,7 @@
       "loop": false,
       "file": "tiras/defesa-agachado.png",
       "firstFrame": "tiras/__first-defesa-agachado.png",
-      "master": "mestres-768/defesa-agachado.png",
+      "master": "tiras/defesa-agachado.png",
       "sources": [
         {
           "file": "originais/defesa-agachado/grupo-1.png",
@@ -2043,178 +2043,284 @@
           "zeroAlphaFraction": 0.5928301435650113
         }
       ],
-      "corrections": [],
+      "corrections": [
+        {
+          "date": "2026-12-17",
+          "issue": "C-01",
+          "method": "image_gen anatomical edit, uniform512-to500 import, sole registration; Pai frames ordered by crouch depth",
+          "source": "originais/defesa-agachado/revisao-proporcoes-20261217.png",
+          "import": {
+            "id": "chupetinha",
+            "action": "defesa-agachado",
+            "file": "exec-c3aa6610-3c4f-4935-b340-37d564c83775.png",
+            "order": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "frames": [
+              {
+                "i": 0,
+                "from": 0,
+                "shiftY": 2,
+                "bbox": [
+                  118,
+                  126,
+                  261,
+                  330
+                ],
+                "bottom": 455
+              },
+              {
+                "i": 1,
+                "from": 1,
+                "shiftY": 2,
+                "bbox": [
+                  115,
+                  154,
+                  258,
+                  302
+                ],
+                "bottom": 455
+              },
+              {
+                "i": 2,
+                "from": 2,
+                "shiftY": 2,
+                "bbox": [
+                  108,
+                  145,
+                  256,
+                  311
+                ],
+                "bottom": 455
+              },
+              {
+                "i": 3,
+                "from": 3,
+                "shiftY": 6,
+                "bbox": [
+                  123,
+                  151,
+                  259,
+                  305
+                ],
+                "bottom": 455
+              },
+              {
+                "i": 4,
+                "from": 4,
+                "shiftY": 5,
+                "bbox": [
+                  115,
+                  138,
+                  246,
+                  318
+                ],
+                "bottom": 455
+              },
+              {
+                "i": 5,
+                "from": 5,
+                "shiftY": 5,
+                "bbox": [
+                  108,
+                  133,
+                  248,
+                  323
+                ],
+                "bottom": 455
+              }
+            ]
+          }
+        }
+      ],
       "sourceStamp": "1794896652191.9802:1794896721685.3098",
-      "extraction": "silhouettes-v1",
+      "extraction": "reviewed-rgba-grid-20261217",
       "status": "exported",
       "warnings": [],
       "uniqueFrames": 6,
       "frameMeta": [
         {
           "frame": 1,
-          "sourceBounds": {
-            "l": 3,
-            "t": 2,
-            "r": 535,
-            "b": 639,
-            "w": 533,
-            "h": 638,
-            "count": 209227,
-            "edge": 0
-          },
           "body": {
-            "l": 110,
-            "t": 93,
-            "r": 412,
-            "b": 455,
-            "w": 303,
-            "h": 363,
-            "count": 68035,
+            "l": 118,
+            "t": 125,
+            "r": 378,
+            "b": 456,
+            "w": 261,
+            "h": 332,
+            "count": 50027,
             "edge": 0
           },
-          "sourceScale": 0.5689900426742532,
-          "masterScale": 0.8739687055476529,
-          "correction": null,
-          "sha256": "c80a80bffb3051bbc6a0682671b57f9a3768e14827232b5e71b3e35c44ef137f"
+          "correction": {
+            "i": 0,
+            "from": 0,
+            "shiftY": 2,
+            "bbox": [
+              118,
+              126,
+              261,
+              330
+            ],
+            "bottom": 455
+          },
+          "sha256": "beb5b9de5163d2b2ad61e15333cebd1e5548561efe2de454ce5b6e3517a45112",
+          "sourceScale": 0.9765625,
+          "masterScale": 0.9765625
         },
         {
           "frame": 2,
-          "sourceBounds": {
-            "l": 2,
-            "t": 2,
-            "r": 525,
-            "b": 558,
-            "w": 524,
-            "h": 557,
-            "count": 196758,
-            "edge": 0
-          },
           "body": {
-            "l": 104,
-            "t": 139,
-            "r": 401,
-            "b": 455,
-            "w": 298,
-            "h": 317,
-            "count": 63972,
+            "l": 115,
+            "t": 153,
+            "r": 373,
+            "b": 456,
+            "w": 259,
+            "h": 304,
+            "count": 47804,
             "edge": 0
           },
-          "sourceScale": 0.5689900426742532,
-          "masterScale": 0.8739687055476529,
-          "correction": null,
-          "sha256": "4807a58094f798f68ddaa65a327699ac6ed46d9e13e5f79d5af36e7b0f722b9b"
+          "correction": {
+            "i": 1,
+            "from": 1,
+            "shiftY": 2,
+            "bbox": [
+              115,
+              154,
+              258,
+              302
+            ],
+            "bottom": 455
+          },
+          "sha256": "9622ee003fc1640a78fa47cfc085d3821ae87014a06a8f1f9beb4117d971f5be",
+          "sourceScale": 0.9765625,
+          "masterScale": 0.9765625
         },
         {
           "frame": 3,
-          "sourceBounds": {
-            "l": 2,
-            "t": 2,
-            "r": 529,
-            "b": 591,
-            "w": 528,
-            "h": 590,
-            "count": 198763,
-            "edge": 0
-          },
           "body": {
-            "l": 97,
-            "t": 120,
-            "r": 396,
-            "b": 455,
-            "w": 300,
-            "h": 336,
-            "count": 64612,
+            "l": 107,
+            "t": 144,
+            "r": 363,
+            "b": 456,
+            "w": 257,
+            "h": 313,
+            "count": 49132,
             "edge": 0
           },
-          "sourceScale": 0.5689900426742532,
-          "masterScale": 0.8739687055476529,
-          "correction": null,
-          "sha256": "f8e531188d1930757d78b04cb1470b70a3f96813ce3e58cda1c5e4764c18a9f7"
+          "correction": {
+            "i": 2,
+            "from": 2,
+            "shiftY": 2,
+            "bbox": [
+              108,
+              145,
+              256,
+              311
+            ],
+            "bottom": 455
+          },
+          "sha256": "c8c02437a80356328666b741d2d4dc53cac0ead37e1652a7b05dfd94c59babd2",
+          "sourceScale": 0.9765625,
+          "masterScale": 0.9765625
         },
         {
           "frame": 4,
-          "sourceBounds": {
-            "l": 2,
-            "t": 2,
-            "r": 512,
-            "b": 578,
-            "w": 511,
-            "h": 577,
-            "count": 201028,
-            "edge": 0
-          },
           "body": {
-            "l": 112,
-            "t": 128,
-            "r": 402,
-            "b": 455,
-            "w": 291,
-            "h": 328,
-            "count": 65372,
+            "l": 122,
+            "t": 150,
+            "r": 382,
+            "b": 456,
+            "w": 261,
+            "h": 307,
+            "count": 48761,
             "edge": 0
           },
-          "sourceScale": 0.5689900426742532,
-          "masterScale": 0.8739687055476529,
-          "correction": null,
-          "sha256": "0fddcc12adf69a6edeca78a837c460d68c6f7f3d2acd695a2cb31009d31e902a"
+          "correction": {
+            "i": 3,
+            "from": 3,
+            "shiftY": 6,
+            "bbox": [
+              123,
+              151,
+              259,
+              305
+            ],
+            "bottom": 455
+          },
+          "sha256": "f3dd5990c5725eabe11ae4c6f37b9bed4d4d1bbb3fdcb3af4b66eb543f21460a",
+          "sourceScale": 0.9765625,
+          "masterScale": 0.9765625
         },
         {
           "frame": 5,
-          "sourceBounds": {
-            "l": 2,
-            "t": 3,
-            "r": 513,
-            "b": 616,
-            "w": 512,
-            "h": 614,
-            "count": 207136,
-            "edge": 0
-          },
           "body": {
-            "l": 92,
-            "t": 107,
-            "r": 382,
-            "b": 455,
-            "w": 291,
-            "h": 349,
-            "count": 67222,
+            "l": 115,
+            "t": 137,
+            "r": 361,
+            "b": 456,
+            "w": 247,
+            "h": 320,
+            "count": 50857,
             "edge": 0
           },
-          "sourceScale": 0.5689900426742532,
-          "masterScale": 0.8739687055476529,
-          "correction": null,
-          "sha256": "3d80756fb2b9de3394628b7326cd3f14bfe7234dc15be48d3d4af26e6ec1c83b"
+          "correction": {
+            "i": 4,
+            "from": 4,
+            "shiftY": 5,
+            "bbox": [
+              115,
+              138,
+              246,
+              318
+            ],
+            "bottom": 455
+          },
+          "sha256": "9e3612a20034c2359cfa2de200a0ceb2792fa4cc2bca947fac74ae8b0e101c94",
+          "sourceScale": 0.9765625,
+          "masterScale": 0.9765625
         },
         {
           "frame": 6,
-          "sourceBounds": {
-            "l": 2,
-            "t": 2,
-            "r": 509,
-            "b": 617,
-            "w": 508,
-            "h": 616,
-            "count": 207804,
-            "edge": 0
-          },
           "body": {
-            "l": 90,
-            "t": 106,
-            "r": 378,
-            "b": 455,
-            "w": 289,
-            "h": 350,
-            "count": 67472,
+            "l": 107,
+            "t": 132,
+            "r": 356,
+            "b": 456,
+            "w": 250,
+            "h": 325,
+            "count": 51809,
             "edge": 0
           },
-          "sourceScale": 0.5689900426742532,
-          "masterScale": 0.8739687055476529,
-          "correction": null,
-          "sha256": "70e1c5243662c1dcb565740b7e2f4de1fda5b828984cff35d61c3f0b92c1820f"
+          "correction": {
+            "i": 5,
+            "from": 5,
+            "shiftY": 5,
+            "bbox": [
+              108,
+              133,
+              248,
+              323
+            ],
+            "bottom": 455
+          },
+          "sha256": "e1b8a4b36cf9293be02081e4b56432898451a7d207361c9bcf1c81a8e911f206",
+          "sourceScale": 0.9765625,
+          "masterScale": 0.9765625
         }
       ],
       "fitScale": 1,
-      "runtimeScale": 1
+      "runtimeScale": 1,
+      "masterCell": 500,
+      "masterGrid": [
+        6,
+        1
+      ],
+      "masterNote": "Reviewed native500px master; original generated512px grid retained in the revision source. No invented upscale to768."
     },
     {
       "action": "defesa-no-ar",

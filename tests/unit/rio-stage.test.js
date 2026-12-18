@@ -34,7 +34,9 @@ test('Rio art manifest matches exported files and leaves the fighter foot line o
  const street=p.layers.find(layer=>layer.asset==='fundo');
  assert.equal(street.height,p.ground.y);assert.equal(street.factor,p.ground.factor);
  assert.equal(p.layers[0].asset,'ceu');assert.ok(p.essential.includes('ceu'));
- assert.equal(p.layers[0].factor,0);assert.deepEqual(p.art.skyExtension.crop,[900,0,800,190]);
+ assert.equal(p.layers[0].factor,0);assert.equal(p.art.skyExtension.method,'independent-painted-sky');
+ assert.equal(p.art.skyExtension.crop[0],0);assert.equal(p.art.skyExtension.crop[1],0);
+ assert.ok(p.art.skyExtension.crop[2]>=1500&&p.art.skyExtension.crop[3]>=700,'use full painted sky instead of enlarging a narrow strip');
  for(const [key,a]of Object.entries(p.assets)){
   const path=join(dir,a.path);assert.ok(existsSync(path),key);
   const bytes=readFileSync(path);assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sha256,key);

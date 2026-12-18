@@ -31,8 +31,7 @@
       "y": 0,
       "width": 2600,
       "height": 810,
-      "factor": 1,
-      "fadeTop": 72
+      "factor": 1
     }
   ],
   "objects": [],
@@ -53,8 +52,9 @@
       "frames": 1,
       "width": 2600,
       "height": 810,
-      "bytes": 744688,
-      "sha256": "a2146605c2854c9f4f032e9d9fb2c7feb81f7e99043330573a1aade8165e6d04"
+      "bytes": 2455270,
+      "sha256": "3166a6d312e3cf49b4f00c8ed9586bb190e44a4c9214c2261e205c23577e3c0d",
+      "alpha": true
     },
     "calcadao": {
       "path": "calcadao.webp",
@@ -71,8 +71,8 @@
       "frames": 1,
       "width": 640,
       "height": 360,
-      "bytes": 107172,
-      "sha256": "47d399ee6d69f71882b1be1466a1684407e6ebce4882fcc3393de819dda48530"
+      "bytes": 121218,
+      "sha256": "829ab329eb5910156b5736beaf867222269d89f1e847ae00156a68707436c81a"
     },
     "trilha-intro": {
       "path": "../palco/audio/trilha-intro.ogg",
@@ -101,8 +101,8 @@
       "frames": 1,
       "width": 2600,
       "height": 1080,
-      "bytes": 74468,
-      "sha256": "344f48c06fd4c14c98b5980ffb0dd7f2e8d76d7924b4686ae96d10d53e8f9ec9"
+      "bytes": 395746,
+      "sha256": "2e0f6088486422a64dd7cd000cf81423d83ce72a25a09492cac03297a3f0246d"
     }
   },
   "art": {
@@ -113,16 +113,16 @@
     "animation": "Pintura estática; câmera acompanha o combate",
     "audio": "Música e público originais da arena palco, reutilizados",
     "skyExtension": {
-      "source": "source/rio-lado-b-dia-master.png",
+      "source": "source/rio-ceu-continuo-20261217.png",
       "worldCanvas": [
         2600,
         1080
       ],
       "crop": [
-        900,
         0,
-        800,
-        190
+        0,
+        1946,
+        808
       ],
       "exportCanvas": [
         2600,
@@ -130,7 +130,32 @@
       ],
       "fit": "cover",
       "webpQuality": 94,
-      "purpose": "Only clouds/blue sky extend above the arena; architectural landmarks stay in the street layer."
+      "method": "independent-painted-sky",
+      "purpose": "Continuous painted sky behind an alpha skyline; no rectangular crop or canopy fade."
+    },
+    "skylineRevision": {
+      "date": "2026-12-17",
+      "method": "Illustrated transparent skyline, whole clipped tree fragment removed; registered with isotropic scaling and fixed street base. Independent detailed sky.",
+      "tool": "OpenAI image_gen",
+      "import": {
+        "skyline": "source/rio-skyline-alpha-20261217.png",
+        "sky": "source/rio-ceu-continuo-20261217.png",
+        "uniformScale": 1.3013013013013013,
+        "crop": {
+          "left": 0,
+          "top": 132,
+          "width": 2600,
+          "height": 810
+        },
+        "alphaTop": 178,
+        "alphaBottom": 723,
+        "world": {
+          "width": 2600,
+          "height": 1080,
+          "skylineHeight": 810,
+          "groundY": 810
+        }
+      }
     }
   }
 }

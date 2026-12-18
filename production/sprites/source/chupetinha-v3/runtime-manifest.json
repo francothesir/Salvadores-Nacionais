@@ -503,43 +503,43 @@
       "frames": [
         {
           "index": 0,
-          "visiblePixels": 68035,
+          "visiblePixels": 50027,
           "edgePixels": 0,
-          "sha256": "c80a80bffb3051bbc6a0682671b57f9a3768e14827232b5e71b3e35c44ef137f"
+          "sha256": "beb5b9de5163d2b2ad61e15333cebd1e5548561efe2de454ce5b6e3517a45112"
         },
         {
           "index": 1,
-          "visiblePixels": 63972,
+          "visiblePixels": 47804,
           "edgePixels": 0,
-          "sha256": "4807a58094f798f68ddaa65a327699ac6ed46d9e13e5f79d5af36e7b0f722b9b"
+          "sha256": "9622ee003fc1640a78fa47cfc085d3821ae87014a06a8f1f9beb4117d971f5be"
         },
         {
           "index": 2,
-          "visiblePixels": 64612,
+          "visiblePixels": 49132,
           "edgePixels": 0,
-          "sha256": "f8e531188d1930757d78b04cb1470b70a3f96813ce3e58cda1c5e4764c18a9f7"
+          "sha256": "c8c02437a80356328666b741d2d4dc53cac0ead37e1652a7b05dfd94c59babd2"
         },
         {
           "index": 3,
-          "visiblePixels": 65372,
+          "visiblePixels": 48761,
           "edgePixels": 0,
-          "sha256": "0fddcc12adf69a6edeca78a837c460d68c6f7f3d2acd695a2cb31009d31e902a"
+          "sha256": "f3dd5990c5725eabe11ae4c6f37b9bed4d4d1bbb3fdcb3af4b66eb543f21460a"
         },
         {
           "index": 4,
-          "visiblePixels": 67222,
+          "visiblePixels": 50857,
           "edgePixels": 0,
-          "sha256": "3d80756fb2b9de3394628b7326cd3f14bfe7234dc15be48d3d4af26e6ec1c83b"
+          "sha256": "9e3612a20034c2359cfa2de200a0ceb2792fa4cc2bca947fac74ae8b0e101c94"
         },
         {
           "index": 5,
-          "visiblePixels": 67472,
+          "visiblePixels": 51809,
           "edgePixels": 0,
-          "sha256": "70e1c5243662c1dcb565740b7e2f4de1fda5b828984cff35d61c3f0b92c1820f"
+          "sha256": "e1b8a4b36cf9293be02081e4b56432898451a7d207361c9bcf1c81a8e911f206"
         }
       ],
-      "sha256": "fa5f94f35158363337eee876f0d2b688c429dfa0513cd613db501803db7d684b",
-      "bytes": 715880
+      "sha256": "befa878257b9a718e83146dfb6c150f40909dc23788836948f83673fc3159703",
+      "bytes": 566216
     },
     {
       "name": "defesa-no-ar",

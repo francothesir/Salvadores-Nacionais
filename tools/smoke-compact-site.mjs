@@ -13,6 +13,7 @@ try{
  for(let n=0;n<200&&!log.includes('Site on');n++){if(server.exitCode!==null)throw Error(log);await new Promise(r=>setTimeout(r,50));}
  if(!log.includes('Site on'))throw Error('Site server not ready: '+log);
  await run('tests/browser/belem-sky.test.mjs',{});
+ await run('tests/browser/stage-sky-small-canvas.test.mjs',{});
  await run('tools/smoke-franco.mjs',{FRANCO_BASE_URL:base,FRANCO_ARTIFACT_DIR:path.join(output,'franco')});
  await run('tools/smoke-reviewed-heroes.mjs',{},['--base='+base,'--output='+path.join(output,'heroes')]);
  await run('tools/smoke-mobile-menus.mjs',{MOBILE_MENU_BASE_URL:base,MOBILE_MENU_ARTIFACT_DIR:path.join(output,'menus')});

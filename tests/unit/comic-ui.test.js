@@ -5,7 +5,7 @@ import{fight}from'./helpers.js';
 import{TITLE_CAST}from'../../src/ui/comic-screens.js';
 import{ryuchiAttackArt}from'../../src/render/ryuchi-art.js';import{belgaAttackArt}from'../../src/render/belga-art.js';
 const root=new URL('../../',import.meta.url),ui=new URL('production/ui/comic-v1/',root);
-test('The opening poster includes all eight heroes without duplicates',()=>assert.deepEqual(TITLE_CAST.map(p=>p[0]).sort(),HEROES.map(h=>h.id).sort()));
+test('The opening poster includes all heroes without duplicates',()=>assert.deepEqual(TITLE_CAST.map(p=>p[0]).sort(),HEROES.map(h=>h.id).sort()));
 test('The whole roster has matching original portrait and HUD icon deliveries',async()=>{
  const m=JSON.parse(readFileSync(new URL('manifest.json',ui)));assert.deepEqual([...m.characters].sort(),Object.keys(ALL).sort());
  for(const id of m.characters)for(const kind of['portrait','icon']){const a=m.assets[kind+'-'+id],bytes=readFileSync(new URL(a.path,ui));assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sha256);

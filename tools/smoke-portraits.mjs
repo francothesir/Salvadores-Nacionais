@@ -17,7 +17,7 @@ try {
  const page=await pc.newPage();page.setDefaultTimeout(90000);page.on('pageerror',e=>errors.push(e.message));
  await page.goto(`http://127.0.0.1:${port}`);
  await page.waitForFunction(()=>window.__app?.frame>2&&__comicUiStatus().loaded);
- assert.deepEqual(await page.evaluate(()=>({portraits:__comicUiStatus().portraits,icons:__comicUiStatus().icons,errors:__comicUiStatus().errors})),{portraits:16,icons:16,errors:[]});
+ assert.deepEqual(await page.evaluate(()=>({portraits:__comicUiStatus().portraits,icons:__comicUiStatus().icons,errors:__comicUiStatus().errors})),{portraits:17,icons:17,errors:[]});
  const ids=['zanata','chupetinha','pavanassi','fujao','pai-fujao','laranjao','djabo'];
  for(let index=0;index<ids.length;index++) {
   const id=ids[index];
@@ -40,11 +40,11 @@ try {
  const p=await mobile.newPage();p.setDefaultTimeout(90000);p.on('pageerror',e=>errors.push(e.message));await p.goto(`http://127.0.0.1:${port}`);
  await p.waitForFunction(()=>window.__app?.frame>2&&__comicUiStatus().loaded);
  await p.locator('[data-action="versus"]').tap();await p.locator('[data-action="confirm-selection"]').tap();
- await p.waitForFunction(()=>__app.screen==='selectFoe'&&document.querySelectorAll('.mobile-fighter-icon[data-paint$="|icon"]').length===15);
- assert.equal(await p.locator('.mobile-fighter-icon').count(),15);
- for(const index of [8,10,11,12,13,14]){await p.locator(`[data-action="pick-${index}"]`).tap();await p.screenshot({path:`${output}/mobile-rival-${index}.png`});}
+ await p.waitForFunction(()=>__app.screen==='selectFoe'&&document.querySelectorAll('.mobile-fighter-icon[data-paint$="|icon"]').length===16);
+ assert.equal(await p.locator('.mobile-fighter-icon').count(),16);
+ for(const index of [8,9,10,11,12,13,14,15]){await p.locator(`[data-action="pick-${index}"]`).tap();await p.screenshot({path:`${output}/mobile-rival-${index}.png`});}
  const overflow=await p.locator('#accessible-menu').evaluate(el=>el.scrollWidth>el.clientWidth+1);assert.equal(overflow,false);
- checks.push('mobile: 15 normalized final icons, all bosses, no horizontal overflow');
+ checks.push('mobile: 16 normalized final icons, all bosses, no horizontal overflow');
  await p.setViewportSize({width:844,height:390});await p.screenshot({path:`${output}/mobile-landscape.png`});
  assert.deepEqual(errors,[]);await writeFile(`${output}/result.json`,JSON.stringify({passed:true,checks,errors,physicalDevice:false},null,2));
  console.log(JSON.stringify({passed:true,checks,errors}));

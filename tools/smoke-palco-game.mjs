@@ -21,7 +21,7 @@ try{
  await tap('versus');await page.waitForFunction(()=>window.__app.screen==='select');
  await tap('pick-1');await tap('confirm-selection');
  await page.waitForFunction(()=>window.__app.screen==='selectFoe');
- await tap('pick-9');await tap('confirm-selection');await confirmMap(page, 'palco');
+ await tap('pick-10');await tap('confirm-selection');await confirmMap(page, 'palco');
  await page.waitForFunction(()=>window.__app.screen==='fight'&&window.__app.st.phase==='fight');
  await page.waitForFunction(()=>window.__stageArtStatus('palco').ready);
  await page.evaluate(()=>{

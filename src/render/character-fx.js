@@ -1,3 +1,4 @@
+import { drawCicaAttack } from './cica-art.js';
 import { drawLaranjaoAttack } from './laranjao-art.js';
 import { drawEffect } from './sprites.js';
 import { drawPavanassiAttack } from './pavanassi-art.js';
@@ -8,6 +9,7 @@ import { drawAuthoredLaserFx } from './authored-laser-fx.js';
 
 // Pure presentation: hitboxes, damage and movement remain in the simulation.
 export function drawCharacterFx(c, f) {
+  if (f.ch.id === 'cica') return drawCicaAttack(c, f);
   if (f.state !== 'attack') return false;
   if (f.ch.id === 'djabo') return drawDjaboAttack(c, f);
   if (f.ch.id === 'laranjao') return drawLaranjaoAttack(c, f);

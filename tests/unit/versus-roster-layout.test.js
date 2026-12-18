@@ -11,7 +11,7 @@ test('the complete roster on a fresh save and random choice fit together below t
   assert.equal(roster.length, HEROES.length + BOSSES.length + 1);
   assert.equal(roster.at(-1), null);
   const boxes = foeCards(roster.length);
-  assert.equal(FOE_GRID, 8, 'keyboard/controller navigation retains its eight columns');
+  assert.equal(FOE_GRID, 9, 'keyboard/controller navigation uses nine columns');
   for (const [i, box] of boxes.entries()) {
     assert.ok(box.x >= 0 && box.x + box.w <= 1920);
     assert.ok(box.y >= 470 && box.y + box.h < 920, `card ${i} avoids previews and footer`);
@@ -38,7 +38,7 @@ test('every boss avatar uses the detailed source and a centered, uniform face cr
 test('locked slots remain visible but cannot be confirmed or sampled, then unlock chapter by chapter', () => {
   for (let done = 0; done <= 7; done++) {
     const progress = { franco: done }, slots = rivalRoster(), allowed = availableRivals(progress);
-    assert.equal(slots.length, 16);
+    assert.equal(slots.length, 17);
     assert.equal(allowed.filter(ch => ch?.boss).length, done);
     for (const [index, boss] of BOSSES.entries()) {
       assert.equal(rivalUnlockChapter(boss), index + 1);
@@ -49,16 +49,16 @@ test('locked slots remain visible but cannot be confirmed or sampled, then unloc
 });
 
 
-test('protagonist and rival steps share card metrics without changing four/eight-column navigation', () => {
-  const heroes = heroCards(false), rivals = foeCards(16), story = heroCards(true);
-  assert.equal(heroes.length, 8);
+test('protagonist and rival steps share card metrics with five/nine-column navigation', () => {
+  const heroes = heroCards(false), rivals = foeCards(17), story = heroCards(true);
+  assert.equal(heroes.length, 9);
   for (const b of heroes) {
     assert.equal(b.w, rivals[0].w); assert.equal(b.h, rivals[0].h);
     assert.ok(b.y >= 490 && b.y + b.h < 920);
   }
   assert.equal(heroes[1].x - heroes[0].x, rivals[1].x - rivals[0].x);
-  assert.equal(heroes[4].y - heroes[0].y, rivals[8].y - rivals[0].y);
-  assert.equal(heroes[4].x, heroes[0].x);
-  assert.equal((heroes[0].x + heroes[3].x + heroes[3].w) / 2, 960);
-  assert.equal(story[0].x, 560); assert.equal(story[0].y, 505); assert.equal(story[0].w, 190);
+  assert.equal(heroes[5].y - heroes[0].y, rivals[9].y - rivals[0].y);
+  assert.equal(heroes[5].x, heroes[0].x);
+  assert.equal((heroes[0].x + heroes[4].x + heroes[4].w) / 2, 960);
+  assert.equal(story[0].x, 560); assert.equal(story[0].y, 505); assert.equal(story[0].w, 155);
 });

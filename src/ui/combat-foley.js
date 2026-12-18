@@ -61,6 +61,10 @@ export function createCombatFoley() {
         const index = variations.get(family) || 0;
         variations.set(family, index + 1);
         const clip = family + ['', '-b', '-c'][index % 3];
+        if (st.f[side]?.ch.id === 'cica' && ['5S', '2S', 'SA3'].includes(e.key)) {
+          add('spray', .22, side, rate);
+          continue;
+        }
         // Three independent takes plus subtle pitch/level changes, one voice
         // per impact. Counters add weight without a second metallic layer.
         add(clip, gain * (e.combo > 3 ? .85 : 1) * (e.kind ? .85 : 1) * (e.ctr && e.combo <= 1 ? 1.08 : 1), side, [1, .985, 1.015][index % 3]);

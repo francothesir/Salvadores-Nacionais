@@ -62,13 +62,13 @@ try {
   await tap(p, 'back'); await screen(p, 'settings');
   await tap(p, 'gallery'); await screen(p, 'gallery'); await usable(p);
   await tap(p, 'back'); await screen(p, 'settings'); await tap(p, 'back'); await screen(p, 'title'); checks.push('options, controls/reset and endings');
-  await tap(p, 'versus'); await screen(p, 'select'); assert.equal(await p.locator('[data-action^="pick-"]').count(), 8); await usable(p);
-  await tap(p, 'pick-7'); assert.equal(await p.evaluate(() => __app.hero), 7); await tap(p, 'confirm-selection'); await screen(p, 'selectFoe');
-  assert.equal(await p.locator('[data-action^="pick-"]').count(), 16); await usable(p);
+  await tap(p, 'versus'); await screen(p, 'select'); assert.equal(await p.locator('[data-action^="pick-"]').count(), 9); await usable(p);
+  await tap(p, 'pick-8'); assert.equal(await p.evaluate(() => __app.hero), 8); await tap(p, 'confirm-selection'); await screen(p, 'selectFoe');
+  assert.equal(await p.locator('[data-action^="pick-"]').count(), 17); await usable(p);
   await swipeMenu(p); await screen(p, 'selectFoe'); checks.push('touch swipe preserves selection and scrolls only when roster overflows');
-  await tap(p, 'pick-14'); assert.equal(await p.evaluate(() => __app.foeCur), 14); await p.screenshot({ path: `${output}/portrait-rivals.png` });
+  await tap(p, 'pick-15'); assert.equal(await p.evaluate(() => __app.foeCur), 15); await p.screenshot({ path: `${output}/portrait-rivals.png` });
   await tap(p, 'back'); await screen(p, 'select'); await tap(p, 'back'); await screen(p, 'title'); checks.push('complete hero/rival selectors and fixed confirm/back');
-  await tap(p, 'training'); await screen(p, 'select'); await tap(p, 'pick-0'); await tap(p, 'confirm-selection'); await screen(p, 'selectFoe'); await tap(p, 'pick-8'); await tap(p, 'confirm-selection'); await confirmMap(p); await screen(p, 'fight');
+  await tap(p, 'training'); await screen(p, 'select'); await tap(p, 'pick-0'); await tap(p, 'confirm-selection'); await screen(p, 'selectFoe'); await tap(p, 'pick-9'); await tap(p, 'confirm-selection'); await confirmMap(p); await screen(p, 'fight');
   await p.waitForFunction(() => !__app.systemPaused && !__app.paused && __app.st.phase === 'fight');
   await p.locator('#tpause').tap(); await p.waitForFunction(() => __app.paused);
   const frozen = await p.evaluate(() => __app.st.frame); await p.waitForTimeout(250);

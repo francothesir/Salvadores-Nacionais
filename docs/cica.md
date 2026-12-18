@@ -32,7 +32,7 @@ As direções consideram a personagem olhando para a direita. Inverta esquerda e
 
 ## Animação e efeitos
 
-O perfil de seis quadros cobre 21 golpes, 19 estados e uma variante da recuperação para trás. Cada tira tem 3.000 × 500 pixels e sua prévia animada tem 1.440 × 240. As 246 células usam 125 desenhos distintos, com a mesma escala de execução de 0,826 e apoio em y = 456. A recuperação parte das costas, recolhe as pernas e traz os pés ao chão antes de levantar. A direção do deslocamento vem da simulação.
+O perfil de seis quadros cobre 21 golpes, 19 estados e uma variante da recuperação para trás. Cada tira tem 3.000 × 500 pixels e sua prévia animada tem 768 × 128. As 246 células usam 125 desenhos distintos, com a mesma escala de execução de 0,826 e apoio em y = 456. A recuperação parte das costas, recolhe as pernas e traz os pés ao chão antes de levantar. A direção do deslocamento vem da simulação.
 
 As tiras de fumaça, pétalas e microfone ficam em `production/sprites/final/cica-fx`. Os arcos, pulsos, brilhos e rastros são desenhados em `src/render/cica-art.js` conforme os quadros ativos e os disparos. O som do jato depende de acerto confirmado. Defesa, impacto, poeira e pausa de contato usam também os efeitos comuns do motor.
 

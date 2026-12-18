@@ -32,8 +32,8 @@ A validação da publicação é registrada no relatório externo do projeto ap�
 
 ## Complemento C-03 — cobertura em pixels do Canvas
 
-O reteste público de 235ba1be revelou uma linha raster de um pixel no Rio em paisagem (Canvas581×320, zoom0,79139), distinta da antiga copa/faixa já removida. O underpaint de4unidades do mundo cobria menos de um pixel físico nessa projeção.
+O reteste público de 235ba1be revelou uma linha raster de um pixel no Rio em paisagem (Canvas de 581×320, zoom 0,79139), distinta da antiga copa/faixa já removida. O underpaint de 4 unidades do mundo cobria menos de um pixel físico nessa projeção.
 
-As junções agora recebem2pixels físicos por lado, calculados pela transformação real do Canvas; a borda superior repete os texels da primeira linha em vez de deslocar a pintura inteira. A mesma cobertura vale para as reflexões laterais dos cenários. As imagens, posições de cenário, física e curvas da câmera permanecem preservadas.
+As junções agora recebem 2 pixels físicos por lado, calculados pela transformação real do Canvas; a borda superior repete os texels da primeira linha em vez de deslocar a pintura inteira. A mesma cobertura vale para as reflexões laterais dos cenários. As imagens, posições de cenário, física e curvas da câmera permanecem preservadas.
 
-Regressão de Canvas:216configurações em raster padrão/SwiftShader e CPU, nas três dimensões de pintura usadas pelos mapas. Erro máximo corrigido0; o controle congelado de235ba1be reproduz o defeito (máximos57/52 nos dois rasterizadores acelerados). A regressão anterior de Belém também passou, assim como1.445testes unitários. O teste novo integra o smoke completo de publicação. A comparação da pintura real nos saltos simples/duplo581×320 foi aprovada pela direção artística; falta sua confirmação após a republicação.
+Regressão de Canvas: 216 configurações em raster padrão/SwiftShader e CPU, nas três dimensões de pintura usadas pelos mapas. Erro máximo corrigido 0; o controle congelado de 235ba1be reproduz o defeito (máximos 57/52 nos dois rasterizadores acelerados). A regressão anterior de Belém também passou, assim como 1.445 testes unitários. O teste novo integra o smoke completo de publicação. A comparação da pintura real nos saltos simples/duplo em 581×320 foi aprovada pela direção artística; falta sua confirmação após a republicação.

@@ -65,6 +65,8 @@ function sixFrameProgress(f, animation) {
   if (f.state === 'attack' && f.move) {
     const m = f.move;
     if (m.hold && f.sf >= m.hold.at) return (3 + Math.floor((f.holdT || 0) / 12) % 3) / 6;
+    // A mixed super can end with a throw after its melee contacts.
+    const releases = f.ch.spriteSpawnFrames?.[f.moveKey + (m.isTurbo ? '-turbo' : '')] ?? f.ch.spriteSpawnFrames?.[f.moveKey];
     const contacts = f.ch.spriteHitFrames?.[f.moveKey];
     if (contacts && m.hits.length === contacts.length) {
       const first = m.hits[0].from;
@@ -74,9 +76,13 @@ function sixFrameProgress(f, animation) {
         if (f.sf <= m.hits[i].to) return contacts[i] / 6;
         if (i + 1 < m.hits.length && f.sf < m.hits[i + 1].from) return (f.ch.spriteHitGapFrames?.[f.moveKey]?.[i] ?? contacts[i] + 1) / 6;
       }
+      if (releases && m.spawn.length === 1) {
+        const release = m.spawn[0].at;
+        if (f.sf < release) return (releases[0] - 1) / 6;
+        if (f.sf < release + 10) return releases[0] / 6;
+      }
       return 5 / 6;
     }
-    const releases = f.ch.spriteSpawnFrames?.[f.moveKey + (m.isTurbo ? '-turbo' : '')] ?? f.ch.spriteSpawnFrames?.[f.moveKey];
     if (releases && m.spawn.length) {
       const shots = [...m.spawn].sort((a, b) => a.at - b.at);
       if (f.sf < shots[0].at) return Math.min(1.999, f.sf / Math.max(1, shots[0].at) * 2) / 6;

@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {readFileSync}from'node:fs';import{createHash}from'node:crypto';import sharp from'sharp';
 import{BELEM_LAYERS,BELEM_OBJECTS,stageFrame,stageLayerWidth}from'../../src/data/belem-stage.js';
-import{registerBelemStage,loadBelemStage,expectBelemStage,requestBelemStage,drawBelemStage,drawBelemGround,belemStageStatus}from'../../src/render/belem-stage.js';
+import{registerBelemStage,loadBelemStage,expectBelemStage,requestBelemStage,belemFallbackReady,drawBelemFallback,drawBelemStage,drawBelemGround,belemStageStatus}from'../../src/render/belem-stage.js';
 import{drawBelemSkyOverscan}from'../../src/render/belem-sky.js';
 const root=new URL('../../production/stages/belem/',import.meta.url);
 const manifest=()=>JSON.parse(readFileSync(new URL('manifest.json',root)));
@@ -86,4 +86,28 @@ test('registering Belém defers all image requests until the encounter needs it'
   assert.equal((await loading).ready,true);assert.equal(calls.length,6);
   assert.equal(requestBelemStage(),loading);assert.equal(calls.length,6);
  }finally{globalThis.Image=previous;}
+});
+
+test('Ver-o-Peso waits for late layers and uses a native composite only on failure',async t=>{
+ const previous=globalThis.Image;
+ t.after(()=>{globalThis.Image=previous;});
+ let failLayer;
+ const layer=new Promise((_,reject)=>{failLayer=reject;});
+ globalThis.Image=class {
+  width=1920;height=1080;
+  set src(value){this.url=value;queueMicrotask(()=>this.onload?.());}
+  async decode(){if(this.url==='late')await layer;}
+ };
+ const loading=loadBelemStage({assets:{
+  carregamento:{kind:'ui',url:'full-size'},arquitetura:{kind:'layer',url:'late'}
+ }});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(belemFallbackReady(),false);
+ failLayer(Error('missing'));
+ await loading;
+ assert.equal(belemFallbackReady(),true);
+ const calls=[];
+ assert.equal(drawBelemFallback({drawImage(...args){calls.push(args);}}),true);
+ assert.equal(calls.length,1);
+ assert.deepEqual(calls[0].slice(1),[0,0,1920,1080]);
 });

@@ -1,3 +1,4 @@
+import { pushedWalkView } from './locomotion-clock.js';
 import { spriteAttachmentPoint } from './sprite-attachments.js';
 import { HERO_ART_ACTIONS } from '../data/hero-art-actions.js';
 import { FIGHTER_EXCLUSIVE_ART } from '../data/fighter-exclusive-art.js';
@@ -587,6 +588,7 @@ export function getSpriteAttachment(f, name, expectedAction) {
 }
 
 export function drawSprite(c, f, frame, presentation) {
+  if (!presentation && f.ch.spritePushSteps) f = pushedWalkView(f);
   const callerFace=f.face;
   if(presentation?.sprite){
     const pose=presentation.sprite;

@@ -1,4 +1,4 @@
-import { stageViewport, drawHorizontalBleed } from './stage-viewport.js';
+import { stageViewport, drawHorizontalBleed, drawSkyOverscan, drawFloorOverscan } from './stage-viewport.js';
 import { drawBelemSkyOverscan } from './belem-sky.js';
 import {BELEM_LAYERS,BELEM_OBJECTS,BELEM_BANDS,stageFrame} from '../data/belem-stage.js';
 import {prepareStageObjects,drawPrepared,canPrepare,loadPersistentImage} from './stage-packs.js';
@@ -82,6 +82,19 @@ export function drawBelemGround(c,texture,cam,viewportWidth=1920,bottom=1080){
  }
  const shade=c.createLinearGradient(0,top,0,1080);shade.addColorStop(0,'rgba(27,17,43,.25)');shade.addColorStop(1,'rgba(27,17,43,.12)');c.fillStyle=shade;c.fillRect(0,top,viewportWidth,bottom-top);
  c.fillStyle='#353139';c.fillRect(0,top-2,viewportWidth,3);
+}
+// Use the full-size composite only after the layer request has failed.
+// The small menu poster cannot cover a 1920×1080 fight at native resolution.
+export function belemFallbackReady() {
+ const scene=image('carregamento');
+ return !pendingLoading && !state.ready && scene?.width===1920 && scene.height===1080;
+}
+export function drawBelemFallback(c,viewport) {
+ if(!belemFallbackReady())return false;
+ const scene=image('carregamento'),view=stageViewport(viewport),x=(view.width-scene.width)/2;
+ drawSkyOverscan(c,scene,x,scene.width,scene.height,view);
+ drawFloorOverscan(c,scene,x,0,scene.width,scene.height,view);
+ return true;
 }
 export function drawBelemStage(c,cam,frame=0,warm=false,options={}){
  const view=stageViewport(options);const vw=Math.ceil(view.width);

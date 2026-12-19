@@ -1,4 +1,4 @@
-import { drawCicaMic } from './cica-art.js';
+import { drawCicaMic, drawCicaProjectile } from './cica-art.js';
 import { tagNativeMuzzle, resolveNativeMuzzle } from './native-muzzle-fx.js';
 import { aerialContactFxEvent } from './aerial-contact-fx.js';
 import { syncLaranjaoFx, queueLaranjaoEvent, drawLaranjaoParticle, drawLaranjaoEntity } from './laranjao-art.js';
@@ -43,9 +43,14 @@ export function fxEvents(fx, st) {
     const e = aerialContactFxEvent(event, st);
     const sy = GY - (e.y || 0);
     const actor = st.f[e.side];
+    // Point-blank projectiles can collide on their very first tick.
+    const cicaImpact = actor?.ch.id === 'cica' && e.t === 'hit' && ['extintor','cozido'].includes(e.kind);
+    if (cicaImpact) {
+      fx.parts.push({ k:'cica', kind:e.kind, x:e.x, y:sy, face:actor.face, t:0, dur:12 });
+    }
     // These contacts already have their own illustrated layer. Keep hitstop,
     // camera feedback and combat events; do not stack old procedural debris.
-    const illustratedImpact = actor?.ch.id === 'franco' && e.key === 'SA3'
+    const illustratedImpact = cicaImpact || actor?.ch.id === 'franco' && e.key === 'SA3'
       || actor?.ch.id === 'trunks' && ['ambulance', 'mark'].includes(e.kind);
     if (e.t === 'transform') beginDjaboTransform(actor);
     for (const art of djaboEventArt(e, st)) fx.parts.push({ k: 'djabo', ...art, t: 0 });
@@ -225,6 +230,12 @@ export function drawEntities(c, st) {
     const x = e.x;
     const y = GY - e.y - e.h / 2;
     const owner = st.f[e.owner];
+    if (owner?.ch.id === 'cica' && ['cozido', 'extintor'].includes(e.kind)) {
+      c.save(); c.translate(x, y); c.scale(e.dir, 1);
+      drawCicaProjectile(c, e.kind, e.age);
+      c.restore();
+      continue;
+    }
     if (e.kind === 'microfone' && owner?.ch?.id === 'cica') {
       c.save(); c.translate(x, y); c.scale(e.dir, 1);
       drawCicaMic(c, e.age);
@@ -461,6 +472,21 @@ export function fxDrawFront(c, fx, st) {
     if (p.k === 'absorb') continue;
     if (p.k === 'laranjao') { drawLaranjaoParticle(c, p, st); continue; }
     if (p.k === 'pai-fujao') { drawPaiParticle(c, p, st); continue; }
+    if (p.k === 'cica') {
+      c.save();
+      c.translate(p.x, p.y);
+      c.scale(p.face, 1);
+      c.globalAlpha = 1 - t;
+      if (p.kind === 'extintor') {
+        drawSpriteEffect(c, 'cica-fx', 'fumaca', t, 0, 0, 320);
+        c.translate(-94 * t, -64 * Math.sin(Math.PI * t));
+      } else {
+        c.scale(1 + .5 * t, 1 + t);
+      }
+      drawCicaProjectile(c, p.kind, p.t);
+      c.restore();
+      continue;
+    }
     if (p.k === 'sprite' && p.id === 'pavanassi-fx') { drawPavanassiParticle(c,p); continue; }
     if (p.k === 'sprite' && p.id === 'fujao-fx') { drawFujaoParticle(c,p); continue; }
     if (p.k === 'chupetinha') { drawChupetinhaParticle(c, p); continue; }

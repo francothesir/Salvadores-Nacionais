@@ -61,7 +61,7 @@ export function createCombatFoley() {
         const index = variations.get(family) || 0;
         variations.set(family, index + 1);
         const clip = family + ['', '-b', '-c'][index % 3];
-        if (st.f[side]?.ch.id === 'cica' && ['5S', '2S', 'SA3'].includes(e.key)) {
+        if (st.f[side]?.ch.id === 'cica' && ['5S', '2S'].includes(e.key)) {
           add('spray', .22, side, rate);
           continue;
         }

@@ -34,10 +34,23 @@ export function rosterCards(n, columns) {
   const left = (W - (Math.min(n, columns) - 1) * stepX - w) / 2;
   return Array.from({ length: n }, (_, i) => ({ x: left + i % columns * stepX, y: y + Math.floor(i / columns) * stepY, w, h }));
 }
-/** Story retains its map layout; versus uses five columns and the shared cards. */
+const HERO_COLUMNS = 5;
+export function moveHero(index, input) {
+  const n = HEROES.length;
+  if (input.down || input.up) {
+    // Vertical travel stays in the nearest column, including the two outer cards.
+    return index < HERO_COLUMNS ? Math.min(n - 1, index + HERO_COLUMNS) : index - HERO_COLUMNS;
+  }
+  return (index + n + (input.right ? 1 : 0) - (input.left ? 1 : 0)) % n;
+}
+
 export function heroCards(story) {
-  return story ? HEROES.map((_, i) => ({ x: 560 + i % 5 * 165, y: 505 + Math.floor(i / 5) * 228, w: 155, h: 172 }))
-    : rosterCards(HEROES.length, 5);
+  const step = story ? 165 : SELECTION_CARD.stepX;
+  const cards = story ? HEROES.map((_, i) => ({ x: 560 + i % HERO_COLUMNS * step, y: 505 + Math.floor(i / HERO_COLUMNS) * 228, w: 155, h: 172 }))
+    : rosterCards(HEROES.length, HERO_COLUMNS);
+  const tail = cards.length % HERO_COLUMNS;
+  if (tail) for (const card of cards.slice(-tail)) card.x += (HERO_COLUMNS - tail) * step / 2;
+  return cards;
 }
 export const FOE_GRID = 9;
 export const foeCards = n => rosterCards(n, FOE_GRID);

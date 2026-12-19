@@ -54,7 +54,7 @@ export function authoredTwelveProgress(f, animation) {
   if (f.state === 'throwing' || f.state === 'throwEnd') timeline = timeline?.phases?.[f.state];
   if (!timeline?.sfToDrawing?.length) return null;
   const artClock = animation.loop && Number.isFinite(animation.clock) ? animation.clock : f.sf;
-  const sf = Number.isFinite(artClock) ? Math.max(0, Math.floor(artClock)) : 0;
+  const sf = Number.isFinite(artClock) ? Math.max(0, Math.floor(artClock + 1e-7)) : 0;
   let index;
   if (attack && f.move.hold && sf === f.move.hold.at && timeline.hold) {
     const h = timeline.hold;

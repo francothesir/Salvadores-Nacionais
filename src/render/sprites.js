@@ -1,3 +1,4 @@
+import { evadeView, retreatOffset } from './stride-timing.js';
 import { pushedWalkView } from './locomotion-clock.js';
 import { spriteAttachmentPoint } from './sprite-attachments.js';
 import { HERO_ART_ACTIONS } from '../data/hero-art-actions.js';
@@ -588,6 +589,7 @@ export function getSpriteAttachment(f, name, expectedAction) {
 }
 
 export function drawSprite(c, f, frame, presentation) {
+  if (!presentation) f = evadeView(f);
   if (!presentation && f.ch.spritePushSteps) f = pushedWalkView(f);
   const callerFace=f.face;
   if(presentation?.sprite){
@@ -702,6 +704,7 @@ export function drawSprite(c, f, frame, presentation) {
   }
   // Cancel the caller's facing mirror for independently drawn left-facing art.
   if (f.face < 0 && f.ch.spriteFacingPacks?.left) c.scale(-1, 1);
+  if (s.name === 'recuo' && f.state === 'backdash') c.translate(0, retreatOffset(s.id, i, size));
   const sourceCell = pick.poster ? s.posterSize || s.size : s.size;
   c.drawImage(source, denseAlt ? 0 : i * sourceCell, 0, sourceCell, sourceCell, -size * FOOT.x, -size * FOOT.y, size, size);
   if(f.alt){if(pick.poster)PREVIEW_VISIBLE[s.id]=s;else delete PREVIEW_VISIBLE[s.id];}
@@ -751,6 +754,8 @@ export function fighterSpriteReadiness(ch,face=1) {
   const direction=face<0?'left':'right';
   const ids=[spriteSetId({ch,face}),HERO_ART_ACTIONS[ch.id]?.parado?.[direction]?.pack].filter(Boolean);
   const summary=spriteReadiness(ids);
-  return {...summary,ready:summary.packs.some(p=>p.ready),degraded:!summary.packs.some(p=>p.native)&&summary.packs.some(p=>p.preview)};
+  const missingLayers = Object.entries(ch.spriteWarmupByPack || {}).flatMap(([id, pack]) =>
+    pack.required ? pack.names.filter(name => !REG[id]?.[name]?.cv).map(name => id + '/' + name) : []);
+  return {...summary, missingLayers, ready:!missingLayers.length && summary.packs.some(p=>p.ready),degraded:!summary.packs.some(p=>p.native)&&summary.packs.some(p=>p.preview)};
 }
 export const spriteLoadingDiagnostics=()=>({transport:assetLoadStatus(),packs:Object.fromEntries(Object.keys(REG).map(id=>[id,{...spriteReadiness([id]).packs[0],strips:Object.fromEntries(Object.entries(REG[id]).map(([name,s])=>[name,{url:s.url,posterUrl:s.posterUrl,inactive:s.inactive,generation:s.generation||0,used:s.used,demanded:DEMANDED[s.id]===s,visible:VISIBLE[s.id]===s,priority:s.loadJob?.priority,failurePriority:s.failurePriority,demandRetried:!!s.demandRetried,warmError:s.warmError,prefetched:!!s.prefetched,decoded:!!s.cv,preview:!!s.posterCv,pending:!!(s.loading||s.posterLoading),failed:!!s.failed,posterFailed:!!s.posterFailed,errors:[s.lastError,s.posterError,s.workerError,s.cacheError].filter(Boolean)}]))}]))});

@@ -43,7 +43,7 @@ import { banterEvents } from './banter.js';
 import {drawComicScreen,drawComicPause,FOE_COLS} from './comic-screens.js';
 import {comicBackground} from '../render/comic-ui.js';
 import { AUDIO_CHANNELS } from './audio-settings.js';
-import { titleItem, optionItem, heroCards, foeCards, chapterBox } from './retro-screens.js';
+import { titleItem, optionItem, heroCards, moveHero, foeCards, chapterBox } from './retro-screens.js';
 import { RETRO as R, ptext, ptextWidth, pwrap, pixelBox, navyBackground, headerBar } from '../render/retro-ui.js';
 import { createRun, createRunAt, moveChapter, nextChapter, currentFight, fightLevel, winFight, continueFight, openingPages, closingPages, talkLines, loadProgress, saveCleared, saveCheckpoint, resumeRun, readSeenScenes, saveSeenScene, sceneKey, STORY_SCENE_LABELS, chapterCompletionMessage } from './story.js';
 
@@ -281,7 +281,6 @@ export function createApp(canvas, devices, opts = {}) {
 
   /** Escolha simultânea: cada jogador move o próprio cursor e confirma. */
   function select2Tick() {
-    const n = HEROES.length;
     for (let i = 0; i < 2; i++) {
       const src = app.slots[i];
       const p = takePressedFrom(devices, src);
@@ -289,9 +288,9 @@ export function createApp(canvas, devices, opts = {}) {
       const okp = p.ok || p.S || p.start || (src === 'kb' && p.L);
       const backp = p.cancel || p.back || (src === 'kb' && p.M);
       if (!app.ready[i]) {
-        const mv = (p.right ? 1 : 0) - (p.left ? 1 : 0) + (p.down ? 5 : 0) - (p.up ? 5 : 0);
-        if (mv) {
-          app[key] = (app[key] + n + mv) % n;
+        const next = moveHero(app[key], p);
+        if (next !== app[key]) {
+          app[key] = next;
           sfx.menu();
         }
         if (okp) {
@@ -527,8 +526,7 @@ export function createApp(canvas, devices, opts = {}) {
     } else if (app.screen === 'controls') {
       if (controlsTick(pr, ok, back)) { app.screen = 'settings'; app.kcur = OPTIONS.findIndex(([o]) => o === 'controls'); }
     } else if (app.screen === 'select') {
-      const n = HEROES.length;
-      app.hero = (app.hero + n + (pr.right ? 1 : 0) - (pr.left ? 1 : 0) + (pr.down ? 5 : 0) - (pr.up ? 5 : 0)) % n;
+      app.hero = moveHero(app.hero, pr);
       if (back) app.screen = 'title';
       else if ((pr.T || pr.fundamentals) && app.mode === 'training') startFundamentals();
       else if (ok && ['versus', 'training'].includes(app.mode)) enterRivalSelect();

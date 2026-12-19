@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HEROES, BOSSES } from '../../src/data/characters/index.js';
-import { foeCards, heroCards, FOE_GRID } from '../../src/ui/retro-screens.js';
+import { foeCards, heroCards, moveHero, FOE_GRID } from '../../src/ui/retro-screens.js';
 import { availableRivals, rivalRoster, isRivalLocked, rivalUnlockChapter } from '../../src/ui/rivals.js';
 import { PORTRAIT_FRAMING } from '../../src/data/portrait-framing.js';
 import { portraitSourceAsset, portraitGeometry } from '../../src/render/portrait-framing.js';
@@ -58,7 +58,15 @@ test('protagonist and rival steps share card metrics with five/nine-column navig
   }
   assert.equal(heroes[1].x - heroes[0].x, rivals[1].x - rivals[0].x);
   assert.equal(heroes[5].y - heroes[0].y, rivals[9].y - rivals[0].y);
-  assert.equal(heroes[5].x, heroes[0].x);
+  for (const row of [heroes, story]) {
+    assert.equal(row[5].x + row[8].x, row[0].x + row[4].x);
+    assert.equal(row[5].x, (row[0].x + row[1].x) / 2);
+    for (const [i, a] of row.entries()) {
+      const j = moveHero(i, { down: true });
+      assert.notEqual(row[j].y, a.y);
+      assert.ok(Math.abs(a.x - row[j].x) <= (row[1].x - row[0].x) / 2);
+    }
+  }
   assert.equal((heroes[0].x + heroes[4].x + heroes[4].w) / 2, 960);
   assert.equal(story[0].x, 560); assert.equal(story[0].y, 505); assert.equal(story[0].w, 155);
 });

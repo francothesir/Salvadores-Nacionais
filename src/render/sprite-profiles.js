@@ -12,6 +12,13 @@ export function spriteOptions(id, characters, metadata = {}) {
   const effects = id.startsWith('fx-') || id.endsWith('-fx');
   const profile = metadata[id]?.profile || (effects ? ch?.spriteFxProfile || (ch?.spriteProfile !== 'twelve-frame' ? ch?.spriteProfile : undefined) : ch?.spriteProfile);
   const warmup = ch?.spriteWarmupByPack?.[id];
+  // Antônio, his attacks and all paint layers are already RGBA. Keying or
+  // recoloring them as a fighter also strips detail from the black spray.
+  if (id === 'chapuh-fx' && warmup) return {
+    lazy: true, frames: 4, trueAlpha: true, material: false, preload: [], prefetch: false,
+    maxDecoded: warmup.names.length, warmupNames: warmup.names, warmupPriority: warmup.priority,
+    cacheWarmup: false,
+  };
   const twelve = profile === 'twelve-frame';
   const ten = profile === 'ten-frame', six = profile === 'six-frame';
   return {

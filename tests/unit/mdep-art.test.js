@@ -44,7 +44,8 @@ test('MDEP supplies the complete contract with ten distinct transparent 768px ce
     assert.equal(data[25],6,'PNG must retain RGBA: '+a.name);
     assert.equal(createHash('sha256').update(data).digest('hex'),a.stripSha256,a.name);
     const webp=await sharp(new URL(a.name+'.webp',gameDir).pathname).metadata();
-    assert.deepEqual([webp.format,webp.width,webp.height,webp.hasAlpha],['webp',7680,768,true],a.name);
+    const frames = ['correr','recuo'].includes(a.name) ? 8 : 10;
+    assert.deepEqual([webp.format,webp.width,webp.height,webp.hasAlpha],['webp',frames*768,768,true],a.name);
     assert.equal(a.frames.length,10,a.name);
     assert.equal(new Set(a.frames.map(f=>f.sha256)).size,10,a.name);
     for(const frame of a.frames){

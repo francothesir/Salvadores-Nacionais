@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {chromium} from 'playwright-core';
+import {reviewedMotion} from '../src/data/hero-art-review.js';
 import {SYS} from '../src/data/system.js';
 import {installSpriteDrawCapture} from './lib/sprite-draw-capture.mjs';
 import {locomotionPlan} from './smoke-locomotion-plan.mjs';
 
 const [base,review,out]=process.argv.slice(2);
-const {actions}=JSON.parse(await readFile(review));
+const reviewData=JSON.parse(await readFile(review));
+const actions=reviewData.actions.map(row=>reviewedMotion(row.character,row.action,row));
 const hash=async()=>createHash('sha256').update(await readFile('dist/salvadores-nacionais.html')).digest('hex');
 const before=await hash();
 const states={andar:'walk','andar-tras':'walk',correr:'run','defesa-em-pe':'guard','defesa-agachado':'guard','defesa-no-ar':'air',
@@ -53,7 +55,7 @@ try{
     await pick('stage-belem');await pick('confirm-stage');
     await page.waitForFunction(()=>__app.screen==='fight'&&__app.st?.phase==='fight');
     const ch=await page.evaluate(()=>{cancelAnimationFrame(__app.raf);__app.dummy=0;const c=__app.st.f[0].ch;return{jumpScale:c.jumpScale||1,walkF:c.walkF,walkB:c.walkB};});
-    await page.evaluate(installSpriteDrawCapture,{drawsKey:'__motion',compositesKey:'__motionLayers',renderWidths:[.768*768],cellSize:768});
+    await page.evaluate(installSpriteDrawCapture,{drawsKey:'__motion',compositesKey:'__motionLayers',renderWidths:[...new Set(actions.map(row=>(row.runtimeScale??.768)*768))],cellSize:768});
     for(const row of actions.filter(v=>v.character===hero)){
      const face=row.direction==='left'?-1:1,plan=inputs(row,ch);
      await page.evaluate(({first,face})=>{
@@ -78,7 +80,7 @@ try{
      assert.ok(observed.every(indices=>indices.length===1),JSON.stringify({row,observed}));
      const indexes=observed.flat(),all=[...new Set(indexes)].sort((a,b)=>a-b);
      assert.deepEqual(all,Array.from({length:12},(_,i)=>i),[hero,row.direction,row.action].join('/'));
-     if(row.timeline)assert.deepEqual(indexes,plan.map((p,i)=>row.timeline.sfToDrawing[p.distanceClock==null?i:Math.floor(p.distanceClock)%row.timeline.sfToDrawing.length]));
+     if(row.timeline)assert.deepEqual(indexes,plan.map((p,i)=>row.timeline.sfToDrawing[p.distanceClock==null?i:Math.floor(p.distanceClock + 1e-7)%row.timeline.sfToDrawing.length]));
      scenes.push({hero,action:row.action,direction:row.direction,mobile,indexes});
      if(['correr','pulo','dano-no-ar','defesa-agachado'].includes(row.action)&&row.direction==='right'){
       await page.evaluate(({plan,n})=>{const app=__app,a=app.st.f[0];a.spriteSource={x:plan[0].x??1200};for(const input of plan.slice(0,n+1)){Object.assign(a,input);a.spriteSource.x=a.x;app.render();}},{plan,n:Math.floor(plan.length/2)});

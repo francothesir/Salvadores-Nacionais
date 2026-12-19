@@ -1,3 +1,4 @@
+import { strideProgress } from './stride-timing.js';
 import { laranjaoProgress } from './laranjao-timing.js';
 import { twelveFrameProgress } from './twelve-frame-timing.js';
 import { chupetinhaProgress } from './chupetinha-timing.js';
@@ -11,6 +12,8 @@ const progress = value => Math.max(0, Math.min(0.999, value));
 export function spriteProgress(f, animation) {
   if(f.spriteThrowPose)return(f.spriteThrowPose.index+.001)/f.spriteThrowPose.frames;
   if (f.state === 'thrown') return .38;
+  const stride = strideProgress(f, animation);
+  if (stride !== null) return stride;
   if (f.ch?.id === 'laranjao' && f.ch.spriteProfile === 'six-frame') return laranjaoProgress(f, animation);
   if (f.ch?.id === 'fujao' && f.ch.spriteProfile === 'six-frame') {
     const p = fujaoProgress(f);

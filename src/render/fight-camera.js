@@ -3,12 +3,28 @@ import { SYS } from '../data/system.js';
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const follow = (from, to, rate, seconds) => to + (from - to) * Math.exp(-rate * seconds);
 
+// Visible jump, air guard and aerial strike bounds measured from the
+// foot anchor. Both packs fit under 480 including Franco's left-facing art.
+function jumpHeight(f) {
+  if (f.ch?.id === 'cica' || f.ch?.id === 'franco') return 480;
+  return f.ch?.id === 'djabo' ? 660 : 580;
+}
+
+// The simulation applies gravity before displacement on every airborne tick.
+function jumpEnvelope(f) {
+  const v = SYS.JUMP.vy * (f.ch?.jumpScale || 1);
+  const ticks = Math.floor(v / SYS.GRAVITY);
+  // Takeoff starts at y = 1. Round up to keep fractional gravity inside the frame.
+  return jumpHeight(f) + Math.ceil(1 + ticks * v - SYS.GRAVITY * ticks * (ticks + 1) / 2);
+}
+
 /** Presentation bounds include hair, props and raised limbs, independently of hurtboxes. */
 export function fighterCameraBounds(f) {
   const down = ['knockdown', 'ko'].includes(f.state) && f.y <= 0;
   const radius = down ? 260 : f.state === 'attack' ? 250 : 190;
   // Both authored Djabo forms raise the trident above the generic 580px silhouette.
-  const height = down ? 200 : f.ch?.id === 'djabo' ? 660 : 580;
+  const jumping = f.state === 'air' || (f.state === 'attack' && f.move?.air);
+  const height = down ? 200 : jumping ? jumpHeight(f) : f.ch?.id === 'djabo' ? 660 : 580;
   return { left: f.x - radius, right: f.x + radius,
     top: SYS.GROUND_Y - f.y - height, bottom: SYS.GROUND_Y + 20 };
 }
@@ -22,17 +38,17 @@ export function fightCameraView(fighters, previous, deltaMs = 1000 / 60, options
   const left = Math.min(...bounds.map(b => b.left)) - 24;
   const right = Math.max(...bounds.map(b => b.right)) + 24;
   const top = Math.min(...bounds.map(b => b.top));
-  // Look ahead on ascent so zoom begins before the head reaches the HUD.
-  const anticipate = Math.max(...fighters.map(f => Math.max(0, f.vy || 0) * 4));
-  const vertical = (SYS.GROUND_Y - safeTop) / Math.max(1, SYS.GROUND_Y - top);
+  // Reserve one ordinary jump from the opening frame. Only higher
+  // launches, double jumps or horizontal separation require a wider lens.
+  const height = Math.max(SYS.GROUND_Y - top, ...fighters.map(jumpEnvelope));
+  const vertical = (SYS.GROUND_Y - safeTop) / height;
   const horizontal = viewportWidth / (right - left);
   // A narrow separate touch display needs immediate horizontal safety too.
   // The legacy 16:9 projection keeps its original zoom/follow contract.
   const minZoom = options.externalHud ? Math.min(.4, horizontal, vertical) : .4;
   const ceiling = options.externalHud ? Math.min(vertical, horizontal) : vertical;
-  const targetZoom = clamp(Math.min(1, horizontal,
-    (SYS.GROUND_Y - safeTop) / Math.max(1, SYS.GROUND_Y - top + anticipate)), minZoom, 1);
-  const oldZoom = previous?.zoom ?? 1;
+  const targetZoom = clamp(Math.min(horizontal, vertical), minZoom, 1);
+  const oldZoom = previous?.zoom ?? targetZoom;
   // Immediate safety ceiling prevents clipping even after a launch/teleport;
   // normal zoom transitions remain smooth and return more slowly.
   const zoom = clamp(Math.min(ceiling, follow(oldZoom, targetZoom,

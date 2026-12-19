@@ -16,13 +16,13 @@ import sharp from 'sharp';
 
 const ch=ALL.cica;
 const commands={
-  '5L':'L','5M':'M','5H':'H','2L':'dL','2M':'dM','2H':'dH','3H':'dfH','6M':'fM',
+  '5L':'L','5M':'M','5H':'H','2L':'dL','2M':'dM','2H':'dH','3H':'dfH','6M':'fM','6H':'fH',
   jL:'L',jM:'M',jH:'H',throw:'T',blindado:'GH','5S':'S','2S':'dS','6S':'fS','4S':'bS',
   c1:'f bL',c2:'d fM',SA1:'dX',SA3:'X'
 };
 test('Ciça cobre os comandos comuns e usa o perfil correto no agarrão',()=>{
  const shared=Object.keys(HEROES[0].moves).filter(k=>HEROES.filter(h=>h!==ch).every(h=>h.moves[k]));
- assert.deepEqual(Object.keys(ch.moves).sort(),shared.sort());
+ assert.deepEqual(Object.keys(ch.moves).sort(),[...shared,'6H'].sort());
  assert.equal(throwArtProfile({ch,face:1}).frames,6);
 });
 for(const side of [0,1])for(const [key,cmd] of Object.entries(commands)){
@@ -57,10 +57,10 @@ for(const side of [0,1])for(const [key,cmd] of Object.entries(commands)){
   if(key==='SA1')assert.equal(hits,3);
  });
 }
-test('41 tiras, 246 células RGBA, sem cortes e com base comum',async()=>{
+test('42 tiras, 252 células RGBA, sem cortes e com base comum',async()=>{
  const {frames,cellSize:w}=spriteOptions('cica',HEROES);
  const actions=[...Object.keys(STATE_ANIMS),...Object.values(ch.spriteStateVariants),...Object.keys(ch.moves).map(k=>'golpe-'+k)];
- assert.equal(actions.length,41);assert.equal(frames,6);
+ assert.equal(actions.length,42);assert.equal(frames,6);
  for(const action of actions){
   const path='production/sprites/final/cica/'+action+'.webp';
   const poster=await readFile('production/sprites/final/cica/__first-'+action+'.webp');
@@ -100,7 +100,7 @@ test('O kit de efeitos tem seis células visíveis por tira e cabe no cache',asy
   const opts=spriteOptions('cica-fx',HEROES);
   assert.equal(opts.frames,6);
   assert.ok(opts.warmupNames.length<=opts.maxDecoded);
-  for(const name of ['fumaca','petalas','microfone']){
+  for(const name of ['fumaca','petalas','microfone','beat']){
     assert.ok(opts.warmupNames.includes(name));
     const strip=sharp('production/sprites/final/cica-fx/'+name+'.webp');
     const {width,height,hasAlpha}=await strip.metadata();
@@ -141,7 +141,7 @@ test('O som do extintor exige contato e respeita o lado da Ciça',()=>{
   const st=createMatch({chars:[ALL.franco,ch],seed:7});
   st.phase='fight';
   const cues=createCombatFoley();
-  for(const key of ['5S','2S','SA3']){
+  for(const key of ['5S','2S']){
     st.events=[{t:'move',key,side:1}];
     assert.deepEqual(cues(st,'training'),[]);
     st.events=[{t:'hit',key,side:1,power:'S',combo:1}];
@@ -153,3 +153,43 @@ test('O som do extintor exige contato e respeita o lado da Ciça',()=>{
     assert.match(cues(st,'training')[0].clip,/^impact-/);
   }
 });
+
+test('Extintor em pé, jato baixo e gancho têm posturas e funções independentes',()=>{
+ const moves=ch.moves;
+ assert.equal(moves['5S'].crouch,false);
+ assert.equal(moves['2S'].crouch,true);
+ assert.equal(moves['2S'].hits[0].guard,'low');
+ assert.ok(moves['5S'].hits[0].box.y>moves['2S'].hits[0].box.h);
+ assert.ok(moves['4S'].cancel.includes('jump'));
+ assert.ok(moves['4S'].hits[0].launch[1]>=20);
+ assert.equal(moves['6H'].name,'Chuva de Rosas');
+});
+
+for(const side of [0,1])for(const [key,input,kinds] of [
+ ['6S',{S:1,x:1},['extintor']],
+ ['SA1',{X:1,y:-1},['cozido','cozido','cozido']],
+ ['SA3',{X:1},[null,null,null,null,'extintor']]
+]){
+ test('Ciça P'+(side+1)+' '+key+' confirma sequência e arte dos disparos a distância',()=>{
+  const st=createMatch({chars:side?[ALL.franco,ch]:[ch,ALL.franco],seed:7});
+  st.phase='fight';
+  const a=st.f[side],b=st.f[1-side];
+  a.super=3000;a.x=1300;b.x=a.x+500*a.face;
+  const hits=[],shots=[];
+  for(let tick=0;tick<185;tick++){
+   const cmd=tick===0?{...input,x:(input.x||0)*a.face}:{};
+   if(side)step(st,{},cmd);else step(st,cmd,{});
+   for(const e of st.events){
+    if(e.t==='hit')hits.push([e.kind??null,e.combo]);
+    if(e.t==='spawn'){
+     const index=shots.length;
+     assert.equal(a.moveKey,key);
+     assert.equal(Math.floor(spriteProgress(a,animFor(a,st.frame))*6),ch.spriteSpawnFrames[key][index]);
+     shots.push(e.kind);
+    }
+   }
+  }
+  assert.deepEqual(shots,kinds.filter(Boolean));
+  assert.deepEqual(hits,kinds.map((kind,i)=>[kind,i+1]));
+ });
+}

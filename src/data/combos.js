@@ -8,7 +8,8 @@ export const COMBOS = {
     { name: 'Passagem de Som', steps: ['5L','5M','5H'], tip: 'Dois toques de microfone, depois o buquê.' },
     { name: 'Apaga o Fogo', steps: ['5M','5S'], tip: 'Cancele a Microfonada no Extintor.' },
     { name: 'Voz no Alto', steps: ['2H','sj','jL','jM','jH'], tip: 'Segure para cima depois do gancho.' },
-    { name: 'Mina Quente', steps: ['5M','5H','SA3'], tip: 'Com três barras, use Super após as rosas.' },
+    { name: 'Extintor Aéreo', steps: ['4S','sj','jL','jM','jH'], tip: 'Trás + Especial. Segure ↑ ao acertar e emende os três golpes no ar.' },
+    { name: 'Muito quente pra você?', steps: ['5M','5H','SA3'], tip: 'Com três barras, use Super após as rosas.' },
   ],
   franco: [
     { name: 'Básico do Sir', steps: ['2L', '5M', '5H', '6S'], tip: 'Leve agachado, Médio, Flash e Giro do Guetto.' },

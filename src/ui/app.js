@@ -9,7 +9,7 @@ import { stageCard, stageConfirm, STAGE_COLUMNS } from './stage-select.js';
 import { createStageRoll, advanceStageRoll } from './stage-roulette.js';
 import { availableRivals, rivalRoster, isRivalLocked, rivalUnlockChapter } from './rivals.js';
 import { drawStageArt, requestStageArt, stageArtStatus } from '../render/stage-packs.js';
-import { requestBelemStage, belemStageStatus, drawBelemStage } from '../render/belem-stage.js';
+import { requestBelemStage, belemStageStatus, drawBelemStage, belemFallbackReady, drawBelemFallback } from '../render/belem-stage.js';
 import { createMenuAccess } from './menu-access.js';
 import { createPlaytestRecorder } from './playtest-recorder.js';
 import { createFrameBudget } from './frame-budget.js';
@@ -81,7 +81,7 @@ const STORY_LOSE = ['CONTINUAR', 'DESISTIR'];
 const DUMMY = ['PARADO', 'DEFENDE TUDO', 'CPU'];
 /** Linha i da tela de controles (as 9 ações e, por último, RESTAURAR PADRÃO). */
 const controlRow = (i) => ({ x: 160, y: 220 + i * 68, w: 1000, h: 58 });
-const KEY_LABEL = { c1: '→ ← + Leve', c2: '↓ → + Médio', '5S': 'Especial', '6S': '→ + Especial', '2S': '↓ + Especial', '4S': '← + Especial', jS: 'No ar: Especial', SA3: 'Super com 3 barras', SA1: '↓ + Super (1 barra)' };
+const KEY_LABEL = { '6H': '→ + Forte', c1: '→ ← + Leve', c2: '↓ → + Médio', '5S': 'Especial', '6S': '→ + Especial', '2S': '↓ + Especial', '4S': '← + Especial', jS: 'No ar: Especial', SA3: 'Super com 3 barras', SA1: '↓ + Super (1 barra)' };
 
 /** Cria o jogo sobre um canvas. Retorna o objeto do app (útil para testes). */
 export function createApp(canvas, devices, opts = {}) {
@@ -194,7 +194,10 @@ export function createApp(canvas, devices, opts = {}) {
       canStart() {
         const fighters = opts.requireSprites ? [fighterSpriteReadiness(HEROES[app.hero], 1), fighterSpriteReadiness(app.foe, -1)] : [];
         const stage = stageId === 'belem' ? belemStageStatus() : stageArtStatus(stageId);
-        const painted = stage.ready || stagePosterStatus(stageId).ready || !opts.requireStageArt;
+        // A 640×360 menu poster would otherwise stay locked for the entire
+        // match when the Ver-o-Peso layers take longer than the sprite grace period.
+        const painted = stage.ready || !opts.requireStageArt ||
+          (stageId === 'belem' ? belemFallbackReady() : stagePosterStatus(stageId).ready);
         return { ready: painted && paletteReady && fighters.every(f => f.ready),
           degraded: !stage.ready || fighters.some(f => f.degraded), stage: stageId,
           fighters, missing: fighters.map((f, i) => f.ready ? null : i).filter(i => i !== null) };
@@ -748,6 +751,7 @@ export function createApp(canvas, devices, opts = {}) {
     const useArt=app.screen!=='fight'||app.arenaUseArt!==false;
     const ready = useArt && (stage === 'belem' ? drawBelemStage(c, cameraX, frame, warm, { viewport })
       : drawStageArt(c, stage, cameraX, frame, { reducedEffects: preferences.reducedEffects, warm, viewport }));
+    if (!ready && stage === 'belem' && drawBelemFallback(c, viewport)) return false;
     if (!ready) drawStageBackdrop(c, stage, 0, viewport?.top || 0, viewport?.width || W, (viewport?.bottom || H) - (viewport?.top || 0));
     return ready;
   }

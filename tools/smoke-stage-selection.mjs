@@ -41,7 +41,7 @@ async function rivals(p, count = 17, unlocked = []) {
   assert.equal(names.length, count);
   assert.equal(await p.locator('[data-action^="pick-"][data-locked="true"]').count(), 7 - unlocked.length);
   for (const id of unlocked) assert.ok(await p.evaluate(id => __app.foes.some((ch, i) => ch?.id === id && document.querySelector(`[data-action="pick-${i}"]`)?.dataset.locked === 'false'), id));
-  if (!unlocked.length) assert.ok(!names.some(name => /ZANATA|CHUPETINHA|PAVANASSI|FUJÃO|LARANJÃO|DJABO/.test(name)), names.join(','));
+  if (!unlocked.length) assert.ok(!names.some(name => /ZANETA|CHUPETINHA|PAVANASSI|FUJÃO|LARANJÃO|DJABO/.test(name)), names.join(','));
 }
 async function storyPages(p, from) {
   await screen(p, from);
@@ -107,7 +107,7 @@ try {
   for (const mode of ['versus', 'training']) {
     await click(p, mode); await screen(p, 'select'); await click(p, 'confirm-selection'); await screen(p, 'selectFoe');
     await rivals(p, 17, ['zanata']);
-    assert.ok(await p.locator('[data-action="pick-9"]').textContent().then(text => text.includes('ZANATA')));
+    assert.ok(await p.locator('[data-action="pick-9"]').textContent().then(text => text.includes('ZANETA')));
     await click(p, 'back'); await screen(p, 'select'); await click(p, 'back'); await screen(p, 'title');
   }
   checks.push('campaign victory records one completed chapter and survives reload; only the defeated boss becomes available; campaign keeps its chapter arena');

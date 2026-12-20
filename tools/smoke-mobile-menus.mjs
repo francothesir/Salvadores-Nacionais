@@ -94,7 +94,7 @@ try {
   await p.evaluate(() => { Object.assign(__app, { screen: 'select2', mode: 'vs2', hero: 0, hero2: 1, slots: ['kb', 99], ready: [true, false] }); __app.render(); });
   assert.ok((await p.locator('.mobile-menu-details').textContent()).includes('JOGADOR 1'));
   assert.ok((await p.locator('.mobile-menu-details').textContent()).includes('PRONTO'));
-  assert.ok((await p.locator('.mobile-menu-details').textContent()).includes('BELGA'));
+  assert.ok((await p.locator('.mobile-menu-details').textContent()).includes('OBELGA'));
   checks.push('two-player selection status UI fixture, without synthetic touch joins');
   // PC retains the exact transparent canvas hit areas, without a touch overlay.
   const desktop = await browser.newPage({ viewport: { width: 1280, height: 720 } });

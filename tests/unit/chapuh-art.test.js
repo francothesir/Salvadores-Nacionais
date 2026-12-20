@@ -68,3 +68,22 @@ test('all spawned Chapuh objects select their own helper/effect sprite, includin
   assert.equal(chapuhEntityArt(e).name,'pinscher-correr');
   e.hitCD=5;assert.equal(chapuhEntityArt(e).name,'pinscher-mordidas');
 });
+
+test('every Chapuh effect must be decoded before the first paint or Antônio call', async t => {
+  const { spriteOptions } = await import('../../src/render/sprite-profiles.js');
+  const { registerSprites, prepareSprites, fighterSpriteReadiness, spriteLoadStatus } = await import('../../src/render/sprites.js');
+  const pack = 'chapuh-fx', names = Object.keys(CHAPUH_ART_CROPS);
+  const old = globalThis.Image;
+  t.after(() => { globalThis.Image = old; });
+  globalThis.Image = class {
+    width = 3072; height = 768;
+    set src(url) { queueMicrotask(() => this.onload()); }
+  };
+  await registerSprites('chapuh', {parado: 'idle'}, {trueAlpha:true,material:false,prefetch:false});
+  await registerSprites(pack, Object.fromEntries(names.map(n=>[n,n])), spriteOptions(pack, [chapuh]));
+  assert.equal(fighterSpriteReadiness(chapuh).ready, false);
+  assert.equal(fighterSpriteReadiness(chapuh).missingLayers.length, 8);
+  await prepareSprites(['chapuh', pack]);
+  for (const name of names) assert.equal(spriteLoadStatus(pack)[name], 'decoded', name);
+  assert.equal(fighterSpriteReadiness(chapuh).ready, true);
+});

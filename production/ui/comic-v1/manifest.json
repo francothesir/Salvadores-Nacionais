@@ -31,16 +31,16 @@
       "width": 768,
       "height": 1024,
       "alpha": true,
-      "sha256": "503b47463a5b7328852c667cc3847626d2899f4b25e3cd997d67ddf69abe2e0e",
-      "bytes": 766444
+      "sha256": "ca2cc281f54269cfc6dea0f3696d2e059123411d5ee3d6cb2adf640524f5c842",
+      "bytes": 515314
     },
     "icon-franco": {
       "path": "icons/franco.webp",
       "width": 256,
       "height": 256,
       "alpha": true,
-      "sha256": "f9142e7ee6f1fc75f44c9499e8f0f957248945b5d711875a3f5f9fe66f191e3c",
-      "bytes": 65810
+      "sha256": "d5e631d41ec4f345107d52e8c7562e3decf0a872378a2a6b0e6c88b21e6328c3",
+      "bytes": 58756
     },
     "portrait-belga": {
       "path": "portraits/belga.webp",
@@ -321,16 +321,16 @@
       "width": 768,
       "height": 1024,
       "alpha": true,
-      "sha256": "3104d15abc88d028ee513e73ca12dba1ccbddbae2a74617468c2858bf91b59cc",
-      "bytes": 189060
+      "sha256": "bfe327cf40eff08d5b76ca5a039891780e8045289ad9f7f3581ecd4aa7acceea",
+      "bytes": 632380
     },
     "icon-cica": {
       "path": "icons/cica.webp",
       "width": 256,
       "height": 256,
       "alpha": true,
-      "sha256": "ca85aa08cfdba70d04e1c168b55e897603121b9b5335ce2b36653302f321e563",
-      "bytes": 33214
+      "sha256": "39bf70c8f57ce2651f9de9135eb322a3dd8fa5d3167fac44cba46e80a2c32887",
+      "bytes": 65730
     }
   }
 }

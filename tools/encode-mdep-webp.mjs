@@ -14,6 +14,8 @@ const QUALITY = 92;
 mkdirSync(game, { recursive: true });
 let before = 0, after = 0;
 for (const file of readdirSync(masters).filter(f => f.endsWith('.png')).sort()) {
+  // The four new locomotion strips supersede the archived v3 PNGs.
+  if (['andar.png', 'andar-tras.png', 'correr.png', 'recuo.png'].includes(file)) continue;
   const src = join(masters, file);
   const dest = join(game, file.replace(/\.png$/, '.webp'));
   const meta = await sharp(src).metadata();

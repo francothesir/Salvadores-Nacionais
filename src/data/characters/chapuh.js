@@ -1,4 +1,5 @@
 import { mv, bx, baseNormals, proj } from '../movekit.js';
+import { CHAPUH_ART_CROPS } from '../chapuh-art.js';
 import { DOG_CALLS, DOG_AWAY } from '../banter.js';
 
 /**
@@ -74,6 +75,9 @@ export default {
   walkF: 7.2, walkB: 5.5, jumpScale: 1.03, hpScale: 0.93,
   moves,
   spriteAlias: {},
+  spriteWarmupByPack: {
+    'chapuh-fx': { names: Object.keys(CHAPUH_ART_CROPS), priority: 'essential', required: true },
+  },
   spriteRecovery: true,
   spriteStatePhases: true,
   spriteHurtByPosture: true,

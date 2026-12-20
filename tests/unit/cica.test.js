@@ -57,11 +57,12 @@ for(const side of [0,1])for(const [key,cmd] of Object.entries(commands)){
   if(key==='SA1')assert.equal(hits,3);
  });
 }
-test('42 tiras, 252 células RGBA, sem cortes e com base comum',async()=>{
- const {frames,cellSize:w}=spriteOptions('cica',HEROES);
+test('42 tiras, 256 células RGBA, sem cortes e com base comum',async()=>{
+ const {frames:baseFrames,cellSize:w}=spriteOptions('cica',HEROES);
  const actions=[...Object.keys(STATE_ANIMS),...Object.values(ch.spriteStateVariants),...Object.keys(ch.moves).map(k=>'golpe-'+k)];
- assert.equal(actions.length,42);assert.equal(frames,6);
+ assert.equal(actions.length,42);assert.equal(baseFrames,6);
  for(const action of actions){
+  const frames=action==='andar'?10:baseFrames;
   const path='production/sprites/final/cica/'+action+'.webp';
   const poster=await readFile('production/sprites/final/cica/__first-'+action+'.webp');
   const expected=await createMotionPreview(await readFile(path));

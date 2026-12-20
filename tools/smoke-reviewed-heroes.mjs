@@ -102,7 +102,7 @@ try{
       if(d.layer)layerDraws++;current.add(d.index);indices.add(d.index);sizes.add(d.width+','+d.height);
      }
      if(timeline){
-      const clock=stride?Math.floor(stride[sf].distanceClock):action==='defesa-no-ar'?sf+3:sf;
+      const clock=stride?Math.floor(stride[sf].distanceClock + 1e-7):action==='defesa-no-ar'?sf+3:sf;
       const at=cycleFrames?clock%cycleFrames:Math.min(clock,timeline.sfToDrawing.length-1);
       const index=f.move?.hold?.at===sf&&timeline.hold?timeline.hold.drawings[0]:timeline.sfToDrawing[at];
       expected.add(index);

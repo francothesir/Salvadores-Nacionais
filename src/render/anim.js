@@ -83,10 +83,11 @@ export function animFor(f, frame) {
     if (name) return { name, p: (frame % 48) / 48, index: Math.floor((frame % 48) / 8), loop: true };
   }
   const A = STATE_ANIMS;
+  const stride = locomotionClock(f, frame);
   // p: progresso de 0 a 1 dentro da tira, para tiras com outro número de quadros
   const cyc = (name) => {
     const mobile = ['walk','run','dash','rush','runstop','backdash'].includes(f.state);
-    const clock = mobile ? locomotionClock(f) : f.ch?.spriteLocalCycles ? Math.max(0,f.sf||0) : frame;
+    const clock = mobile ? (stride ?? f.sf ?? 0) : f.ch?.spriteLocalCycles ? Math.max(0,f.sf||0) : frame;
     const t = clock / (A[name].cycle * A[name].frames.length);
     return { name, index: Math.floor(clock / A[name].cycle) % A[name].frames.length, p: t - Math.floor(t), loop: true, ...(mobile ? {clock} : {}) };
   };

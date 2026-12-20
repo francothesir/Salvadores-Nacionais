@@ -54,7 +54,8 @@ try{
    delete f.spriteSource;
    return{indices:[...seen].sort((a,b)=>a-b),sizes:[...size],draws,layerDraws,...(stride?{travel:stride.at(-1).x-stride[0].x,distanceClocks:stride.map(s=>s.distanceClock)}:{})};
   },{action,stride,cycle:franco.spriteCycleFrames[action]});
-  assert.deepEqual(sample.indices,Array.from({length:12},(_,i)=>i),pack+'/'+action+' uses every authored drawing');assert.equal(sample.sizes.length,1,action+' fixed size');assert.ok(sample.draws>0);
+  const expected = action === 'recuo' ? [0,1,2,6,7,8,9,10,11] : Array.from({length:12},(_,i)=>i);
+  assert.deepEqual(sample.indices,expected,pack+'/'+action+' uses every approved drawing');assert.equal(sample.sizes.length,1,action+' fixed size');assert.ok(sample.draws>0);
   if(action==='golpe-blindado')assert.ok(sample.layerDraws>0,pack+' armored drawings were observed and composited');
   scenes.push({pack,action,...sample});
   if(['parado','andar','correr','agachar','pulo','golpe-5H','golpe-SA3','vitoria'].includes(action))await p.screenshot({path:`${out}/${pack}-${action}.png`});

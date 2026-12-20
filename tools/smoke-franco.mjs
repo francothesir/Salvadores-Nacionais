@@ -75,5 +75,8 @@ try{
  const mobile=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2}),m=await open(mobile);await enter(m,0);
  assert.equal(await m.evaluate(()=>window.__app.st.f[1].alt),true);await m.waitForTimeout(10000);await m.screenshot({path:out+'/espelho-mobile.png'});
  const frame=await m.evaluate(()=>{window.__rotationMatch=__app.st;return __app.st.frame;});await m.setViewportSize({width:390,height:844});await m.waitForFunction(frame=>window.__app.mobilePortrait&&!__app.systemPaused&&!__app.paused&&__app.st.frame>frame,frame);assert.equal(await m.evaluate(()=>__app.st===window.__rotationMatch),true);assert.ok(await m.locator('#arcade-deck').isVisible());await m.screenshot({path:out+'/espelho-mobile-portrait.png'});await mobile.close();
- assert.deepEqual(errors,[]);await writeFile(out+'/resultado.json',JSON.stringify({passed:true,sequences:scenes.length,drawings:scenes.reduce((s,c)=>s+c.indices.length,0),scenes,errors},null,2));console.log('PASS: 88 sequences, 1056 actual body drawings, fixed render size, both facings, live combat and mobile mirror costume.');
+ assert.deepEqual(errors,[]);
+ const report = {passed:true,sequences:scenes.length,drawings:scenes.reduce((s,c)=>s+c.indices.length,0),scenes,errors};
+ await writeFile(out+'/resultado.json',JSON.stringify(report,null,2));
+ console.log(`PASS: ${report.sequences} sequences, ${report.drawings} actual body drawings, fixed render size, both facings, live combat and mobile mirror costume.`);
 }finally{await browser.close();server?.kill('SIGTERM');}

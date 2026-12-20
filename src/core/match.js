@@ -133,8 +133,8 @@ function meters(st) {
     else if (f.state !== 'guard') f.ginga = Math.min(G.max, f.ginga + G.regen);
     if (f.status.invuln > 0) f.status.invuln--;
     if (f.status.banished > 0 && --f.status.banished === 0) {
-      // volta para a realidade caindo do céu
-      f.hp = Math.max(f.hp > 1 ? 1 : 0, f.hp - (f.status.banishDmg || 1200));
+      // volta para a realidade caindo do céu (não letal: nunca zera o último 1 HP sem KO)
+      f.hp = Math.max(1, f.hp - (f.status.banishDmg || 1200));
       setState(f, 'air_hit');
       f.y = 620;
       f.vy = -4;

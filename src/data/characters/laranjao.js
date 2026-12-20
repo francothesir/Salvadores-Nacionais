@@ -125,7 +125,7 @@ export default {
       return 0;
     },
     hud(f) {
-      return { label: 'ARMADURA', pips: LAR.armorMax, value: f.res.armor, ready: f.res.armor > 0, readyText: 'TARIFADO', text: 'SEM TARIFA', color: '#f3c426' };
+      return { label: 'ARMADURA', pips: LAR.armorMax, value: f.res.armor, ready: f.res.armor > 0, readyText: 'TARIFADO', text: f.res.armor > 0 ? '' : 'SEM TARIFA', color: '#f3c426' };
     },
     aiPlan(st, f, o, dist, rnd) {
       const clones = st.ents.some((e) => e.owner === f.side && e.kind === 'clone');

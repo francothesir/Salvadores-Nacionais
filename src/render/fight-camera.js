@@ -15,7 +15,9 @@ function jumpEnvelope(f) {
   const v = SYS.JUMP.vy * (f.ch?.jumpScale || 1);
   const ticks = Math.floor(v / SYS.GRAVITY);
   // Takeoff starts at y = 1. Round up to keep fractional gravity inside the frame.
-  return jumpHeight(f) + Math.ceil(1 + ticks * v - SYS.GRAVITY * ticks * (ticks + 1) / 2);
+  // Keep a uniform minimum headroom (905) so low-jump bosses like Pai do Fujão
+  // and Laranjão do not open over-zoomed and shrink abruptly on aerial launches.
+  return Math.max(905, jumpHeight(f) + Math.ceil(1 + ticks * v - SYS.GRAVITY * ticks * (ticks + 1) / 2));
 }
 
 /** Presentation bounds include hair, props and raised limbs, independently of hurtboxes. */
@@ -23,8 +25,9 @@ export function fighterCameraBounds(f) {
   const down = ['knockdown', 'ko'].includes(f.state) && f.y <= 0;
   const radius = down ? 260 : f.state === 'attack' ? 250 : 190;
   // Both authored Djabo forms raise the trident above the generic 580px silhouette.
-  const jumping = f.state === 'air' || (f.state === 'attack' && f.move?.air);
-  const height = down ? 200 : jumping ? jumpHeight(f) : f.ch?.id === 'djabo' ? 660 : 580;
+  const airHit = f.state === 'air_hit';
+  const airborne = f.y > 0 || f.state === 'air' || airHit || (f.state === 'attack' && f.move?.air);
+  const height = down ? 200 : airHit ? (f.ch?.id === 'djabo' ? 560 : 430) : airborne ? jumpHeight(f) : f.ch?.id === 'djabo' ? 660 : 580;
   return { left: f.x - radius, right: f.x + radius,
     top: SYS.GROUND_Y - f.y - height, bottom: SYS.GROUND_Y + 20 };
 }

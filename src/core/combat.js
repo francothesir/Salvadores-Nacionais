@@ -194,8 +194,9 @@ export function applyHit(st, att, def, h, src) {
   def.super = Math.min(SYS.SUPER.max, def.super + dmg * SYS.SUPER.perDmgTaken);
   if (!att.burnout) att.ginga = Math.min(G.max, att.ginga + G.onHitGain);
 
+  let transformed = false;
   if (def.hp <= 0) {
-    ko(st, att, def, dir);
+    transformed = ko(st, att, def, dir);
   } else if (h.crumple && !wasAir) {
     setState(def, 'crumple');
   } else if (wasAir || h.launch) {
@@ -225,7 +226,7 @@ export function applyHit(st, att, def, h, src) {
   stopA(h.stop);
   def.hitstop = h.stop;
   if (!isProj) att.connected = 'hit';
-  if (def.hp > 0) applyEffects(st, att, def, h.effects, false);
+  if (def.hp > 0 && !transformed) applyEffects(st, att, def, h.effects, false);
   att.ch.mech?.onHit?.(st, att, def, h, src);
   def.ch.mech?.onGotHit?.(st, def, att, h);
   emit(st, { t: 'hit', side: att.side, key: isProj ? src.ent.moveKey : att.moveKey, ...(isProj ? { kind: src.ent.kind } : {}), x: hx, y: hy, ...impact, power: src.m?.btn || 'S', ctr, dmg, combo: def.comboHits, launch: wasAir || !!h.launch, super: super_ });
@@ -234,13 +235,14 @@ export function applyHit(st, att, def, h, src) {
 
 function ko(st, att, def, dir) {
   // beforeKo: um chefe pode se recusar a cair (ex.: a segunda fase do Djabo)
-  if (def.ch.mech?.beforeKo?.(st, def, att)) return;
+  if (def.ch.mech?.beforeKo?.(st, def, att)) return true;
   def.hp = 0;
   setState(def, 'ko');
   def.vx = dir * 9;
   def.vy = 24;
   def.y = Math.max(def.y, 1);
   emit(st, { t: 'ko', side: def.side, x: def.x });
+  return false;
 }
 
 function startThrow(st, att, def, h, m) {

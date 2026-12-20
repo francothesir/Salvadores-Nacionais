@@ -9,4 +9,5 @@ export const ALTERNATE_PALETTES = {
   mdep: { name: 'Violeta noturno', rotation: 210, neutralHue: 260, saturation: .32 },
   chapuh: { name: 'Verde oliva', rotation: 90, neutralHue: 135, saturation: .32 },
   dney: { name: 'Ouro e creme', rotation: 210, neutralHue: 45, saturation: .34 },
+  cica: { name: 'Rosa e ouro', rotation: 155, neutralHue: 335, saturation: .38 },
 };

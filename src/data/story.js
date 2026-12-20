@@ -9,7 +9,7 @@
 
 /** Paradas da turnê, na ordem. `ready: false` aparece trancada no mapa. */
 export const CHAPTERS = [
-  { id: 'ver-o-peso', n: 1, boss: 'zanata', bossName: 'CAPETA ZANATA', place: 'BELÉM — VER-O-PESO', ready: true },
+  { id: 'ver-o-peso', n: 1, boss: 'zanata', bossName: 'CAPETA ZANETA', place: 'BELÉM — VER-O-PESO', ready: true },
   { id: 'palco', n: 2, boss: 'chupetinha', bossName: 'CHUPETINHA', place: 'BELÉM — FRENTE DO PALCO', ready: true },
   { id: 'banheiros', n: 3, boss: 'pavanassi', bossName: 'PAVANASSI', place: 'BELÉM — BANHEIROS QUÍMICOS', ready: true },
   { id: 'aeroporto', n: 4, boss: 'fujao', bossName: 'FUJÃO', place: 'AEROPORTO', ready: true },
@@ -24,10 +24,10 @@ export const OPENING = {
   'Num Brasil de outra realidade, os políticos são vilões com poderes. E usam esses poderes para oprimir o povo.',
   'Os Salvadores Nacionais têm poderes também. E um plano: acabar com a fome com o rap.',
   'Primeira parada da Turnê contra a Fome: Belém do Pará. Palco montado no Ver-o-Peso, comida para quem chegar.',
-  'Os aliados cuidam do palco e das panelas. {hero} protege o primeiro evento quando a Capeta Zanata invade o Ver-o-Peso.',
+  'Os aliados cuidam do palco e das panelas. {hero} protege o primeiro evento quando a Capeta Zaneta invade o Ver-o-Peso.',
   ],
   palco: [
-  'Belém, segunda noite. A Zanata caiu, e o evento cresceu: agora o palco está montado de frente para o rio.',
+  'Belém, segunda noite. A Zaneta caiu, e o evento cresceu: agora o palco está montado de frente para o rio.',
   'As panelas não param. A fila da comida dobra a esquina. O som está no talo.',
   'Na frente do palco, um celular num pau de selfie já está filmando tudo. Alguém quer transformar o evento em conteúdo.',
   'Os aliados mantêm a comida e o som funcionando. {hero} segue para enfrentar o Chupetinha na frente do palco.',
@@ -51,14 +51,14 @@ export const OPENING = {
   'Os aliados organizam a comunidade diante do portão. {hero} entra na mansão para interromper as ordens do Pai do Fujão.',
   ],
   washington: [
-  'Os Salvadores atravessam o continente. A turnê contra a fome chega a Washington, D.C.',
+  'Os Salvadores atravessam o continente. A Turnê contra a Fome chega a Washington, D.C.',
   'Na frente do palácio, as bandeiras estão rasgadas: o Laranjão taxou até o vento.',
   'Mas o rap atravessa fronteira sem passaporte. Gente do mundo inteiro aparece no gramado com panela, tambor e microfone.',
   'Os aliados recebem a população e organizam as mesas no gramado. {hero} avança para enfrentar o Laranjão.',
   ],
   inferno: [
   'O gramado se abre e os Salvadores descem. Lá embaixo, fogo, correntes e um trono vazio.',
-  'Todos os chefes vieram daqui: a Zanata, o Chupetinha, o Pavanassi, o Fujão, o pai dele e o Laranjão. Todos obedeciam ao mesmo dono.',
+  'Todos os chefes vieram daqui: a Zaneta, o Chupetinha, o Pavanassi, o Fujão, o pai dele e o Laranjão. Todos obedeciam ao mesmo dono.',
   'No portão do inferno, as almas presas pela fome batem o pé no ritmo. O último refrão da turnê começa.',
   'Todos sustentam o refrão e abrem caminho até o trono. {hero} vai enfrentar o Djabo.',
   ],
@@ -120,9 +120,9 @@ export const BOSS_TALK = {
 /** Depois de vencer o chefe. `hero` é trocado pelo nome do herói. */
 export const CLOSING = {
   zanata: [
-    'A Capeta Zanata cai no meio da feira. O chicote se parte em dois.',
+    'A Capeta Zaneta cai no meio da feira. O chicote se parte em dois.',
     'O primeiro evento da Turnê contra a Fome acontece. O Ver-o-Peso inteiro come e canta junto com {hero}.',
-    'Mas, antes de sumir, a Zanata deixa um aviso: "O Chupetinha já está na frente do palco. E ele está AO VIVO."',
+    'Mas, antes de sumir, a Zaneta deixa um aviso: "O Chupetinha já está na frente do palco. E ele está AO VIVO."',
     'A turnê continua.',
   ],
   chupetinha: [
@@ -140,8 +140,8 @@ export const CLOSING = {
   fujao: [
     'O Fujão cai na pista, a mala abre e voam papéis por todo lado. O avião vai embora vazio.',
     'Os Salvadores entregam o Fujão à segurança do aeroporto. A fuga terminou; agora ele vai responder pelo que fez.',
-    'Entre os papéis, ordens assinadas, carimbos e fotos do Chupetinha, da Zanata e do Pavanassi. Todas vindas do mesmo endereço: uma mansão.',
-    'O dono da mansão está em prisão domiciliar. E continua mandando em tudo de dentro de casa. Próxima parada: a mansão do pai do Fujão.',
+    'Entre os papéis, ordens assinadas, carimbos e fotos do Chupetinha, da Zaneta e do Pavanassi. Todas vindas do mesmo endereço: uma mansão.',
+    'O dono da mansão está em prisão domiciliar. E continua mandando em tudo de dentro de casa. Próxima parada: a mansão do Pai do Fujão.',
   ],
   'pai-fujao': [
     'A tornozeleira apita uma última vez. O Pai do Fujão desaba no sofá, sem foro, sem capanga e sem sinal no telefone.',
@@ -169,12 +169,12 @@ export const CLOSING = {
 export const HERO_ENDINGS = {
   cica: 'Ciça entrega o microfone à primeira fila. A praça inteira canta junto.',
   franco: 'Franco fotografa a primeira mesa cheia do mundo inteiro. A foto vira quadro, e o quadro vai para a parede de todas as cozinhas comunitárias.',
-  belga: 'Belga solta o último disco da turnê. O BPM nunca mais baixa: em cada esquina tem um som e um prato de comida.',
+  belga: 'Obelga solta o último disco da turnê. O BPM nunca mais baixa: em cada esquina tem um som e um prato de comida.',
   majis: 'Majis toca o acorde final. O chão treme, mas desta vez é de festa: a guitarra vira sino de almoço.',
-  trunks: 'Trunks e a matilha distribuem marmitas de ambulância em ambulância. Nenhum cachorro, nenhuma pessoa, com fome.',
+  trunks: 'Trunks e a matilha distribuem marmitas de ambulância em ambulância. Nenhum cachorro, nenhuma pessoa com fome.',
   ryuchi: 'Ryuchi guarda a espada. O agudo final ecoa do inferno até o céu, e o mundo inteiro responde no refrão.',
-  mdep: "M'Dep pendura as botas por um dia. Na passarela, em vez de grife, desfila a fila de quem já comeu.",
-  chapuh: 'Chapuh picha o último muro da turnê: "A FOME ACABOU". O Pinscher assina com a pata.',
+  mdep: "M'DEP pendura as botas por um dia. Na passarela, em vez de grife, desfila a fila de quem já comeu.",
+  chapuh: 'Chapuh picha o último muro da turnê: "A FOME ACABOU". O pinscher assina com a pata.',
   dney: 'Dney acende a brasa do churrasco com o Olhar Laser. Da beira do palco, o pessoal joga confete enquanto a fila das mesas anda.',
 };
 
@@ -184,7 +184,7 @@ const BOSS_TACTICS = {
   chupetinha: 'Ataque o celular com um pulo ou Gancho. Quando a live cair, pressione enquanto ele estiver sem cura.',
   pavanassi: 'O carimbo proíbe uma ação temporariamente. Destrua a cerca ou pule. Perto da cabine, use {questionar}.',
   fujao: 'Se ele escapar do combo, leve-o para a parede. Impeça que fique sozinho perto da escada para não recuperar vida.',
-  'pai-fujao': 'O Foro absorve os três primeiros golpes de cada combo. Use agarrão, Super ou combos longos. Evite a área de choque.',
+  'pai-fujao': 'O Foro absorve os três primeiros golpes de cada combo. Use agarrão, Super ou combos longos. Empurre-o para fora da área da tornozeleira para dar choque.',
   laranjao: 'Gastar Ginga ou Super dá armadura ao chefe. Entre os clones, só o verdadeiro tem sombra.',
   djabo: 'Para vencer por nocaute, zere as duas formas. Por tempo, vale a vida restante total das duas barras. Quando o chão pegar fogo, procure o trecho sem chamas ou pule.',
 };
@@ -197,13 +197,14 @@ export function bossTactic(id, keys = {}, touch = false) {
 }
 
 const HERO_REPLIES = {
+  cica: ['Esse palco é do povo e o microfone não desliga. Se encostar na mesa, vai tomar extintor.', 'Você achou que o calor assustava? A praça inteira tá cantando no meu beat.'],
   franco: ['Pode tirar foto. Quero todo mundo vendo essas mesas cheias.', 'O retrato da noite vai ser do povo no palco. Você não sai na foto.'],
   belga: ['Você entra no contrapé. Aqui o ritmo é o de quem está servindo.', 'Escuta o grave. É o mundo inteiro batendo fora do seu compasso.'],
   majis: ['O meu amplificador já está ligado. Vai ouvir a feira inteira cantar.', 'Você ouviu o chão tremer. Agora escuta quem está lá em cima.'],
   trunks: ['Já tem comida chegando por trás do palco. A gente vai manter o caminho aberto.', 'O caminho de volta está aberto. Ninguém vai ficar preso aqui.'],
   ryuchi: ['Não preciso levantar a voz. O povo já disse por que veio.', 'Quem abriu o caminho foi o refrão. Minha lâmina só fecha a última porta.'],
   mdep: ['O palco já está montado. Vou buscar quem ficou preso lá atrás.', 'A gente atravessou a cidade, cruzou o mundo e desceu até aqui. Agora é subir junto.'],
-  chapuh: ['Olha o muro atrás de você. Eu pintei bem grande: comida pra todo mundo.', 'No seu muro vai caber a última frase da turnê. Pode deixar tinta comigo.'],
+  chapuh: ['Olha o muro atrás de você. Eu pintei bem grande: comida pra todo mundo.', 'No seu muro vai caber a última frase da turnê. Pode deixar a tinta comigo.'],
   dney: ['Você pode apagar as luzes. As cozinhas continuam abertas.', 'Dá pra ver a saída daqui. Quem você manteve no escuro vai sair primeiro.'],
 };
 
@@ -215,11 +216,11 @@ export function heroReply(hero, boss) {
 export const ENDING_PANELS = {
   cica: { title: 'A voz da praça', stage: 'palco', color: '#4ddbc9', detail: 'O último buquê fica na mesa da cozinha comunitária. A roda de rima continua depois do jantar.' },
   franco: { title: 'A foto na parede', stage: 'belem', color: '#eab37a', detail: 'Na primeira cozinha, uma criança aponta para a foto. Ela estava naquela mesa. Franco entrega a câmera para ela registrar a próxima.' },
-  belga: { title: 'O lado B da turnê', stage: 'palco', color: '#f2bd54', detail: 'A última faixa acaba e a roda continua no pandeiro. Belga deixa os discos na mesa e entra na fila para servir o jantar.' },
+  belga: { title: 'O lado B da turnê', stage: 'palco', color: '#f2bd54', detail: 'A última faixa acaba e a roda continua no pandeiro. Obelga deixa os discos na mesa e entra na fila para servir o jantar.' },
   majis: { title: 'O último acorde', stage: 'palco', color: '#e586bd', detail: 'Majis abaixa o volume. Da beira do rio, ouve a multidão devolver a melodia sem amplificador. É a primeira vez que deixa a última nota para outra pessoa.' },
   trunks: { title: 'A última entrega', stage: 'aeroporto', color: '#b49cf2', detail: 'Na última parada, um menino divide a marmita e guarda um pouco para o cachorro ao lado. Trunks abre outra caixa e se senta para comer com eles.' },
   ryuchi: { title: 'A voz do outro lado', stage: 'palco', color: '#e7a078', detail: 'Ryuchi espera o eco terminar e passa o microfone. A próxima voz treme no início. Aos poucos, toda a praça acompanha.' },
-  mdep: { title: 'A rua inteira', stage: 'belem', color: '#f77d68', detail: 'As botas descansam encostadas na caixa de som. Quando abrem a roda na praça, M’Dep entra descalço, entre aqueles que ajudaram a montar o palco.' },
+  mdep: { title: 'A rua inteira', stage: 'belem', color: '#f77d68', detail: "As botas descansam encostadas na caixa de som. Quando abrem a roda na praça, M'DEP entra descalço, entre aqueles que ajudaram a montar o palco." },
   chapuh: { title: 'A assinatura', stage: 'banheiros', color: '#f7ce60', detail: 'Chapuh deixa o último espaço livre no muro e empresta as tintas. Quando volta, a parede está coberta de nomes e de uma pata pequena no canto.' },
   dney: { title: 'As luzes acesas', stage: 'belem', color: '#bd9ce0', detail: 'Dney põe a última panela no fogo. Quando a praça fica silenciosa, ele percebe que é só porque todo mundo se sentou para comer.' },
 };

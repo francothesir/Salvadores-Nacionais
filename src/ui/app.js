@@ -38,7 +38,7 @@ import { text, slab, halftone } from '../render/draw.js';
 import { readInput, takePressed, pollPad, clearCombatInput, glyphs, rumble, remapPad, resetPad, PS_NAMES, readInputFrom, takePressedFrom, clearPressed, rumbleOn, padLabel } from './devices.js';
 import { COMBOS } from '../data/combos.js';
 import { createTracker, trackCombo, createRunner, runnerInput, runnerDone, stepLabel } from '../core/combos.js';
-import { audioEvents, audioVolume, adjustAudioVolume, sfx, setMenuAudioActive, setStageAudioActive, selectStageAudio, warmAudio, selectSoundtrack, setSoundtrackActive } from './audio.js';
+import { audioEvents, audioVolume, adjustAudioVolume, sfx, setMenuAudioActive, setStageAudioActive, selectStageAudio, warmAudio, selectSoundtrack, setSoundtrackActive, unlockAudio } from './audio.js';
 import { banterEvents } from './banter.js';
 import {drawComicScreen,drawComicPause,FOE_COLS} from './comic-screens.js';
 import {comicBackground} from '../render/comic-ui.js';
@@ -81,7 +81,16 @@ const STORY_LOSE = ['CONTINUAR', 'DESISTIR'];
 const DUMMY = ['PARADO', 'DEFENDE TUDO', 'CPU'];
 /** Linha i da tela de controles (as 9 ações e, por último, RESTAURAR PADRÃO). */
 const controlRow = (i) => ({ x: 160, y: 220 + i * 68, w: 1000, h: 58 });
-const KEY_LABEL = { '6H': '→ + Forte', c1: '→ ← + Leve', c2: '↓ → + Médio', '5S': 'Especial', '6S': '→ + Especial', '2S': '↓ + Especial', '4S': '← + Especial', jS: 'No ar: Especial', SA3: 'Super com 3 barras', SA1: '↓ + Super (1 barra)' };
+const KEY_LABEL = { '6H': '→ + Forte', '4H': '← + Forte', '4M': '← + Médio', c1: '→ ← + Leve', c2: '↓ → + Médio', '5S': 'Especial', '6S': '→ + Especial', '2S': '↓ + Especial', '4S': '← + Especial', jS: 'No ar: Especial', SA3: 'Super com 3 barras', SA1: '↓ + Super (1 barra)' };
+const ALL_KEY_LABEL = {
+  ...KEY_LABEL,
+  '5L': 'Leve', '5LL': 'Leve → Leve', '5LLL': 'Leve × 3', '5M': 'Médio', '5H': 'Forte',
+  '2L': '↓ + Leve', '2M': '↓ + Médio', '2H': '↓ + Forte', '3H': '↘ + Forte', '6M': '→ + Médio',
+  jL: 'No ar: Leve', jM: 'No ar: Médio', jH: 'No ar: Forte',
+  throw: 'Agarrão', blindado: 'Ginga + Forte',
+  stL: 'Postura: Leve', stM: 'Postura: Médio', stCtr: 'Postura: Contra-ataque',
+  stRel0: 'Postura: Corte Rápido', stRel1: 'Postura: Corte Médio', stRel2: 'Postura: Corte Forte', stRel3: 'Postura: Corte Máximo',
+};
 
 /** Cria o jogo sobre um canvas. Retorna o objeto do app (útil para testes). */
 export function createApp(canvas, devices, opts = {}) {
@@ -410,7 +419,7 @@ export function createApp(canvas, devices, opts = {}) {
     app.screen = 'storyIntro';
   }
 
-  const shortName = (ch) => ch.name.split(',')[0];
+  const shortName = (ch) => ch.shortName || ch.name.split(',')[0];
 
   /** Páginas de HQ (abertura e fechamento): Leve/Enter avança, Médio/Esc volta. */
   function storyPagesTick(ok, back, skip) {
@@ -629,12 +638,14 @@ export function createApp(canvas, devices, opts = {}) {
       else if (app.vsReady && app.arenaWarm && ((ok && app.vsT > 20) || app.vsT > 240)) startFight();
     } else if (app.screen === 'fight') {
       const st = app.st;
-      if (pr.boxes) app.boxes = !app.boxes;
-      if (pr.dummy) { app.dummy = (app.dummy + 1) % DUMMY.length; app.playtest.note(st, { t: 'dummyChanged', mode: DUMMY[app.dummy] }); }
-      if (pr.level && app.mode !== 'tutorial') {
-        app.level = (app.level + 1) % 3;
-        app.brain.level = app.level;
-        app.playtest.note(st, { t: 'cpuLevelChanged', level: app.level });
+      if (app.mode === 'training') {
+        if (pr.boxes) app.boxes = !app.boxes;
+        if (pr.dummy) { app.dummy = (app.dummy + 1) % DUMMY.length; app.playtest.note(st, { t: 'dummyChanged', mode: DUMMY[app.dummy] }); }
+        if (pr.level) {
+          app.level = (app.level + 1) % 3;
+          app.brain.level = app.level;
+          app.playtest.note(st, { t: 'cpuLevelChanged', level: app.level });
+        }
       }
       if (app.paused) {
         // START nas telas internas da pausa volta direto para a luta; na lista da pausa ele
@@ -858,8 +869,8 @@ export function createApp(canvas, devices, opts = {}) {
     c.restore();
     if (!app.mobilePortrait && !app.touchLandscape) drawHud(c, st, app.hud, app.touchUI);
     if (app.mode === 'vs2') {
-      text(c, 'J1', 90, 168, 34, '#ffcf2a');
-      text(c, 'J2', viewportWidth - 90, 168, 34, '#35d6c0');
+      text(c, '1P', 90, 168, 34, '#ffcf2a');
+      text(c, '2P', viewportWidth - 90, 168, 34, '#35d6c0');
     }
     fxDrawScreen(c, fx, 'over', { width: viewportWidth });
     if (app.mode === 'tutorial' && !document.documentElement.classList.contains('touch')) {
@@ -910,7 +921,7 @@ export function createApp(canvas, devices, opts = {}) {
     pixelBox(c, 980, 160, 880, 830, '#000428', '#5878ff', 6);
     ptext(c, 'COMANDOS BÁSICOS', 1010, 200, 4, 'yellow', 'left');
     [['LEVE → MÉDIO → FORTE', 'Combo básico; termine com Especial e Super'],
-      ['↓ + FORTE / ↘ + FORTE', 'Gancho anti-aéreo / Rasteira'],
+      ['↓ + FORTE / ↘ + FORTE', 'Gancho antiaéreo / Rasteira'],
       ['→ + MÉDIO', 'Golpe de cima (acerta quem defende agachado)'],
       ['LEVE + MÉDIO (OU O)', 'Agarrão: aperte de novo para escapar'],
       ['GINGA (SEGURAR)', 'Defesa em pé, agachado e no ar; no tempo exato, Defesa Perfeita'],
@@ -925,7 +936,7 @@ export function createApp(canvas, devices, opts = {}) {
       ptext(c, what, 1010, yy + 28, 3, 'cream', 'left', 820);
     });
     const gg = glyphs(devices);
-    ptext(c, `${devices.kind === 'controle' ? '○' : 'ESC'} VOLTA   •   LEVE ${gg.L} • MÉDIO ${gg.M} • FORTE ${gg.H} • ESPECIAL ${gg.S} • DEFESA ${gg.G} • AGARRÃO ${gg.T} • SUPER ${gg.X}`, W / 2, 1040, 3, 'silver', 'center', 1840);
+    ptext(c, `${devices.kind === 'controle' ? '○' : 'ESC'} VOLTAR   •   LEVE ${gg.L} • MÉDIO ${gg.M} • FORTE ${gg.H} • ESPECIAL ${gg.S} • DEFESA ${gg.G} • AGARRÃO ${gg.T} • SUPER ${gg.X}`, W / 2, 1040, 3, 'silver', 'center', 1840);
   }
 
   /** Lista de combos do lutador; no Treino, cada um pode ser praticado ou demonstrado. */
@@ -974,7 +985,7 @@ export function createApp(canvas, devices, opts = {}) {
       pixelBox(c, r.x, r.y, r.w, r.h, selected ? '#14082c' : '#000428', selected ? R.yellow : '#5878ff', 4);
       ptext(c, label, r.x + 45, r.y + r.h / 2, 5, selected ? 'gold' : 'creamOut', 'left');
       ptext(c, `${audioVolume(id)}%`, r.x + 970, r.y + r.h / 2, 6, 'cyan', 'center');
-      ptext(c, '−', r.x + 835, r.y + r.h / 2, 5, 'creamOut', 'center');
+      ptext(c, '-', r.x + 835, r.y + r.h / 2, 5, 'creamOut', 'center');
       ptext(c, '+', r.x + 1103, r.y + r.h / 2, 5, 'creamOut', 'center');
     });
     ptext(c, '← →  AJUSTAR VOLUME    •    VOLTAR', W / 2, 1040, 4, 'blue', 'center', 1840);
@@ -1013,7 +1024,7 @@ export function createApp(canvas, devices, opts = {}) {
       pixelBox(c, x, yy - 34, 114, 68, held[a] ? '#7dff8a' : '#1c1c66', held[a] ? '#ffffff' : '#5878ff', 4);
       ptext(c, label.split(' ')[0].toUpperCase(), x + 57, yy, 3, held[a] ? 'ink' : 'creamOut', 'center', 100);
     });
-    ptext(c, g ? '✕ TROCA O BOTÃO DA AÇÃO ESCOLHIDA   •   ○ VOLTA' : 'TECLADO: J K L I GOLPES • U DEFESA • O AGARRÃO • P SUPER • ENTER PAUSA • ESC VOLTA', W / 2, 1040, 4, 'blue', 'center', 1840);
+    ptext(c, g ? '✕ TROCA O BOTÃO DA AÇÃO ESCOLHIDA   •   ○ VOLTAR' : 'TECLADO: J K L I GOLPES • U DEFESA • O AGARRÃO • P SUPER • ENTER PAUSA • ESC VOLTAR', W / 2, 1040, 4, 'blue', 'center', 1840);
   }
 
   /** Painel do desafio de combo (Treino). */
@@ -1030,7 +1041,7 @@ export function createApp(canvas, devices, opts = {}) {
       const cur = !t.done && i === t.idx;
       text(c, `${done ? '✔' : cur ? '▶' : '·'} ${stepLabel(s, g)}`, 70, y, 34, done ? '#7dff8a' : cur ? '#fff' : '#8a7a84', 'left', '#12080c', 5);
     });
-    if (t.fails && !t.done && t.idx === 0) text(c, 'caiu: recomece do início', 60, top + 82 + t.combo.steps.length * 52, 24, '#ff8a7a', 'left', '#12080c', 4);
+    if (t.fails && !t.done && t.idx === 0) text(c, 'Caiu: recomece do início', 60, top + 82 + t.combo.steps.length * 52, 24, '#ff8a7a', 'left', '#12080c', 4);
   }
 
   /** Leitura de treino abaixo da linha do chão. */
@@ -1106,10 +1117,10 @@ export function createApp(canvas, devices, opts = {}) {
       const run = app.story; title = `Capítulo ${run.chapter + 1} · ${CHAPTERS[run.chapter].place}`;
       if (app.screen === 'storyIntro' || app.screen === 'storyEnd') description = app.storyPages[run.page] || '';
       if (app.screen === 'storyTalk') { const line = talkLines(run, glyphs(devices), document.documentElement.classList.contains('touch'))[run.page]; description = `${line?.who ? ALL[line.who].name + ': ' : ''}${line?.say || ''}`; }
-      if (app.screen === 'storyLose') { title = 'A turnê não pode parar'; ['Continuar', 'Menu'].forEach((label, i) => add(`continue-${i}`, label, 880, 620 + i * 91, 850, 64, () => choose('cur', i))); }
+      if (app.screen === 'storyLose') { title = 'A turnê não pode parar'; ['Continuar', 'Desistir'].forEach((label, i) => add(`continue-${i}`, label, 880, 620 + i * 91, 850, 64, () => choose('cur', i))); }
       else {
         if (app.screen === 'storyMap') {
-          description = run.cleared ? chapterCompletionMessage(run) : `Próximo confronto: ${CHAPTERS[run.chapter].bossName}. Sem duelos entre aliados.`;
+          description = run.cleared ? chapterCompletionMessage(run) : `Próximo confronto: ${CHAPTERS[run.chapter].bossName}.`;
           if (!run.cleared && run.idx === 0) CHAPTERS.forEach((ch, i) => { const r = chapterBox(i); if (i <= run.done) add(`chapter-${i}`, `${ch.n} · ${ch.bossName}`, r.x, r.y, r.w, r.h, () => { Object.assign(run, createRunAt(run.hero, i, run.done), { intro: -1 }); saveCheckpoint(run); }); });
         }
         if (app.screen !== 'storyMap' && !app.storyReplay && seenCurrentScene()) add('skip-scene', 'Pular trecho já visto', 690, 1018, 555, 62, () => press('skipScene'));
@@ -1145,7 +1156,7 @@ export function createApp(canvas, devices, opts = {}) {
         items.at(-1).disabled = volume === 100;
       });
     } else if (app.screen === 'gallery') {
-      title = `Finais · ${HEROES[app.hero].name}`; description = (loadProgress()[HEROES[app.hero].id] || 0) >= CHAPTERS.length ? `${HERO_ENDINGS[HEROES[app.hero].id]} ${ENDING_PANELS[HEROES[app.hero].id].detail}` : 'Complete a História com este Salvador para liberar seu final.';
+      title = `Finais · ${HEROES[app.hero].name}`; description = (app.progress[HEROES[app.hero].id] || 0) >= CHAPTERS.length ? `${HERO_ENDINGS[HEROES[app.hero].id]} ${ENDING_PANELS[HEROES[app.hero].id].detail}` : 'Complete a História com este Salvador para liberar seu final.';
       if (app.progress[HEROES[app.hero].id]) add('open-scenes', 'Rever cenas', 1050, 865, 480, 80, () => press('openScenes'));
       add('hero-previous', 'Salvador anterior', 730, 755, 485, 105, () => press('left')); add('hero-next', 'Próximo Salvador', 1355, 755, 485, 105, () => press('right'));
     } else if (app.screen === 'sceneGallery') {
@@ -1161,7 +1172,7 @@ export function createApp(canvas, devices, opts = {}) {
       { const r = controlRow(ACTIONS.length); add('control-reset', 'Restaurar padrão', r.x, r.y, r.w, r.h, () => choose('kcur', ACTIONS.length)); }
     } else if (app.screen === 'fight' && app.paused) {
       title = 'Pausado'; description = bossHint();
-      if (app.sub === 'moves') { title = 'Lista de golpes'; description = Object.entries(app.st.f[0].ch.moves).filter(([key]) => key !== 'click').map(([key, m]) => `${KEY_LABEL[key] || key}: ${m.name}`).join(' · '); }
+      if (app.sub === 'moves') { title = 'Lista de golpes'; description = Object.entries(app.st.f[0].ch.moves).filter(([key]) => key !== 'click').map(([key, m]) => `${ALL_KEY_LABEL[key] || key}: ${m.name}`).join(' · '); }
       else if (app.sub === 'combos') {
         title = 'Lista de combos'; description = 'Escolha um combo para praticar ou peça uma demonstração.';
         const keys = document.documentElement.classList.contains('touch') ? TOUCH_LESSON_KEYS : glyphs(devices);
@@ -1178,15 +1189,15 @@ export function createApp(canvas, devices, opts = {}) {
     if (app.screen !== 'title' && (items.length || movesPage) && !['storyIntro', 'storyEnd', 'storyTalk', 'storyMap'].includes(app.screen)) add('back', 'Voltar', 20, 1018, 500, 62, () => press('back'));
     // A connected gamepad remains responsible for its own player slot; no synthetic joins.
     if (!items.length && app.screen === 'select2') add('back', 'Voltar', 20, 1018, 500, 62, () => press('back'));
-    const endingPanel = app.screen === 'gallery' && (loadProgress()[HEROES[app.hero].id] || 0) >= CHAPTERS.length
+    const endingPanel = app.screen === 'gallery' && (app.progress[HEROES[app.hero].id] || 0) >= CHAPTERS.length
       || app.screen === 'storyEnd' && app.story.chapter === CHAPTERS.length - 1 && app.story.page === 4;
     const selecting = app.screen === 'select' || app.screen === 'selectFoe';
     const preview = app.screen === 'selectFoe' && isRivalLocked(app.foes[app.foeCur], app.progress) ? null : app.screen === 'result' ? app.st.f[app.st.winner ?? 0].ch : selecting ? (app.screen === 'selectFoe' ? app.foes[app.foeCur] : HEROES[app.hero]) :
       ['vs', 'select2', 'gallery', 'storyIntro', 'storyEnd', 'storyTalk', 'storyMap', 'storyLose'].includes(app.screen) ? HEROES[app.hero] : null;
     const details = [];
     if (app.screen === 'result') details.push(
-      { label: 'TEMPO DE LUTA', value: `${Math.round(app.stats.frames / 60)} S` },
-      { label: 'COMBO MÁXIMO', value: `${app.stats.maxCombo} ACERTOS` },
+      { label: 'TEMPO DE LUTA', value: `${Math.round(app.stats.frames / 60)} s` },
+      { label: 'COMBO MÁXIMO', value: `${app.stats.maxCombo} ${app.stats.maxCombo === 1 ? 'ACERTO' : 'ACERTOS'}` },
       { label: 'DANO CAUSADO', value: String(app.stats.dmg) },
       { label: 'ROUNDS', value: `${app.st.f[0].rounds} × ${app.st.f[1].rounds}` });
     if (app.screen === 'select2') {
@@ -1195,7 +1206,7 @@ export function createApp(canvas, devices, opts = {}) {
     if (app.screen === 'fight' && app.paused && app.sub === 'moves') {
       const hero = app.st.f[0].ch;
       description = `${hero.mechName}: ${hero.mechDesc}`;
-      for (const [key, m] of Object.entries(app.st.f[0].ch.moves)) if (key !== 'click') details.push({ label: KEY_LABEL[key] || key, value: m.name });
+      for (const [key, m] of Object.entries(app.st.f[0].ch.moves)) if (key !== 'click') details.push({ label: ALL_KEY_LABEL[key] || key, value: m.name });
     }
     if (app.screen === 'controls' || app.screen === 'fight' && app.sub === 'controls') {
       const g = glyphs(devices);
@@ -1221,7 +1232,7 @@ export function createApp(canvas, devices, opts = {}) {
     if(document.body.dataset.screen!==app.screen)document.body.dataset.screen=app.screen;
     if (app.screen !== 'selectStage') selectStageAudio(encounterStage(app));
     const storyMusic = app.mode === 'story' && !app.storyReplay && ['storyIntro', 'storyMap', 'storyTalk', 'storyEnd', 'storyLose'].includes(app.screen);
-    setSoundtrackActive((storyMusic || ['vs', 'fight', 'over'].includes(app.screen)) && !app.paused && !document.hidden);
+    setSoundtrackActive((storyMusic || ['vs', 'fight', 'result'].includes(app.screen)) && !app.paused && !document.hidden);
     setStageAudioActive(app.screen === 'fight' && !app.paused && !document.hidden);
     setMenuAudioActive(menuMusicScreens.has(app.screen));
     app.onRender?.();
@@ -1248,6 +1259,7 @@ export function createApp(canvas, devices, opts = {}) {
   app.renderScale = 1;
   function loop(now) {
     pollPad(devices);
+    if (Object.values(devices.pressed).some(Boolean)) unlockAudio();
     app.renderScale = frameBudget.observe(now - last, app.touchUI && app.screen === 'fight' && !app.paused);
     app.renderBudget = frameBudget.status();
     acc += Math.min(100, now - last);

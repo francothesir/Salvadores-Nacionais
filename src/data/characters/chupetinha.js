@@ -174,9 +174,9 @@ export default {
     },
     hud(f) {
       const r = f.res;
-      if (r.live) return { label: 'AO VIVO', pips: LIVE.signal, value: r.signal, ready: true, readyText: 'AO VIVO', color: '#ff4fa0' };
-      if (r.offT > 0) return { label: 'AO VIVO', pips: 0, value: 0, text: `SEM SINAL ${Math.ceil(r.offT / 60)}s`, ready: false, color: '#9ff5e8' };
-      return { label: 'AO VIVO', pips: 0, value: 0, text: 'DESLIGADO', ready: false, color: '#ff4fa0' };
+      if (r.live) return { label: 'LIVE', pips: LIVE.signal, value: r.signal, ready: true, readyText: 'AO VIVO', color: '#ff4fa0' };
+      if (r.offT > 0) return { label: 'LIVE', pips: 0, value: 0, text: `SEM SINAL ${Math.ceil(r.offT / 60)}s`, ready: false, color: '#9ff5e8' };
+      return { label: 'LIVE', pips: 0, value: 0, text: 'DESLIGADO', ready: false, color: '#ff4fa0' };
     },
     aiPlan(st, f, o, dist, rnd) {
       if (dist < 240 && rnd() < 0.22) return { key: '6S' };

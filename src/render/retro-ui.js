@@ -72,7 +72,7 @@ const G = {
   '↗': '.....|..###|...##|..#.#|.#...|#....|.....', '↖': '.....|###..|##...|#.#..|...#.|....#|.....',
 };
 /** Sinais tipográficos que viram o equivalente simples da fonte. */
-const ALIAS = { '“': '"', '”': '"', '’': "'", '‘': "'", '–': '-', '✔': '✓', '·': '•' };
+const ALIAS = { '“': '"', '”': '"', '’': "'", '‘': "'", '–': '-', '−': '-', '✔': '✓', '·': '•' };
 const ACCENT = {
   acute: ['...#.', '..#..'], grave: ['.#...', '..#..'], circ: ['..#..', '.#.#.'], tilde: ['.##.#', '#..#.'], uml: ['.#.#.', '.....'],
 };
@@ -376,7 +376,7 @@ export function fighterCard(c, ch, x, y, w, h, { cursor = null, plate = true, na
     if (lockedChapter) {
       ptext(c, 'BLOQUEADO', x + w / 2, y + h - 31, 2, 'silver', 'center', iw - 8);
       ptext(c, `CAP. ${lockedChapter}`, x + w / 2, y + h - 13, 2, 'cream', 'center', iw - 8);
-    } else ptext(c, ch ? ch.name.split(',')[0] : 'ALEATÓRIO', x + w / 2, y + h - plateH / 2 - 8, nameU, 'creamOut', 'center', iw - 16);
+    } else ptext(c, ch ? (ch.shortName || ch.name.split(',')[0]) : 'ALEATÓRIO', x + w / 2, y + h - plateH / 2 - 8, nameU, 'creamOut', 'center', iw - 16);
   }
   if (cursor) {
     c.strokeStyle = RETRO.yellow; c.lineWidth = 4;

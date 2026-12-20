@@ -29,7 +29,7 @@ export const DJABO_SPRITE_PROFILE = {
     ...Object.fromEntries(Object.values(DJABO_FACING_PACKS.demonio).map(id => [id, {
       cacheGroup: 'djabo-demonio-body', priority: 'essential', names: ['parado', 'transformacao'], posters: ['parado', 'transformacao'],
     }])),
-    'djabo-fx': { priority: 'essential', names: ['transformacao-aura'], posters: ['transformacao-aura'] },
+    'djabo-fx': { priority: 'essential', names: ['transformacao-aura'] },
   },
   spriteAdditionalPacks: Object.values(DJABO_FACING_PACKS).flatMap(Object.values),
 };

@@ -7,7 +7,7 @@ import { worldBox } from '../core/fighter.js';
 import { hurtRegions, strikeBox } from '../core/contact.js';
 import { poseFor } from './poses.js';
 import { drawLaranjaoIdleFallback } from './laranjao-art.js';
-import { drawSprite, hasSprites, hasSpriteStrip } from './sprites.js';
+import { drawSprite, hasSprites, hasSpriteStrip, spriteSetId } from './sprites.js';
 import { drawChapuhAttack } from './chapuh-art.js';
 import { drawMajisAttack, drawMajisStatus } from './majis-art.js';
 import { drawCharacterFx } from './character-fx.js';
@@ -397,7 +397,7 @@ export function drawFighter(c, f, frame, options = {}) {
     c.scale(presentation.scaleX ?? 1, presentation.scaleY ?? 1);
     c.translate(0, -(presentation.pivotY || 0));
   }
-  c.scale(f.face * (flip && !((ch.spriteStatePhases || ch.spriteProfile === 'ten-frame' || ch.spriteProfile === 'twelve-frame') && hasSprites(ch.id)) ? -1 : 1), 1);
+  c.scale(f.face * (flip && !((ch.spriteStatePhases || ch.spriteProfile === 'six-frame' || ch.spriteProfile === 'ten-frame' || ch.spriteProfile === 'twelve-frame') && hasSprites(spriteSetId(f))) ? -1 : 1), 1);
   const look = ch.look;
   const sleeve = look.sleeves === 'long' ? col.top : null;
   const upper = look.sleeves === 'none' ? col.skin : col.top;

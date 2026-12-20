@@ -60,6 +60,7 @@ export function syncControllerRecovery(app, devices) {
 export function controllerRecoveryMessage(app) {
   if (!app.missingControllers?.length) return '';
   const players = app.missingControllers.map(p => p.slot + 1).join(' e ');
-  return `CONTROLE DESCONECTADO · JOGADOR ${players}. Reconecte; se usar outro controle, aperte Confirmar nele.`
+  const label = app.missingControllers.length > 1 ? 'JOGADORES' : 'JOGADOR';
+  return `CONTROLE DESCONECTADO · ${label} ${players}. Reconecte; se usar outro controle, aperte Confirmar nele.`
     + (app.mode !== 'vs2' ? ' Enter troca para teclado; depois escolha Continuar.' : ' Depois escolha Continuar.');
 }

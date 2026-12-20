@@ -25,7 +25,7 @@ function caption(c, text, x, y, width, height, style = 'cream') {
   lines.forEach((l, i) => ptext(c, l, x, y + i * u * 11.5, u, style, 'left'));
 }
 
-const shortName = (ch) => ch.name.split(',')[0];
+const shortName = (ch) => ch.shortName || ch.name.split(',')[0];
 
 /** Retrato pixelado; sem arte ainda, uma silhueta azul com o nome. */
 function figure(c, ch, x, y, w, h, face) {
@@ -114,9 +114,13 @@ function drawFinale(c, page, x, y, w, h, frame, hero) {
     }
     c.fillStyle = P.ink;
     c.fillRect(x, y + h - 90, w, 90);
+    const count = HEROES.length;
+    const fw = count > 8 ? 132 : 150;
+    const fh = count > 8 ? 176 : 200;
+    const stepX = count > 1 ? Math.floor((w - fw - 20) / (count - 1)) : 0;
     HEROES.forEach((ch, i) => {
       const bob = Math.sin(frame / 7 + i) * 6;
-      figure(c, ch, x + 10 + i * 130, y + 130 + bob, 150, 200, i % 2 ? -1 : 1);
+      figure(c, ch, x + 10 + i * stepX, y + 130 + (200 - fh) + bob, fw, fh, i % 2 ? -1 : 1);
     });
   } else if (page === 2 || page === 3) {
     // mesas cheias pelo mundo

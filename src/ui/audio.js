@@ -105,6 +105,15 @@ async function loadCurrentAudio() {
   if (token !== stage.token) return;
   stage.loading = null; stage.buffers = buffers; stage.errors = errors; startStageAudio();
 }
+export function unlockAudio() {
+  if (stage.gesture) return;
+  stage.gesture = true;
+  warmAudio();
+  soundtrack.setMix({ muted, volume: levels.music / 100 });
+  soundtrack.unlock();
+  void loadCurrentAudio();
+  startStageAudio();
+}
 export function configureStageAudio(pack, id = 'belem') {
   packs.set(id, pack);
   if (listening) return; listening = true;
@@ -117,6 +126,7 @@ export function configureStageAudio(pack, id = 'belem') {
     startStageAudio();
   };
   window.addEventListener('pointerdown', unlock, { passive: true }); window.addEventListener('keydown', unlock);
+  window.addEventListener('gamepadconnected', unlock);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopFighterAudio();
     soundtrack.visibilityChanged();

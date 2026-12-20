@@ -18,7 +18,7 @@ const moves = {
   jH: mv({ name: 'Flash Aéreo', btn: 'H', air: true, startup: 8, active: 6, recovery: 6, guard: 'high', box: bx(10, 0, 220, 240), dmg: 850, hitstun: 24, anim: ['jumpUp', 'jPunch'], fx: 'flash', cancel: [], tags: ['air', 'jumpin'] }),
   '5S': mv({ name: 'Flash Ofuscante', startup: 8, active: 3, recovery: 17, box: bx(40, 230, 250, 200), dmg: 500, hitstun: 22, blockstun: 22, push: [60, 50], ginga: 400, effects: [{ t: 'dazzle', n: 150, onBlock: true }], anim: ['castWind', 'cast'], fx: 'flash', tags: ['mid', 'pressure'],
     turbo: { startup: 7, dmg: 700, hitstun: 30, box: bx(40, 200, 330, 260) } }),
-  '6S': mv({ name: 'Giro do Guetto', startup: 11, active: 10, recovery: 18, anim: ['spinWind', 'spin'], fx: 'spin',
+  '6S': mv({ name: 'Giro do Gueto', startup: 11, active: 10, recovery: 18, anim: ['spinWind', 'spin'], fx: 'spin',
     hits: [{ from: 13, to: 16, box: bx(-60, 200, 260, 150), dmg: 500, hitstun: 20 }, { from: 19, to: 22, box: bx(-60, 200, 280, 150), dmg: 600, launch: [8, 20], kd: 'soft' }],
     motion: [{ from: 6, to: 22, vx: 13 }], tags: ['mid', 'advance'],
     turbo: { hits: [{ from: 13, to: 15, box: bx(-60, 200, 260, 150), dmg: 450, hitstun: 20 }, { from: 17, to: 19, box: bx(-60, 200, 270, 150), dmg: 450, hitstun: 20 }, { from: 21, to: 23, box: bx(-60, 200, 290, 170), dmg: 650, launch: [4, 30] }], recovery: 18 } }),
@@ -50,7 +50,8 @@ moves['5M'].name = 'Pincelada Larga';
 
 export default {
   id: 'franco',
-  name: 'FRANCO, THE SIR!',
+  name: 'FRANCO THE SIR!',
+  shortName: 'FRANCO',
   style: 'Equilibrado',
   mechName: 'COMPASSO',
   mechDesc: 'Acerte dois especiais diferentes. Use um terceiro diferente antes que o Compasso expire para soltar o Final turbinado sem gastar Ginga.',

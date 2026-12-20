@@ -43,8 +43,8 @@ function side(c,st,hud,i,resourceOffset){
  comicText(c,f.ch.name,x,42,36,P.paper,align,652);
  comicText(c,f.burnout?'SEM FÔLEGO':'GINGA',x,120,18,f.burnout?P.muted:P.paper,align,84);
  c.save();c.translate(0,resourceOffset);
- const levelX=right?W-67:67;comicText(c,String(v.stocks),levelX,1008,78,v.stocks===3?P.yellow:P.paper,'center');comicText(c,'LEVEL',levelX,1052,17,P.paper,'center');
- if(v.stocks===3)comicText(c,'MAX!',right?W-745:745,1017,44,P.yellow,right?'left':'right');
+ const levelX=right?W-67:67;comicText(c,String(v.stocks),levelX,1008,78,v.stocks===3?P.yellow:P.paper,'center');comicText(c,'SUPER',levelX,1052,17,P.paper,'center');
+ if(v.stocks===3)comicText(c,'MÁX!',right?W-745:745,1017,44,P.yellow,right?'left':'right');
  const m=f.ch.mech?.hud?.(f,st.f[1-i],st);if(m){
   const layout=mechanicHudLayout(m,right);
   comicPanel(c,right?W-710:118,929,592,52,P.ink,8,0);

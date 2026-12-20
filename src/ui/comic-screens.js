@@ -32,7 +32,7 @@ function versus(c,a){
  c.save();c.translate(960,470);c.scale(pop,pop);ptext(c,'VS',0,0,30,'gold');c.restore();
  pixelBox(c,770,750,380,240,'#000',R.cream,6);
  (drawStageThumb(c,{stage:encounterStage(a)},786,766,348,196)||drawBelemPresentation(c,'miniatura',786,766,348,196));
- ptext(c,a.mode==='story'&&a.story?storyPlace(a):BOSS_STAGES[encounterStage(a)]?.[0]||'VER-O-PESO / BELÉM',960,972,3,'creamOut','center',360);
+ ptext(c,a.mode==='story'&&a.story?storyPlace(a):BOSS_STAGES[encounterStage(a)]?.[0]||'BELÉM — VER-O-PESO',960,972,3,'creamOut','center',360);
  if(a.mode==='story'&&a.story)drawStoryVsTag(c,a);
  const failed=a.vsLoad?.phase==='failed';
  const msg=failed?'NÃO FOI POSSÍVEL PREPARAR A LUTA. START: TENTAR NOVAMENTE':a.vsReady===false?'CARREGANDO OS LUTADORES…':a.mode==='vs2'?'1P  •  FRENTE A FRENTE  •  2P':touchScreen()?'TOQUE PARA COMEÇAR A LUTA':'APERTE START PARA LUTAR';
@@ -59,7 +59,8 @@ function result(c,a,keys){
  ptext(c,head,1317,225,15,winner===null?'silver':a.mode==='vs2'||win?'gold':'red','center',990);
  pixelBox(c,820,339,995,286,'#000',R.yellow,6);
  const s=a.stats;
- [['TEMPO DE LUTA',`${Math.round(s.frames/60)} S`],['COMBO MÁXIMO',s.maxCombo+' ACERTOS'],['DANO CAUSADO',String(s.dmg)],['ROUNDS',a.st.f[0].rounds+' × '+a.st.f[1].rounds]].forEach(([label,v],i)=>{ptext(c,label,860,386+i*64,4,'cream','left');ptext(c,v,1775,386+i*64,5,'gold','right');});
+ const comboText=`${s.maxCombo} ${s.maxCombo===1?'ACERTO':'ACERTOS'}`;
+ [['TEMPO DE LUTA',`${Math.round(s.frames/60)} s`],['COMBO MÁXIMO',comboText],['DANO CAUSADO',String(s.dmg)],['ROUNDS',a.st.f[0].rounds+' × '+a.st.f[1].rounds]].forEach(([label,v],i)=>{ptext(c,label,860,386+i*64,4,'cream','left');ptext(c,v,1775,386+i*64,5,'gold','right');});
  ['REVANCHE','TROCAR PERSONAGEM','MENU'].forEach((label,i)=>{const sel=a.cur===i,y=713+i*91;const w=ptext(c,label,1305,y,sel?8:7,sel?'gold':'silver');if(sel&&a.frame%30<20)ptext(c,'▶',1305-w/2-50,y,7,'gold');});
  controlsHint(c,1045,keys,'CONFIRMAR',null);
 }
@@ -67,7 +68,7 @@ function result(c,a,keys){
 function gallery(c,a,keys){
  navyBackground(c);
  ptext(c,'FINAIS DOS SALVADORES',60,72,7,'gold','left');c.fillStyle=R.yellow;c.fillRect(40,118,1840,4);c.fillStyle='#d84010';c.fillRect(40,122,1840,4);
- const ch=HEROES[a.hero],progress=loadProgress()[ch.id]||0,open=progress>=CHAPTERS.length;
+ const ch=HEROES[a.hero],progress=(a.progress?.[ch.id]??loadProgress()[ch.id])||0,open=progress>=CHAPTERS.length;
  c.save();c.beginPath();c.rect(0,140,700,940);c.clip();pixelPortrait(c,ch.id,50,180,600,800,faceFlip(ch.id,1));c.restore();
  pixelBox(c,730,260,1110,470,'#000428',open?R.yellow:'#5878ff',6);
  if (open) drawHeroEnding(c,ch,750,280,1070,245);

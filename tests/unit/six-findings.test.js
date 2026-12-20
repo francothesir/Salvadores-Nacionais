@@ -85,7 +85,7 @@ test('SN-05: the native touch/accessibility menu announces all eight endings and
   for (const hero of HEROES) {
     app.story = createRunAt(hero.id, 6, 7); app.story.cleared = true; app.render(0);
     const message = chapterCompletionMessage(app.story);
-    assert.match(message, /TURNÊ COMPLETA.*FINAL LIBERADO NA GALERIA/);
+    assert.match(message, /TURNÊ COMPLETA.*FINAL LIBERADO EM FINAIS E CENAS/);
     assert.ok(descendants(document.body).some(n => n.textContent === message));
     assert.ok(pwrap(message, 1800, 3).length <= 2, 'canvas can show the whole completion message');
   }
@@ -95,7 +95,7 @@ test('SN-05: the native touch/accessibility menu announces all eight endings and
   assert.ok(descendants(document.body).some(n => n.textContent === message));
   app.story.cleared = false; app.render(0);
   assert.equal(chapterCompletionMessage(app.story), '');
-  assert.ok(descendants(document.body).some(n => n.textContent?.includes('Próximo confronto: CAPETA ZANATA')));
+  assert.ok(descendants(document.body).some(n => n.textContent?.includes('Próximo confronto: CAPETA ZANETA')));
 });
 
 for (const mode of ['versus', 'vs2']) test(`SN-06: a held button on a same-index replacement cannot confirm or resume (${mode})`, t => {

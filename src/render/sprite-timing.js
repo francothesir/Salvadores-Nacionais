@@ -90,7 +90,8 @@ function sixFrameProgress(f, animation) {
       const shots = [...m.spawn].sort((a, b) => a.at - b.at);
       if (f.sf < shots[0].at) return Math.min(1.999, f.sf / Math.max(1, shots[0].at) * 2) / 6;
       const lastRelease = shots.at(-1).at;
-      if (f.sf > lastRelease + 3) return Math.min(.999, 4 / 6 + (f.sf - lastRelease - 4) / Math.max(1, m.total - lastRelease - 5) / 3);
+      const afterFrame = Math.min(4, Math.max(...releases) + 1);
+      if (f.sf > lastRelease + 3) return Math.min(.999, (afterFrame + (f.sf - lastRelease - 4) / Math.max(1, m.total - lastRelease - 5) * (6 - afterFrame)) / 6);
       const index = shots.findLastIndex(s => s.at <= f.sf);
       return releases[index % releases.length] / 6;
     }

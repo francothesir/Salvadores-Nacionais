@@ -34,7 +34,7 @@ const moves = {
 
 export default {
   id: 'zanata',
-  name: 'CAPETA ZANATA',
+  name: 'CAPETA ZANETA',
   style: 'Chefe — longa distância',
   mechName: 'FÚRIA',
   mechDesc: 'Com pouca vida, o chicote fica mais rápido.',
@@ -42,7 +42,7 @@ export default {
   look: { hair: 'long', weapon: 'whip' },
   walkF: 5.2, walkB: 4.4, jumpScale: 0.95, hpScale: 1.1,
   boss: true,
-  place: 'BELÉM — PA',
+  place: 'BELÉM — VER-O-PESO',
   moves,
   spriteAlias: {},
   spriteProfile: 'six-frame', spriteScale: 0.697, spriteRecovery: true,

@@ -18,7 +18,7 @@ const W = 1920, H = 1080;
 const blink = (a, on = 40, period = 60) => a.frame % period < on;
 const touch = () => typeof document !== 'undefined' && document.documentElement.classList.contains('touch');
 /** Para onde cada retrato olha por natureza (-1 = esquerda); o grande da História vira para o centro. */
-const NATURAL = { franco: -1, belga: 1, majis: -1, dney: -1, ryuchi: 1, trunks: 1, mdep: -1, chapuh: -1 };
+const NATURAL = { franco: -1, belga: 1, majis: -1, dney: -1, ryuchi: 1, trunks: 1, mdep: -1, chapuh: -1, cica: 1 };
 /** Espelhar o retrato para ele olhar para `face` (1 = direita)? Chefes olham para a direita por natureza. */
 export const faceFlip = (id, face = 1) => (NATURAL[id] ?? 1) !== face;
 const MODE_LABEL = { versus: 'VERSUS CPU', training: 'TREINO', tutorial: 'APRENDER A LUTAR', story: 'MODO HISTÓRIA', vs2: '2 JOGADORES' };
@@ -100,7 +100,7 @@ function title(c, a, menu, keys) {
   if (blink(a)) ptext(c, touch() ? 'TOQUE PARA COMEÇAR' : 'APERTE START', W / 2, 935, 6, 'blue');
   ptext(c, 'BELÉM • PARÁ', W / 2, 995, 5, 'yellow');
   c.fillStyle = R.yellow; c.fillRect(W / 2 - 300, 993, 110, 5); c.fillRect(W / 2 + 190, 993, 110, 5);
-  ptext(c, '©SALVADORES NACIONAIS PROJETO', W / 2, 1045, 4, 'blue');
+  ptext(c, '© PROJETO SALVADORES NACIONAIS', W / 2, 1045, 4, 'blue');
   void keys;
 }
 
@@ -130,7 +130,7 @@ function selectionPreview(c, ch, right, label, { lockedChapter = 0, pending = fa
   else if (ch) pixelPortrait(c, ch.id, x + 8, 138, 264, 284, faceFlip(ch.id, right ? -1 : 1));
   else ptext(c, '?', x + 140, 280, 14, 'gold');
   ptext(c, label, textX, 170, 3, right ? 'cyan' : 'red', align);
-  ptext(c, lockedChapter ? 'BLOQUEADO' : pending ? 'RIVAL' : ch?.name.split(',')[0] || 'ALEATÓRIO', textX, 225, 5, 'cream', align, 470);
+  ptext(c, lockedChapter ? 'BLOQUEADO' : pending ? 'RIVAL' : (ch?.shortName || ch?.name.split(',')[0]) || 'ALEATÓRIO', textX, 225, 5, 'cream', align, 470);
   const style = lockedChapter ? `CONCLUA O CAPÍTULO ${lockedChapter}` : pending ? 'ESCOLHA NA PRÓXIMA ETAPA' : ch?.style.toUpperCase() || 'QUALQUER RIVAL';
   pwrap(style, 430, 3).slice(0, 2).forEach((line, i) => ptext(c, line, textX, 285 + i * 32, 3, 'silver', align));
   ptext(c, lockedChapter ? 'NO MODO HISTÓRIA' : detail || ch?.mechName || 'ESCOLHA SURPRESA', textX, 372, 3, 'gold', align, 430);
@@ -207,7 +207,7 @@ function selectStory(c, a, keys) {
   ptext(c, 'BRASIL', bx + 30, by + 40, 4, 'white', 'left');
   const ch = HEROES[a.hero];
   ptext(c, '1P', 60, 452, 7, 'cyan', 'left');
-  ptext(c, ch.name.split(',')[0], 60, 525, 9, 'gold', 'left', 470);
+  ptext(c, ch.shortName || ch.name.split(',')[0], 60, 525, 9, 'gold', 'left', 470);
   c.save(); c.beginPath(); c.rect(0, 570, 540, 510); c.clip();
   if (!pixelPortrait(c, ch.id, 20, 575, 480, 640, NATURAL[ch.id] === -1)) pixelIcon(c, ch.id, 40, 600, 440, 440);
   c.restore();
@@ -215,7 +215,7 @@ function selectStory(c, a, keys) {
   HEROES.forEach((h, i) => {
     const r = cards[i], sel = i === a.hero;
     fighterCard(c, h, r.x, r.y, r.w, r.h, { cursor: sel ? R.red : null, plate: false });
-    ptext(c, h.name.split(',')[0], r.x + r.w / 2, r.y + r.h + 24, 4, sel ? 'gold' : 'creamOut', 'center', r.w);
+    ptext(c, h.shortName || h.name.split(',')[0], r.x + r.w / 2, r.y + r.h + 24, 4, sel ? 'gold' : 'creamOut', 'center', r.w);
   });
   // a turnê: missão do capítulo 1 ao lado da grade
   pixelBox(c, 1400, 505, 500, 400, 'rgba(0,4,40,.85)', '#5878ff', 6);
@@ -274,7 +274,7 @@ function storyMap(c, a, keys) {
   // herói da turnê
   const hero = HEROES[a.hero];
   ptext(c, '1P', 40, 130, 6, 'cyan', 'left');
-  ptext(c, hero.name.split(',')[0], 40, 190, 7, 'gold', 'left', 360);
+  ptext(c, hero.shortName || hero.name.split(',')[0], 40, 190, 7, 'gold', 'left', 360);
   c.save(); c.beginPath(); c.rect(0, 225, 410, 445); c.clip();
   if (!pixelPortrait(c, hero.id, 30, 235, 330, 440, NATURAL[hero.id] === -1)) pixelIcon(c, hero.id, 40, 240, 320, 320);
   c.restore();

@@ -58,7 +58,7 @@ const moves = {
   SA1: mv({ name: 'Rachadinha', btn: 'X', startup: 10, active: 1, recovery: 34, anim: ['castWind', 'cast'], cost: { super: 1000 }, inv: [{ from: 1, to: 10, type: 'all' }],
     spawn: [0, 1, 2, 3, 4].map((i) => ({ at: 10 + i * 4, ...cash({ y: 180 + (i % 3) * 90, vx: 15 + i, launch: i === 4 ? [8, 20] : null }) })), range: 1300, tags: ['super'] }),
   // Prisão Domiciliar Pra Você: prende o herói com uma tornozeleira e dá choque.
-  SA3: mv({ name: 'Prisão Domiciliar Pra Você', btn: 'X', startup: 12, active: 40, recovery: 44, anim: ['throwReach', 'throwHold'], cost: { super: 3000 }, inv: [{ from: 1, to: 14, type: 'all' }],
+  SA3: mv({ name: 'Prisão Domiciliar pra Você', btn: 'X', startup: 12, active: 40, recovery: 44, anim: ['throwReach', 'throwHold'], cost: { super: 3000 }, inv: [{ from: 1, to: 14, type: 'all' }],
     hits: [{ from: 13, to: 16, box: bx(30, 0, 360, 480), dmg: 600, hitstun: 70, effects: [{ t: 'trap', frames: 70 }] },
       { from: 30, to: 32, box: bx(0, 0, 420, 480), dmg: 500, hitstun: 40 },
       { from: 48, to: 51, box: bx(0, 0, 440, 480), dmg: 1700, launch: [12, 26], kd: 'hard' }],
@@ -71,7 +71,7 @@ export default {
   name: 'PAI DO FUJÃO',
   style: 'Chefe — pesado, comanda de casa',
   mechName: 'FORO PRIVILEGIADO',
-  mechDesc: 'Os 3 primeiros golpes de cada combo não fazem dano, até o foro ser cassado. Empurre-o para fora da área da tornozeleira: ela dá choque.',
+  mechDesc: 'Os 3 primeiros golpes de cada combo não causam dano, até o foro ser cassado. Empurre-o para fora da área da tornozeleira: ela dá choque.',
   colors: { skin: '#e2b08a', top: '#3a2f2a', top2: '#f4f0ea', bottom: '#2a2420', accent: '#d8b25a', hair: '#d8d0c8', shoe: '#1c1418' },
   look: { hair: 'curly', weapon: 'bengala', sleeves: 'long' },
   walkF: 4.6, walkB: 4.0, jumpScale: 0.85, hpScale: 1.25,
@@ -139,7 +139,7 @@ export default {
       const r = f.res;
       if (r.foro <= 0) return { label: 'FORO', pips: 0, value: 0, ready: false, text: `CASSADO ${Math.ceil(r.foroT / 60)}s`, color: '#ff5a4a' };
       if (r.fury) return { label: 'FORO', pips: PAI.foroCharges, value: r.foro, ready: true, readyText: 'FURIOSO', color: '#ff5a4a' };
-      return { label: 'FORO', pips: PAI.foroCharges, value: r.foro, ready: r.callT <= 0, readyText: 'LINHA LIVRE', text: `TELEFONE ${Math.ceil(r.callT / 60)}s`, color: '#d8b25a' };
+      return { label: 'FORO', pips: PAI.foroCharges, value: r.foro, ready: r.callT <= 0, readyText: 'LINHA LIVRE', text: r.callT > 0 ? `TELEFONE ${Math.ceil(r.callT / 60)}s` : '', color: '#d8b25a' };
     },
     aiPlan(st, f, o, dist, rnd) {
       if (f.res.callT <= 0 && dist > 380 && rnd() < 0.25) return { key: '5S' };

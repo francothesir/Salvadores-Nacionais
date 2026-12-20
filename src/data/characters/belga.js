@@ -43,7 +43,7 @@ const moves = {
 
 export default {
   id: 'belga',
-  name: 'BELGA',
+  name: 'OBELGA',
   style: 'Boxeador de curta distância',
   mechName: 'BPM',
   mechDesc: 'Leve três vezes faz Jab, Corpo e Gancho Final. Pare no segundo se o rival defender. Acertos sobem o BPM e encurtam a recuperação dos golpes normais no chão.',

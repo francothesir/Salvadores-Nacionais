@@ -100,7 +100,7 @@ export const tourComplete = (run) => run.cleared && currentChapter(run).n === CH
 /** One completion message for the canvas, touch menu and accessible summary. */
 export function chapterCompletionMessage(run) {
   if (!run.cleared) return '';
-  if (tourComplete(run)) return 'TURNÊ COMPLETA! A FOME ACABOU NO MUNDO. FINAL LIBERADO NA GALERIA. JOGUE COM OUTRO SALVADOR PARA VER O FINAL DELE.';
+  if (tourComplete(run)) return 'TURNÊ COMPLETA! A FOME ACABOU NO MUNDO. FINAL LIBERADO EM FINAIS E CENAS. JOGUE COM OUTRO SALVADOR PARA VER CADA FINAL.';
   const next = nextChapter(run);
   return next ? `CAPÍTULO VENCIDO! PRÓXIMA PARADA: ${next.place}, CONTRA ${next.bossName}.`
     : 'CAPÍTULO VENCIDO! O PRÓXIMO CHEGA NUMA PRÓXIMA VERSÃO.';

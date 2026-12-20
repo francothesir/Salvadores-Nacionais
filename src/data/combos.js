@@ -7,15 +7,15 @@ export const COMBOS = {
   cica: [
     { name: 'Passagem de Som', steps: ['5L','5M','5H'], tip: 'Dois toques de microfone, depois o buquê.' },
     { name: 'Apaga o Fogo', steps: ['5M','5S'], tip: 'Cancele a Microfonada no Extintor.' },
-    { name: 'Voz no Alto', steps: ['2H','sj','jL','jM','jH'], tip: 'Segure para cima depois do gancho.' },
+    { name: 'Voz no Alto', steps: ['2H','sj','jL','jM','jH'], tip: 'Segure para cima depois do Gancho.' },
     { name: 'Extintor Aéreo', steps: ['4S','sj','jL','jM','jH'], tip: 'Trás + Especial. Segure ↑ ao acertar e emende os três golpes no ar.' },
-    { name: 'Muito quente pra você?', steps: ['5M','5H','SA3'], tip: 'Com três barras, use Super após as rosas.' },
+    { name: 'Muito Quente pra Você?', steps: ['5M','5H','SA3'], tip: 'Com três barras, use Super após as rosas.' },
   ],
   franco: [
-    { name: 'Básico do Sir', steps: ['2L', '5M', '5H', '6S'], tip: 'Leve agachado, Médio, Flash e Giro do Guetto.' },
+    { name: 'Básico do Sir', steps: ['2L', '5M', '5H', '6S'], tip: 'Leve agachado, Médio, Flash e Giro do Gueto.' },
     { name: 'Pressão Nacional', steps: ['2L', '5M', '2S'], tip: 'Na Pressão Nacional, aperte Especial várias vezes para mais acertos.' },
     { name: 'Exposição Aérea', steps: ['2H', 'sj', 'jL', 'jM', 'jH'], tip: 'O Gancho lança; segure ↑ para o pulo alto.' },
-    { name: 'Obra-Prima', steps: ['5M', '5H', 'SA3'], tip: 'Com 3 barras, o Flash cancela no super.' },
+    { name: 'Obra-Prima', steps: ['5M', '5H', 'SA3'], tip: 'Com 3 barras, o Flash cancela no Super.' },
   ],
   belga: [
     { name: 'Um-Dois-Três', steps: ['5L', '5LL', '5M', '6S'], tip: 'Jab, Leve de novo para o Corpo, Médio e Direto de Esquerda.' },
@@ -49,7 +49,7 @@ export const COMBOS = {
     { name: 'Rajada de AK-47', steps: ['5M', '5H', 'SA3'], tip: 'Com 3 barras, puxa a AK.' },
   ],
   chapuh: [
-    { name: 'Pixo Completo', steps: ['5L', '5M', '5S'], tip: 'O Jato de Spray emenda no Spray; aperte Especial várias vezes.' },
+    { name: 'Pixo Completo', steps: ['5L', '5M', '5S'], tip: 'O Jato de Spray emenda no Rajadão de Pichação; aperte Especial várias vezes.' },
     { name: 'Pinscher', steps: ['2M', '5H', '6S'], tip: 'O cachorro termina o combo.' },
     { name: 'Grafite no Ar', steps: ['2H', 'sj', 'jL', 'jM', 'jH'], tip: 'Combo aéreo depois do Gancho.' },
     { name: 'Ataque do Pinscher', steps: ['5M', '5H', 'SA3'], tip: 'Com 3 barras, o pinscher vem correndo.' },

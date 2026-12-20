@@ -123,7 +123,7 @@ export default {
       const r = f.res;
       if (r.board > 0) return { label: 'EMBARQUE', pips: 3, value: Math.floor((3 * r.board) / FUGA.boardFrames), ready: false, text: 'EMBARCANDO', color: '#9ff5e8' };
       if (r.cornered) return { label: 'FUGA', pips: 0, value: 0, ready: true, readyText: 'ENCURRALADO', color: '#ff5a4a' };
-      return { label: 'FUGA', pips: 0, value: 0, ready: r.escapeCD <= 0, readyText: 'PRONTA', text: `VOLTA EM ${Math.ceil(r.escapeCD / 60)}s`, color: '#ffcf2a' };
+      return { label: 'FUGA', pips: 0, value: 0, ready: r.escapeCD <= 0, readyText: 'PRONTA', text: r.escapeCD > 0 ? `VOLTA EM ${Math.ceil(r.escapeCD / 60)}s` : '', color: '#ffcf2a' };
     },
     aiPlan(st, f, o, dist, rnd) {
       // tropeçou na mala: atropela com o carrinho

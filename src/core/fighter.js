@@ -119,10 +119,12 @@ export function startMove(st, f, key, opts = {}) {
   let m = f.ch.moves[key];
   if (!m) return false;
   if (mech.canStart && !mech.canStart(st, f, key)) return false;
-  if (opts.turbo && m.turbo) m = m.turbo;
+  const isTurbo = !!(opts.turbo && m.turbo);
+  if (isTurbo) m = m.turbo;
   if (mech.modifyMove) m = mech.modifyMove(f, m, key) || m;
+  const extraGinga = isTurbo ? SYS.GINGA.turbo : 0;
   if (m.cost.super && f.super < m.cost.super) return false;
-  if (m.cost.ginga && !spendGinga(st, f, m.cost.ginga)) return false;
+  if ((m.cost.ginga || extraGinga) && !spendGinga(st, f, (m.cost.ginga || 0) + extraGinga)) return false;
   if (m.cost.super) f.super -= m.cost.super;
   const o = st.f[1 - f.side];
   if (f.y <= 0 && !m.air) {
@@ -204,12 +206,14 @@ export function tryActions(st, f, o, ctx) {
     const ds = b.dirAt.S || b;
     let key = air ? 'jS' : ds.down ? '2S' : ds.fwd ? '6S' : ds.back ? '4S' : '5S';
     if (!moves[key] && !air) key = '5S';
-    const m = moves[mech.remap?.(f, key) || key];
-    const extra = canc && cur.type !== 'super' && mech.extraCancel?.(st, f, cur, key);
-    if (m && (!canc || extra || (allow('special') && cur.type === 'normal')) && (!air || !f.airUsed)) {
+    const resolvedKey = mech.remap?.(f, key) || key;
+    const m = moves[resolvedKey];
+    const baseAllowed = m && (!air || !f.airUsed) && (!mech.canStart || mech.canStart(st, f, resolvedKey));
+    const normalCancel = !canc || (allow('special') && cur.type === 'normal');
+    const extra = baseAllowed && !normalCancel && canc && cur.type !== 'super' && mech.extraCancel?.(st, f, cur, key);
+    if (baseAllowed && (normalCancel || extra)) {
       const wantTurbo = b.cur.G && m.turbo && !f.burnout && f.ginga >= G.turbo;
       take(b, 'S');
-      if (wantTurbo) spendGinga(st, f, G.turbo);
       if (startMove(st, f, key, { turbo: wantTurbo })) return true;
     }
   }
@@ -552,9 +556,8 @@ export function updateFighter(st, f, o) {
     case 'blockstun':
       if (f.y <= 0) f.vx = 0;
       // Empurrão na defesa: Leve + Médio afasta o atacante (1 gomo de Ginga)
-      if (!f.pushblocked && !f.burnout && f.stun > 2 && take(b, 'T')) {
+      if (!f.pushblocked && !f.burnout && f.ginga >= SYS.PUSHBLOCK.cost && f.stun > 2 && take(b, 'T') && spendGinga(st, f, SYS.PUSHBLOCK.cost)) {
         f.pushblocked = true;
-        spendGinga(st, f, SYS.PUSHBLOCK.cost);
         o.pushV = (Math.sign(o.x - f.x) || f.face) * SYS.PUSHBLOCK.push;
         emit(st, { t: 'pushblock', side: f.side, x: (f.x + o.x) / 2, y: f.y + 280 });
       }

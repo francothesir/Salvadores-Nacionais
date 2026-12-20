@@ -1,6 +1,6 @@
 # Salvadores Nacionais
 
-Jogo de luta 2D para navegador, com 8 heróis e uma campanha de 7 chefes, da Capeta Zanata ao Djabo.
+Jogo de luta 2D para navegador, com 9 heróis e uma campanha de 7 chefes, da Capeta Zaneta ao Djabo.
 
 **Jogue online:** https://ryusarto.github.io/Salvadores-Nacionais/
 
@@ -74,8 +74,8 @@ npm run check:campaign # 56 partidas: todos os heróis contra todos os chefes
 
 ## História e aprendizado
 
-A campanha começa **diretamente contra a Capeta Zanata**, sem enfrentar aliados.
-Cada Salvador percorre os sete capítulos: Zanata → Chupetinha → Pavanassi →
+A campanha começa **diretamente contra a Capeta Zaneta**, sem enfrentar aliados.
+Cada Salvador percorre os sete capítulos: Zaneta → Chupetinha → Pavanassi →
 Fujão → Pai do Fujão → Laranjão → Djabo. Os outros Salvadores ajudam nos
 shows, nas cozinhas e na mobilização da população. Os duelos entre heróis
 continuam disponíveis no Versus.

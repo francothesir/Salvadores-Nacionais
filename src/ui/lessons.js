@@ -1,7 +1,7 @@
 export const LESSONS = [
-  { title: '1/4 · MOVIMENTO', text: 'Use o direcional para se aproximar do Belga sem pular.', goal: 'Mova-se pelo menos 120 pontos.' },
-  { title: '2/4 · DEFESA', text: 'Segure {G} para defender o golpe do Belga.', goal: 'Defenda um golpe.' },
-  { title: '3/4 · COMBO BÁSICO', text: 'Perto do Belga, use ↓ + {L} → {M} → {H} → → + {S} para fazer quatro acertos.', goal: 'Acerte um combo de pelo menos 4 golpes.' },
+  { title: '1/4 · MOVIMENTO', text: 'Use o direcional para se aproximar do Obelga sem pular.', goal: 'Mova-se pelo menos 120 pontos.' },
+  { title: '2/4 · DEFESA', text: 'Segure {G} para defender o golpe do Obelga.', goal: 'Defenda um golpe.' },
+  { title: '3/4 · COMBO BÁSICO', text: 'Perto do Obelga, use ↓ + {L} → {M} → {H} → → + {S} para fazer quatro acertos.', goal: 'Acerte um combo de pelo menos 4 golpes.' },
   { title: '4/4 · COMBO AÉREO', text: 'Use ↓ + {H}. No acerto, segure ↑ e aperte {L} no ar.', goal: 'Acerte um golpe aéreo depois de lançar o parceiro.' },
 ];
 export function createLesson(x) { return { index: 0, startX: x, complete: false, lifted: false, passed: [], skipped: [] }; }

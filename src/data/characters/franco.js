@@ -7,6 +7,11 @@ import { mv, bx, baseNormals } from '../movekit.js';
  * marca uma nota. Com 2 notas, o próximo especial diferente sai como FINAL:
  * versão turbinada de graça e com dano extra.
  */
+// Measured in ticks of travel at normal speed. The repeated contact poses at
+// the ends of several sheets need short exposures, the passing legs longer.
+// Each list is a full two-step cycle and wraps directly to the opposite foot.
+const francoWalk = [0,1,1,1,2,2,2,3,3,4,4,5,5,5,6,7,8,8,8,9,9,9,9,10,10,10,10,11];
+
 const NOTE_WINDOW = 300;
 const FINALE_DMG = 1.25;
 
@@ -71,7 +76,8 @@ export default {
   spritePushSteps: true,
   spriteWarmupByPack: { franco: { names: ['parado','andar','andar-tras'] },
     'franco-esquerda': { names: ['parado','andar','andar-tras'] } },
-  spriteCycleFrames: { andar: 30, 'andar-tras': 34, correr: 24 },
+  spriteWalkDrawings: francoWalk,
+  spriteCycleFrames: { andar: francoWalk.length, 'andar-tras': 34, correr: 24 },
   spriteStatePhases: true,
   spriteRecovery: true,
   spritePhasedMoves: Object.keys(moves),

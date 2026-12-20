@@ -43,3 +43,21 @@ test('locomotion samples reject an impossible path and leave nonlocomotion timin
  assert.throws(()=>locomotionPlan(ALL.franco,'andar',{frames:80,origin:2480}),/stage/);
  assert.throws(()=>locomotionPlan(ALL.franco,'andar',{frames:36,speedScale:NaN}),/Invalid/);
 });
+
+test('Franco’s browser sample covers a complete cycle in each direction without reading past its plan', () => {
+  const ch = ALL.franco;
+  assert.equal(ch.spriteCycleFrames.andar, ch.spriteWalkDrawings.length);
+  for (const face of [1, -1]) {
+    for (const [action, frames] of Object.entries(ch.spriteCycleFrames)) {
+      const plan = locomotionPlan(ch, action, { frames, face });
+      const f = { ch, face, state: action === 'correr' ? 'run' : 'walk' };
+      const indices = plan.map(row => {
+        Object.assign(f, row);
+        return Math.floor(spriteProgress(f, animFor(f, row.sf)) * 12);
+      });
+      assert.equal(indices.length, frames);
+      if (action === 'andar') assert.deepEqual(indices, ch.spriteWalkDrawings);
+      assert.deepEqual([...new Set(indices)], Array.from({ length: 12 }, (_, i) => i));
+    }
+  }
+});

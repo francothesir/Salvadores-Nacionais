@@ -36,9 +36,10 @@ try{
   },{face,action});
   await p.waitForFunction(({pack,action})=>{window.__app.render();return window.__spriteLoadStatus(pack)[action]==='decoded';},{pack,action});
   const stride=locomotionPlan(franco,action,{frames:franco.spriteCycleFrames[action],face});
-  const sample=await p.evaluate(({action,stride,cycle})=>{
+  const walk = action === 'andar' ? franco.spriteWalkDrawings : null;
+  const sample=await p.evaluate(({action,stride,walk})=>{
    const a=window.__app,f=a.st.f[0],baseState=f.state,seen=new Set(),size=new Set();let draws=0,layerDraws=0;
-   const duration=f.move?.total||({parado:80,andar:36,'andar-tras':36,correr:24,agachar:13,pulo:60,recuo:22,'escape-agarrao':21,'recuperacao-rolamento':25,'defesa-em-pe':13,'defesa-agachado':13,'defesa-no-ar':13,'dano-alto':25,'dano-baixo':25,'dano-no-ar':49,caido:19,levantar:15,tonto:63,vitoria:37}[action]);
+   const duration=stride?.length||f.move?.total||({parado:80,agachar:13,pulo:60,recuo:22,'escape-agarrao':21,'recuperacao-rolamento':25,'defesa-em-pe':13,'defesa-agachado':13,'defesa-no-ar':13,'dano-alto':25,'dano-baixo':25,'dano-no-ar':49,caido:19,levantar:15,tonto:63,vitoria:37}[action]);
    f.spriteSource={x:f.x};
    for(let sf=0;sf<duration;sf++){
     f.sf=sf;f.state=baseState;f.stun=Math.max(0,24-sf);
@@ -48,12 +49,20 @@ try{
     window.__francoDraws=[];window.__francoCompositedLayers.clear();a.render();
     for(const d of window.__francoDraws){
      if(d.layer&&!window.__francoCompositedLayers.has(d.layer))throw Error(action+' body layer never reached the game canvas');
-     if(d.sourceWidth===9216){if(stride&&d.index!==Math.floor((stride[sf].distanceClock%cycle)/cycle*12))throw Error(action+' distance-based drawing mismatch at SF'+sf);seen.add(d.index);draws++;if(d.layer)layerDraws++;}size.add(d.width+','+d.height);
+     if(d.sourceWidth===9216){
+      if(stride){
+       const time=stride[sf].distanceClock;
+       const expected=walk ? walk[Math.floor(time+1e-7)%walk.length] : Math.floor((time%stride.length)/stride.length*12);
+       if(d.index!==expected)throw Error(action+' SF '+sf+' expected '+expected+', got '+d.index);
+      }
+      seen.add(d.index);draws++;if(d.layer)layerDraws++;
+     }
+     size.add(d.width+','+d.height);
     }
    }
    delete f.spriteSource;
    return{indices:[...seen].sort((a,b)=>a-b),sizes:[...size],draws,layerDraws,...(stride?{travel:stride.at(-1).x-stride[0].x,distanceClocks:stride.map(s=>s.distanceClock)}:{})};
-  },{action,stride,cycle:franco.spriteCycleFrames[action]});
+  },{action,stride,walk});
   const expected = action === 'recuo' ? [0,1,2,6,7,8,9,10,11] : Array.from({length:12},(_,i)=>i);
   assert.deepEqual(sample.indices,expected,pack+'/'+action+' uses every approved drawing');assert.equal(sample.sizes.length,1,action+' fixed size');assert.ok(sample.draws>0);
   if(action==='golpe-blindado')assert.ok(sample.layerDraws>0,pack+' armored drawings were observed and composited');
@@ -66,5 +75,8 @@ try{
  const mobile=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2}),m=await open(mobile);await enter(m,0);
  assert.equal(await m.evaluate(()=>window.__app.st.f[1].alt),true);await m.waitForTimeout(10000);await m.screenshot({path:out+'/espelho-mobile.png'});
  const frame=await m.evaluate(()=>{window.__rotationMatch=__app.st;return __app.st.frame;});await m.setViewportSize({width:390,height:844});await m.waitForFunction(frame=>window.__app.mobilePortrait&&!__app.systemPaused&&!__app.paused&&__app.st.frame>frame,frame);assert.equal(await m.evaluate(()=>__app.st===window.__rotationMatch),true);assert.ok(await m.locator('#arcade-deck').isVisible());await m.screenshot({path:out+'/espelho-mobile-portrait.png'});await mobile.close();
- assert.deepEqual(errors,[]);await writeFile(out+'/resultado.json',JSON.stringify({passed:true,sequences:scenes.length,drawings:scenes.reduce((s,c)=>s+c.indices.length,0),scenes,errors},null,2));console.log('PASS: 88 sequences, 1056 actual body drawings, fixed render size, both facings, live combat and mobile mirror costume.');
+ assert.deepEqual(errors,[]);
+ const report = {passed:true,sequences:scenes.length,drawings:scenes.reduce((s,c)=>s+c.indices.length,0),scenes,errors};
+ await writeFile(out+'/resultado.json',JSON.stringify(report,null,2));
+ console.log(`PASS: ${report.sequences} sequences, ${report.drawings} actual body drawings, fixed render size, both facings, live combat and mobile mirror costume.`);
 }finally{await browser.close();server?.kill('SIGTERM');}

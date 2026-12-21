@@ -32,7 +32,7 @@ const touch = createTouch(devices);
 if (q.has('touch')) touch.show();
 const app = createApp(canvas, devices, { boxes: q.has('boxes'), autoplay: q.has('auto'),
   requireSprites: q.get('sprites') !== 'off' && Object.keys(window.__SPRITES || {}).length > 0,
-  requireStageArt: Object.keys(window.__STAGEPOSTERS || {}).length > 0 });
+  requireStageArt: q.get('stage') !== 'off' && Object.keys(window.__STAGEPOSTERS || {}).length > 0 });
 
 let fitKey = '';
 function fit() {

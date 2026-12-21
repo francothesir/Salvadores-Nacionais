@@ -1,9 +1,5 @@
 import { SYS } from '../data/system.js';
 
-// Measured in ticks of travel at normal speed. The repeated contact poses at
-// the ends of several sheets need short exposures, the passing legs longer.
-// Each list is a full two-step cycle and wraps directly to the opposite foot.
-const francoWalk = [0,1,1,1,2,2,2,3,3,4,4,5,5,5,6,7,8,8,8,9,9,9,9,10,10,10,10,11];
 const periods = {
   cica: { andar: 30, 'andar-tras': 30 },
   mdep: { andar: 30, 'andar-tras': 40, correr: 16 },
@@ -35,8 +31,9 @@ export function strideProgress(f, a) {
     if (id === 'ryuchi' || (id === 'dney' && !f.ch.spriteArtTimelines)) return Math.min(.999, f.sf / (SYS.BACKDASH.frames + settle[id]));
   }
   if (!a.loop || !Number.isFinite(a.clock)) return null;
-  if (id === 'franco' && a.name === 'andar') {
-    return cell(francoWalk[Math.floor(a.clock + 1e-7) % francoWalk.length], 12);
+  const walk = f.ch?.spriteWalkDrawings;
+  if (walk && a.name === 'andar') {
+    return cell(walk[Math.floor(a.clock + 1e-7) % walk.length], 12);
   }
   const period = periods[id]?.[a.name];
   return period ? ((a.clock + 1e-7) % period) / period : null;

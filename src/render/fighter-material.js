@@ -4,7 +4,7 @@
 // applyFighterMaterial é a reserva para navegadores sem OffscreenCanvas/WebGL em worker.
 const strengths={cica:.25,zanata:.25,'zanata-esquerda':.25,franco:.65,dney:.65,mdep:.55,chapuh:.25,majis:.25,ryuchi:.25,'ryuchi-esquerda':.25,trunks:.25,belga:.25};
 export const MATERIAL_VS='attribute vec2 position;varying vec2 uv;void main(){uv=(position+1.0)*.5;gl_Position=vec4(position.x,-position.y,0.,1.);}';
-export const MATERIAL_FS=`precision mediump float;uniform sampler2D atlas;uniform vec2 pixel;uniform float strength;varying vec2 uv;
+export const MATERIAL_FS=`precision highp float;uniform sampler2D atlas;uniform vec2 pixel;uniform float strength;varying vec2 uv;
  void main(){vec4 p=texture2D(atlas,uv);float edge=max(max(texture2D(atlas,uv+vec2(pixel.x,0.)).a,texture2D(atlas,uv-vec2(pixel.x,0.)).a),max(texture2D(atlas,uv+vec2(0.,pixel.y)).a,texture2D(atlas,uv-vec2(0.,pixel.y)).a));
  float l=dot(p.rgb,vec3(.2126,.7152,.0722));vec3 col=mix(vec3(l),p.rgb,1.035);float tonal=floor(l*9.+.5)/9.;col+=vec3((tonal-l)*strength*.20);
  col*=mix(vec3(.985,.98,1.025),vec3(1.02,1.,.975),smoothstep(.18,.80,l));
@@ -34,9 +34,10 @@ export function applyFighterMaterial(image,id){
   const{canvas,gl,program}=renderer,w=image.naturalWidth||image.width,h=image.naturalHeight||image.height;
   if(w>gl.getParameter(gl.MAX_TEXTURE_SIZE)||h>gl.getParameter(gl.MAX_TEXTURE_SIZE))return image;
   canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);gl.useProgram(program);
+  if(gl.drawingBufferWidth!==w||gl.drawingBufferHeight!==h)return image;
   const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);gl.uniform2f(gl.getUniformLocation(program,'pixel'),1/w,1/h);gl.uniform1f(gl.getUniformLocation(program,'strength'),strengths[id]);gl.drawArrays(gl.TRIANGLES,0,6);
-  const output=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});output.getContext('2d').drawImage(canvas,0,0);gl.deleteTexture(texture);processed++;
+  const output=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});output.getContext('2d').drawImage(canvas,0,0);gl.deleteTexture(texture);if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)return image;processed++;
   return output;
  }catch{failed=true;return image;}
 }

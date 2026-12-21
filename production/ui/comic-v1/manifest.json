@@ -321,16 +321,16 @@
       "width": 768,
       "height": 1024,
       "alpha": true,
-      "sha256": "bfe327cf40eff08d5b76ca5a039891780e8045289ad9f7f3581ecd4aa7acceea",
-      "bytes": 632380
+      "sha256": "1c0850dd9b882e70c7aeab633eff54e45cb2d5c2b69c9043075eed858b2c21ce",
+      "bytes": 632132
     },
     "icon-cica": {
       "path": "icons/cica.webp",
       "width": 256,
       "height": 256,
       "alpha": true,
-      "sha256": "39bf70c8f57ce2651f9de9135eb322a3dd8fa5d3167fac44cba46e80a2c32887",
-      "bytes": 65730
+      "sha256": "bba7406c0166ab3c86e38b0e69467446ce1c9ec260bfdd779f68bb221242083e",
+      "bytes": 61324
     }
   }
 }

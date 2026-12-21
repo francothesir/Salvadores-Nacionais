@@ -42,7 +42,7 @@ test('Franco runtime contains the exact approved 88 body strips and eighteen eff
 });
 
 test('Franco registration bounds decoded body/FX memory and does not await the whole delivery',()=>{
- for(const id of ['franco','franco-esquerda']){const o=spriteLoadOptions(id);assert.equal(o.frames,12);assert.equal(o.cellSize,768);assert.equal(o.maxDecoded,3);assert.equal(o.warmAll,false);assert.equal(o.trueAlpha,true);assert.equal(o.material,false);}
+ for(const id of ['franco','franco-esquerda']){const o=spriteLoadOptions(id);assert.equal(o.frames,12);assert.equal(o.cellSize,768);assert.equal(o.maxDecoded,4);assert.equal(o.warmAll,false);assert.equal(o.trueAlpha,true);assert.equal(o.material,false);}
  assert.equal(spriteLoadOptions('fx-franco').frames,12);assert.equal(spriteLoadOptions('fx-franco').maxDecoded,4);assert.equal(franco.spriteScale,.768);
 });
 

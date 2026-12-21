@@ -166,8 +166,13 @@ try{
  const delayed=new Set(await sp.evaluate(()=>Object.values(__STAGEPACKS.belem.assets).filter(a=>a.kind!=='audio').map(a=>new URL(a.url,document.baseURI).href)));
  let release;const held=new Promise(r=>release=r);await sp.route('**/*',async route=>{if(delayed.has(route.request().url()))await held;await route.continue().catch(()=>{});});
  await sp.evaluate(()=>{__app.mode='training';__app.hero=0;__app.foe=__roster.HEROES[1];__app.stageId='belem';__app.enterVs();__app.vsT=-1000000;});
- await sp.waitForFunction(()=>__app.vsReady&&__app.arenaWarm,null,{timeout:120000});
- assert.equal(await sp.evaluate(()=>__app.arenaUseArt),false,'VS warms poster while full arena is delayed');
+ // Hold the scenery beyond the sprite grace period. The old check waited
+ // for an impossible state (VS ready with every Belém request still held).
+ await sp.waitForTimeout(5500);
+ assert.deepEqual(await sp.evaluate(()=>[__app.screen,__app.vsReady,__app.arenaWarm,__stageStatus().ready]),['vs',false,false,false]);
+ release();
+ await sp.waitForFunction(()=>__app.vsReady&&__app.arenaWarm,null,{timeout:30000});
+ assert.equal(await sp.evaluate(()=>__app.arenaUseArt&&__stageStatus().ready),true,'first VS warms the layered stage');
  await sp.evaluate(()=>{
   __app.startFight();__app.st.phase='fight';cancelAnimationFrame(__app.raf);
   __app.fx.big=null;__app.fx.banner=null;__app.fx.shake=0;__app.fx.flash=0;
@@ -180,14 +185,13 @@ try{
   });
   return createHash('sha256').update(Buffer.from(pixels)).digest('hex');
  };
- const posterPixels=await scenePixels();release();
- await sp.waitForFunction(()=>__stageStatus().ready,null,{timeout:120000});
- assert.equal(await sp.evaluate(()=>__app.arenaUseArt),false,'late art does not replace warmed poster during fight');
- const latePixels=await scenePixels();assert.equal(latePixels,posterPixels,'actual scenery pixels remain the warmed poster');
- await sp.evaluate(()=>__app.arenaUseArt=true);const fullPixels=await scenePixels();
- assert.notEqual(fullPixels,posterPixels,'positive control: this crop detects the full arena replacing the poster');
- await sp.evaluate(()=>{__app.enterVs();__app.vsT=-1000000;});await sp.waitForFunction(()=>{__app.render(0);return __app.vsReady&&__app.arenaWarm;},null,{timeout:120000});
- assert.equal(await sp.evaluate(()=>__app.arenaUseArt),true,'next VS warms already loaded arena');
- result.results.push({id:'MOB-03-slow-network',posterDuringFight:true,fullArtNextVS:true,posterPixels,latePixels,fullPixels});await slow.close();
+ const firstPixels=await scenePixels();
+ await sp.evaluate(()=>{__app.enterVs();__app.vsT=-1000000;});
+ await sp.waitForFunction(()=>{__app.render(0);return __app.vsReady&&__app.arenaWarm;},null,{timeout:30000});
+ assert.equal(await sp.evaluate(()=>__app.arenaUseArt),true,'next VS reuses full arena');
+ await sp.evaluate(()=>{__app.startFight();__app.st.phase='fight';__app.fx.big=null;__app.fx.banner=null;__app.fx.shake=0;__app.fx.flash=0;});
+ const repeatPixels=await scenePixels();
+ assert.equal(repeatPixels,firstPixels,'same scene pixels in the first and second match');
+ result.results.push({id:'MOB-03-slow-network',fullArtFirstVS:true,fullArtNextVS:true,firstPixels,repeatPixels});await slow.close();
  assert.deepEqual(result.errors,[]);result.passed=true;save();console.log(`PASS: five mobile fixes, ${layouts.length} layouts, resize/cancel/blur, click/keyboard/touch, all pixel scales and late arena.`);
 }catch(e){result.failure=e.stack;save();throw e;}finally{await browser?.close();server?.kill('SIGTERM');}

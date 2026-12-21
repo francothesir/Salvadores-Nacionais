@@ -52,3 +52,21 @@ test('O parceiro recua com os pés quando a colisão desloca seu corpo em repous
   step(st, {}, {});
   assert.equal(pushedWalkView(b), b);
 });
+
+test('Ciça jumps while the first story boss counters without a lens change', () => {
+  for (const options of [{}, { externalHud: true, viewportWidth: 960 }]) {
+    const st = createMatch({ chars: [ALL.cica, ALL.zanata], seed: 3 });
+    st.phase = 'fight';
+    let view = fightCameraView(st.f, null, 16, options);
+    const zoom = view.zoom;
+    for (let tick = 0; tick < 50; tick++) {
+      step(st, tick === 1 ? { y: 1 } : {}, {});
+      const [hero, boss] = st.f;
+      // Isolate the camera from any pushback or actual hits.
+      const counter = { ...boss, state: hero.y > 0 ? 'attack' : 'idle' };
+      view = fightCameraView([hero, counter], view, 16, options);
+      assert.equal(view.zoom, zoom);
+      assert.ok(cameraPoint(view, hero.x, fighterCameraBounds(hero).top).y >= view.safeTop - .001);
+    }
+  }
+});

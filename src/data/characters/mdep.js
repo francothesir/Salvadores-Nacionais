@@ -59,6 +59,9 @@ export default {
   moves,
   // Cruzado, Upper e Jab Duplo têm tiras exclusivas em fighter-exclusive-art.js.
   spriteAlias: {},
+  spriteWarmupByPack: {
+    mdep: { names: ['parado', 'andar', 'andar-tras', 'correr', 'recuo', 'agachar', 'golpe-2L', 'golpe-2M'] },
+  },
   spritePending: [],
   spriteProfile: 'ten-frame',
   spriteRecovery: true,

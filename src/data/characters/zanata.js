@@ -32,6 +32,11 @@ const moves = {
     inv: [{ from: 1, to: 16, type: 'all' }], tags: ['super', 'big'] }),
 };
 
+// The first boss starts on the right, facing left. Decode her common
+// openers and responses to a jump alongside the stage, within this budget.
+const opening = ['parado', 'andar', 'andar-tras', 'agachar', 'pulo',
+  'golpe-5M', 'golpe-5H', 'golpe-5S', 'golpe-6S', 'golpe-2S', 'golpe-2H', 'golpe-4S'];
+
 export default {
   id: 'zanata',
   name: 'CAPETA ZANETA',
@@ -45,6 +50,7 @@ export default {
   place: 'BELÉM — VER-O-PESO',
   moves,
   spriteAlias: {},
+  spriteWarmupByPack: { 'zanata-esquerda': { names: opening, maxDecoded: opening.length } },
   spriteProfile: 'six-frame', spriteScale: 0.697, spriteRecovery: true,
   spriteFacingPacks: { right: 'zanata', left: 'zanata-esquerda' },
   spriteStatePhases: true, spritePhasedMoves: Object.keys(moves),

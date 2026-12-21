@@ -754,8 +754,15 @@ export function fighterSpriteReadiness(ch,face=1) {
   const direction=face<0?'left':'right';
   const ids=[spriteSetId({ch,face}),HERO_ART_ACTIONS[ch.id]?.parado?.[direction]?.pack].filter(Boolean);
   const summary=spriteReadiness(ids);
+  // For packs with an explicit opening set, let the visible facing finish
+  // decoding before VS releases the match. A failed native request can still
+  // use its preview, and background jobs for other facings never block play.
+  const openingPending = ids.some(id => WARMUPS[id]?.some(name => {
+    const strip = REG[id]?.[name];
+    return strip?.loading && !strip.cv;
+  }));
   const missingLayers = Object.entries(ch.spriteWarmupByPack || {}).flatMap(([id, pack]) =>
     pack.required ? pack.names.filter(name => !REG[id]?.[name]?.cv).map(name => id + '/' + name) : []);
-  return {...summary, missingLayers, ready:!missingLayers.length && summary.packs.some(p=>p.ready),degraded:!summary.packs.some(p=>p.native)&&summary.packs.some(p=>p.preview)};
+  return {...summary, openingPending, missingLayers, ready:!openingPending && !missingLayers.length && summary.packs.some(p=>p.ready),degraded:!summary.packs.some(p=>p.native)&&summary.packs.some(p=>p.preview)};
 }
 export const spriteLoadingDiagnostics=()=>({transport:assetLoadStatus(),packs:Object.fromEntries(Object.keys(REG).map(id=>[id,{...spriteReadiness([id]).packs[0],strips:Object.fromEntries(Object.entries(REG[id]).map(([name,s])=>[name,{url:s.url,posterUrl:s.posterUrl,inactive:s.inactive,generation:s.generation||0,used:s.used,demanded:DEMANDED[s.id]===s,visible:VISIBLE[s.id]===s,priority:s.loadJob?.priority,failurePriority:s.failurePriority,demandRetried:!!s.demandRetried,warmError:s.warmError,prefetched:!!s.prefetched,decoded:!!s.cv,preview:!!s.posterCv,pending:!!(s.loading||s.posterLoading),failed:!!s.failed,posterFailed:!!s.posterFailed,errors:[s.lastError,s.posterError,s.workerError,s.cacheError].filter(Boolean)}]))}]))});

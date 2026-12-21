@@ -54,7 +54,7 @@ export default {
   colors:{skin:'#a35d34',top:'#0faea7',bottom:'#352f32',accent:'#ffe547',hair:'#723921',shoe:'#f4efe4'},
   look:{hair:'long',sleeves:'long'},walkF:6.6,walkB:5.1,jumpScale:1,hpScale:1,moves,
   spritePushSteps:true,spriteProfile:'six-frame',spriteScale:0.826,spriteAlias:{},spritePending:[],
-  spriteWarmupByPack:{cica:{names:['parado','andar','andar-tras','golpe-5L','golpe-5M','golpe-5H','golpe-5S','defesa-em-pe','dano-alto']},'cica-fx':{names:['petalas','fumaca','microfone','beat']}},
+  spriteWarmupByPack:{cica:{names:['parado','andar','andar-tras','pulo','golpe-5L','golpe-5M','golpe-5H','golpe-5S','defesa-em-pe','dano-alto']},'cica-fx':{names:['petalas','fumaca','microfone','beat']}},
   spriteStateVariants:{techrollBack:'recuperacao-rolamento-tras'},
   spriteRecovery:true,spriteStatePhases:true,spriteHurtByPosture:true,spriteLocalCycles:true,
   spritePhasedMoves:Object.keys(moves),spriteHitFrames:{c1:[2,4],SA3:[1,2,1,2]},

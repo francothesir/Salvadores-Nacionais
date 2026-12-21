@@ -39,11 +39,12 @@ try{
   const walk = action === 'andar' ? franco.spriteWalkDrawings : null;
   const sample=await p.evaluate(({action,stride,walk})=>{
    const a=window.__app,f=a.st.f[0],baseState=f.state,seen=new Set(),size=new Set();let draws=0,layerDraws=0;
-   const duration=stride?.length||f.move?.total||({parado:80,agachar:13,pulo:60,recuo:22,'escape-agarrao':21,'recuperacao-rolamento':25,'defesa-em-pe':13,'defesa-agachado':13,'defesa-no-ar':13,'dano-alto':25,'dano-baixo':25,'dano-no-ar':49,caido:19,levantar:15,tonto:63,vitoria:37}[action]);
+   const duration=stride?.length||f.move?.total||({parado:80,agachar:13,pulo:60,recuo:29,'escape-agarrao':21,'recuperacao-rolamento':25,'defesa-em-pe':13,'defesa-agachado':13,'defesa-no-ar':13,'dano-alto':25,'dano-baixo':25,'dano-no-ar':49,caido:19,levantar:15,tonto:63,vitoria:37}[action]);
    f.spriteSource={x:f.x};
    for(let sf=0;sf<duration;sf++){
     f.sf=sf;f.state=baseState;f.stun=Math.max(0,24-sf);
     if(stride){f.x=stride[sf].x;f.vx=stride[sf].vx;f.spriteSource.x=f.x;}
+    if(action==='recuo' && sf>=21){f.state='idle';f.sf=sf-21;}
     if(action==='dano-no-ar')f.vy=24-sf;
     if(action==='pulo'){if(sf<4){f.state='prejump';f.y=0;}else if(sf<57){f.state='air';f.y=260;f.vy=36-(sf-4)*72/52;}else{f.state='land';f.y=0;f.sf=sf-57;f.landFrames=3;}}
     window.__francoDraws=[];window.__francoCompositedLayers.clear();a.render();

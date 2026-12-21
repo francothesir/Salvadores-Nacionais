@@ -2,14 +2,15 @@ import { SYS } from '../data/system.js';
 
 const periods = {
   cica: { andar: 30, 'andar-tras': 30 },
-  mdep: { andar: 30, 'andar-tras': 40, correr: 16 },
+  mdep: { andar: 30, 'andar-tras': 36, correr: 20 },
   ryuchi: { andar: 24, correr: 12 },
 };
 const cell = (index, count) => (index + .5) / count;
 
 // These frames have a planted foot. Skip the tucked jump in both Franco packs.
-const francoRetreat = [0,1,1,2,2,6,6,7,7,7,8,8,8,8,9,9,9,10,10,11,11];
-const settle = { ryuchi: 6, dney: 6 };
+// Load the supporting leg, step across, then let the weight settle in neutral.
+const francoRetreat = [0,0,1,1,1,2,2,2,2,6,6,6,7,7,7,8,8,8,8,9,9,9,9,10,10,10,11,11,11];
+const settle = { franco: francoRetreat.length - SYS.BACKDASH.frames, mdep: 9, ryuchi: 6, dney: 6 };
 const evades = new WeakMap();
 
 /** The last few recovery drawings may play over neutral. Any real action,
@@ -28,7 +29,7 @@ export function strideProgress(f, a) {
   const id = f.ch?.id;
   if (f.state === 'backdash' && a.name === 'recuo') {
     if (id === 'franco') return cell(francoRetreat[Math.min(f.sf, francoRetreat.length - 1)], 12);
-    if (id === 'ryuchi' || (id === 'dney' && !f.ch.spriteArtTimelines)) return Math.min(.999, f.sf / (SYS.BACKDASH.frames + settle[id]));
+    if (id === 'mdep' || id === 'ryuchi' || (id === 'dney' && !f.ch.spriteArtTimelines)) return Math.min(.999, f.sf / (SYS.BACKDASH.frames + settle[id]));
   }
   if (!a.loop || !Number.isFinite(a.clock)) return null;
   const walk = f.ch?.spriteWalkDrawings;

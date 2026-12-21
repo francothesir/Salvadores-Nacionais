@@ -9,7 +9,7 @@ import { stageCard, stageConfirm, STAGE_COLUMNS } from './stage-select.js';
 import { createStageRoll, advanceStageRoll } from './stage-roulette.js';
 import { availableRivals, rivalRoster, isRivalLocked, rivalUnlockChapter } from './rivals.js';
 import { drawStageArt, requestStageArt, stageArtStatus } from '../render/stage-packs.js';
-import { requestBelemStage, belemStageStatus, drawBelemStage, belemFallbackReady, drawBelemFallback } from '../render/belem-stage.js';
+import { requestBelemStage, belemStageStatus, drawBelemStage, drawBelemFallback } from '../render/belem-stage.js';
 import { createMenuAccess } from './menu-access.js';
 import { createPlaytestRecorder } from './playtest-recorder.js';
 import { createFrameBudget } from './frame-budget.js';
@@ -206,7 +206,7 @@ export function createApp(canvas, devices, opts = {}) {
         // A 640×360 menu poster would otherwise stay locked for the entire
         // match when the Ver-o-Peso layers take longer than the sprite grace period.
         const painted = stage.ready || !opts.requireStageArt ||
-          (stageId === 'belem' ? belemFallbackReady() : stagePosterStatus(stageId).ready);
+          (stageId !== 'belem' && stagePosterStatus(stageId).ready);
         return { ready: painted && paletteReady && fighters.every(f => f.ready),
           degraded: !stage.ready || fighters.some(f => f.degraded), stage: stageId,
           fighters, missing: fighters.map((f, i) => f.ready ? null : i).filter(i => i !== null) };
@@ -756,8 +756,8 @@ export function createApp(canvas, devices, opts = {}) {
   // Use current arena art; the embedded current poster covers loading failures.
   function drawArena(stage, frame, warm = false, viewport, cameraX = app.cam) {
     // A late arena must not upload its full textures in the middle of a fight.
-    // Keep the warmed poster for this match; the next VS can warm the full art.
-    const useArt=app.screen!=='fight'||app.arenaUseArt!==false;
+    // Belém requires the full set of layers in VS. Never lock its menu thumbnail.
+    const useArt=stage==='belem'||app.screen!=='fight'||app.arenaUseArt!==false;
     const ready = useArt && (stage === 'belem' ? drawBelemStage(c, cameraX, frame, warm, { viewport })
       : drawStageArt(c, stage, cameraX, frame, { reducedEffects: preferences.reducedEffects, warm, viewport }));
     if (!ready && stage === 'belem' && drawBelemFallback(c, viewport)) return false;
@@ -773,6 +773,9 @@ export function createApp(canvas, devices, opts = {}) {
     try {
       const stage = encounterStage(app);
       app.arenaUseArt=drawArena(stage, 0, true);
+      if (stage === 'belem' && opts.requireStageArt && !app.arenaUseArt) {
+        throw Error('Ver-o-Peso ainda não está pronto');
+      }
       warmSprites(c, app.vsPacks || []);
       app.arenaWarm = true;
     } catch (error) {

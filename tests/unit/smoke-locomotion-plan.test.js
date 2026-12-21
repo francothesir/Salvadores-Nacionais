@@ -17,7 +17,7 @@ test(`synthetic smoke ${id}/${action}/${face} travels at its real speed and reta
   Object.assign(f,row);f.spriteSource.x=f.x;
   const authored=authoredActionView(f,0,HERO_ART_ACTIONS),view=authored?.fighter||f,a=animFor(view,0);
   frames=authored?12:ch.spriteProfile==='twelve-frame'?12:ch.spriteProfile==='ten-frame'?10:6;
-  if(id==='mdep' && action==='correr')frames=8;
+  if(id==='mdep')frames=12;
   if(id==='cica' && action==='andar')frames=10;
   assert.ok(Math.abs(a.clock-row.distanceClock)<1e-9,'oracle clock follows measured displacement');
   seen.add(Math.floor(spriteProgress(view,a)*frames));

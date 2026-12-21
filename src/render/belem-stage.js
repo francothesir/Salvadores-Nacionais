@@ -36,14 +36,19 @@ export function requestBelemStage({retry=false}={}){
  if(pack&&(!state.ready||retry||state.pack!==pack))return loadBelemStage(pack);
  return belemStageLoading();
 }
+const requiredLayers = ['ceu','horizonte','agua','arquitetura','feira','calcamento'];
 async function loadBelem(pack){
  state.pack=pack;state.images.clear();state.errors=[];state.ready=false;state.fast=null;
  cache.backgroundCam=cache.groundCam=null;
  await Promise.all(Object.entries(pack.assets).filter(([,a])=>a.kind!=='audio').map(async([id,a])=>{
-  try{state.images.set(id,await loadPersistentImage(a.url));}
+  try{
+   const priority=requiredLayers.includes(id)?'essential':'background';
+   const img=await loadPersistentImage(a.url,undefined,{priority});
+   if(state.pack===pack)state.images.set(id,img);
+  }
   catch{state.errors.push(id);}
  }));
- const complete=['ceu','horizonte','agua','arquitetura','feira','calcamento'].every(id=>state.images.has(id));
+ const complete=requiredLayers.every(id=>state.images.has(id));
  // Pré-monta os objetos (mesma ordem de desenho) para a luta não redesenhar 31 objetos por quadro.
  if(complete&&canPrepare()){
   try{

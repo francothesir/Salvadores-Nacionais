@@ -45,7 +45,10 @@ export function fightCameraView(fighters, previous, deltaMs = 1000 / 60, options
   // launches, double jumps or horizontal separation require a wider lens.
   const height = Math.max(SYS.GROUND_Y - top, ...fighters.map(jumpEnvelope));
   const vertical = (SYS.GROUND_Y - safeTop) / height;
-  const horizontal = viewportWidth / (right - left);
+  // Reserve the reach of a normal attack on both sides. A boss reacting
+  // to takeoff used to change the lens even when neither root moved.
+  const separation = Math.max(...fighters.map(f => f.x)) - Math.min(...fighters.map(f => f.x));
+  const horizontal = viewportWidth / Math.max(right - left, separation + 2 * (250 + 24));
   // A narrow separate touch display needs immediate horizontal safety too.
   // The legacy 16:9 projection keeps its original zoom/follow contract.
   const minZoom = options.externalHud ? Math.min(.4, horizontal, vertical) : .4;

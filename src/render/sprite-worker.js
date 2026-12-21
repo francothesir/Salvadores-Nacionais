@@ -59,6 +59,7 @@ function workerMain(keyOut, recolor, VS, FS) {
     g.enableVertexAttribArray(loc);
     g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
     glCanvas.width = w; glCanvas.height = h;
+    if (g.drawingBufferWidth !== w || g.drawingBufferHeight !== h) return null;
     g.viewport(0, 0, w, h);
     const texture = g.createTexture();
     g.bindTexture(g.TEXTURE_2D, texture);
@@ -77,6 +78,7 @@ function workerMain(keyOut, recolor, VS, FS) {
     }
     g.drawArrays(g.TRIANGLES, 0, 6);
     g.deleteTexture(texture);
+    if (g.isContextLost() || g.getError() !== g.NO_ERROR) return null;
     return glCanvas.transferToImageBitmap();
   }
   // Contorno luminoso do lado 2, desenhado na GPU a partir de pixels já coloridos.
@@ -90,7 +92,7 @@ function workerMain(keyOut, recolor, VS, FS) {
   }
   async function strip(m) {
     if (!m.blob) throw Error('missing bounded asset blob');
-    let src = await createImageBitmap(m.blob, { premultiplyAlpha: 'none' });
+    let src = await createImageBitmap(m.blob, { premultiplyAlpha: m.strength > 0 ? 'none' : 'default' });
     const w = src.width, h = src.height;
     if (m.keyOut) {
       const cv = new OffscreenCanvas(w, h), c = cv.getContext('2d', { willReadFrequently: true });

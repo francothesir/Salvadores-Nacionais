@@ -12,7 +12,7 @@ const dir=new URL('../../production/sprites/source/mdep-v3/strips/',import.meta.
 const gameDir=new URL('../../production/sprites/final/mdep/',import.meta.url);
 const manifest=JSON.parse(readFileSync(new URL('../../production/sprites/source/mdep-v3/manifest.json',import.meta.url)));
 
-test('MDEP supplies the complete contract with ten distinct transparent 768px cells per strip',async()=>{
+test('MDEP supplies the complete contract with ten source drawings and twelve runtime locomotion cells at 768px',async()=>{
   // The original ten-frame kit is intact; three new actions live in a separate native pack.
   const pending=mdep.spritePending||[];
   const exclusive=FIGHTER_EXCLUSIVE_ART.mdep;
@@ -44,7 +44,7 @@ test('MDEP supplies the complete contract with ten distinct transparent 768px ce
     assert.equal(data[25],6,'PNG must retain RGBA: '+a.name);
     assert.equal(createHash('sha256').update(data).digest('hex'),a.stripSha256,a.name);
     const webp=await sharp(new URL(a.name+'.webp',gameDir).pathname).metadata();
-    const frames = ['correr','recuo'].includes(a.name) ? 8 : 10;
+    const frames = ['andar','andar-tras','correr','recuo'].includes(a.name) ? 12 : 10;
     assert.deepEqual([webp.format,webp.width,webp.height,webp.hasAlpha],['webp',frames*768,768,true],a.name);
     assert.equal(a.frames.length,10,a.name);
     assert.equal(new Set(a.frames.map(f=>f.sha256)).size,10,a.name);

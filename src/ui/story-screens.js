@@ -244,7 +244,7 @@ function talk(c, a, keys) {
   banner(c, `CHEFE — ${foe.name}`, ch.place);
   const speaking = (ch_) => line.who === ch_.id;
   c.save(); c.beginPath(); c.rect(0, 140, W, 940); c.clip();
-  for (const [ch_, x, face] of [[hero, -40, 1], [foe, 1360, -1]]) {
+  for (const [ch_, x, face] of [[hero, hero.id === 'cica' ? 8 : -40, 1], [foe, 1360, -1]]) {
     c.save();
     if (line.who && !speaking(ch_)) c.globalAlpha = 0.35;
     figure(c, ch_, x, 200, 600, 800, face);

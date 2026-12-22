@@ -23,7 +23,9 @@ function versus(c,a){
  splitBackground(c);
  const left=HEROES[a.hero],right=a.foe,t=Math.max(0,1-Math.min(1,a.vsT/18));
  c.save();c.beginPath();c.rect(0,130,W,950);c.clip();
- pixelPortrait(c,left.id,-30-t*300,215,645,860,faceFlip(left.id,1));pixelPortrait(c,right.id,1305+t*300,215,645,860,faceFlip(right.id,-1));
+ const inset = ch => ch.id === 'cica' ? 8 : -30;
+ pixelPortrait(c,left.id,inset(left)-t*300,215,645,860,faceFlip(left.id,1));
+ pixelPortrait(c,right.id,W-645-inset(right)+t*300,215,645,860,faceFlip(right.id,-1));
  c.restore();
  const rightTag=a.mode==='vs2'?'2P':a.mode==='story'?'CHEFE':'CPU';
  playerTag(c,'1P',40,40,R.red,6);ptext(c,left.name,170,72,7,'gold','left',700);ptext(c,left.style.toUpperCase(),48,140,4,'creamOut','left',640);

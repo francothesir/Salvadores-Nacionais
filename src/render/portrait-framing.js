@@ -13,6 +13,13 @@ export function coverGeometry(sourceWidth, sourceHeight, width, height) {
 
 /** Facial landmarks, rather than whole-body alpha bounds, determine apparent scale. */
 export function portraitGeometry(sourceWidth, sourceHeight, width, height, landmarks, kind = 'portrait') {
+  if (landmarks?.bust) {
+    // Keep the crown and sides inside the frame. A short frame crops only the torso.
+    const scale = (1 - landmarks.margin) * width / sourceWidth;
+    const w = sourceWidth * scale, h = sourceHeight * scale;
+    return { x: Math.max(0, width / 2 - landmarks.center * w),
+      y: Math.max(height * landmarks.margin, height - h), width: w, height: h, scale };
+  }
   const target = PORTRAIT_TARGETS[kind];
   if (!target || !landmarks || ![landmarks.faceX, landmarks.eye, landmarks.chin].every(Number.isFinite)
     || landmarks.chin <= landmarks.eye) return coverGeometry(sourceWidth, sourceHeight, width, height);

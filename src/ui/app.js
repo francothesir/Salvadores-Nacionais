@@ -1,3 +1,4 @@
+import { drawPaintSpeech } from '../render/paint-speech.js';
 import { fightCameraView } from '../render/fight-camera.js';
 import { arenaLighting } from '../render/scene-presentation.js';
 import { throwPresentation } from '../render/throw-presentation.js';
@@ -876,6 +877,7 @@ export function createApp(canvas, devices, opts = {}) {
       text(c, '2P', viewportWidth - 90, 168, 34, '#35d6c0');
     }
     fxDrawScreen(c, fx, 'over', { width: viewportWidth });
+    if (!fx.banner && !fx.big) for (const f of st.f) drawPaintSpeech(c, f, camera);
     if (app.mode === 'tutorial' && !document.documentElement.classList.contains('touch')) {
       const lesson = LESSONS[app.lesson.index];
       const keys = glyphs(devices);

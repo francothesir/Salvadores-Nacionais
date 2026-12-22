@@ -1,3 +1,4 @@
+import { portraitPalette } from './portrait-palette.js';
 import{halftone}from'./draw.js';
 import {drawFramedImage,portraitSourceAsset} from './portrait-framing.js';
 import {fetchAssetBytes,loadAssetImage} from './asset-loading.js';
@@ -19,7 +20,7 @@ async function loadAsset(id,a){
    finally{clearTimeout(timer);}
    document.fonts.add(face);
  }else{
-   await loadAssetImage(a.url,{priority:CRITICAL.has(id)?'essential':'background',onLoad(img){images.set(id,img);if(id==='paper')paperCache=null;}});
+   await loadAssetImage(a.url,{priority:CRITICAL.has(id)?'essential':'background',onLoad(img){images.set(id,portraitPalette(id,img));if(id==='paper')paperCache=null;}});
  }}
  catch{errors.push(id);}
 }

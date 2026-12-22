@@ -50,7 +50,7 @@ se joga de um jeito diferente.
 
 | Herói | Como bate | Mecânica | Supers (↓+P, 1 barra · P com 3 barras) |
 |---|---|---|---|
-| Franco, The Sir! | Leve e Médio com as mãos; **Forte é o flash da câmera** (em pé, agachado e no ar) | **Compasso:** 2 especiais diferentes conectados liberam o FINAL (turbinado grátis, +25% de dano) | Libera Tudo! · **Obra-Prima:** pinta o rival com o pincel e o joga para dentro de uma tela |
+| Franco, The Sir! | Leve e Médio com as mãos; **Forte é o flash da câmera** (em pé, agachado e no ar) | **Compasso:** 2 especiais diferentes conectados liberam o FINAL (turbinado grátis, +25% de dano) | Explosão de tinta (balão “pintei”) · **Obra-Prima:** pinta o rival com o pincel e o joga para dentro de uma tela |
 | Belga | Soco-inglês; **chutes:** → + Forte Chute Giratório, ← + Forte Joelhada (levanta) | **BPM:** cada acerto sobe o ritmo (até 4): −1 quadro de recuperação e +3% de dano por nível | Disco Duplo (3 discos) · **Vinil Fatal:** pula para trás e arremessa 7 discos serrilhados |
 | Majis | Guitarra | **Tremor:** especiais de guitarra acumulam tremor (lentidão); com 3, o rival fica atordoado | Feedback · **Terremoto:** toca a guitarra e o chão treme no cenário inteiro |
 | Trunks | Chutes; **Forte é a mordida** com os super dentes | **Chamada:** marca o chão sob o rival; o ataque cai 2,5 s depois | **A Ligação:** uma ambulância despenca e explode em cima do rival · **Legião de Cães:** 8 cachorros atravessam a tela |

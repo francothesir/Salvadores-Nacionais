@@ -7,6 +7,7 @@
  * ícones do pacote comic-v1); nenhuma imagem nova é baixada. Cada desenho caro
  * vai para um canvas guardado em cache e só é refeito quando a arte chega.
  */
+import { ryuchiMidtone } from './portrait-palette.js';
 import { comicImageEl } from './comic-ui.js';
 import { ALL } from '../data/characters/index.js';
 import { drawFramedImage, drawCoverImage, portraitSourceAsset, portraitGeometry } from './portrait-framing.js';
@@ -204,8 +205,10 @@ function pixelateFrom(image, id, cols, rows, kind) {
   drawFramedImage(g, image, id, 0, 0, cols, rows, false, kind);
   try {
     const d = g.getImageData(0, 0, cols, rows), q = v => Math.round(v / 51) * 51;
+    const ryuchi = id === 'portrait-ryuchi' || id === 'icon-ryuchi';
     for (let i = 0; i < d.data.length; i += 4) {
       d.data[i] = q(d.data[i]); d.data[i + 1] = q(d.data[i + 1]); d.data[i + 2] = q(d.data[i + 2]);
+      if (ryuchi) ryuchiMidtone(d.data, i, cols);
       d.data[i + 3] = d.data[i + 3] > 110 ? 255 : 0;
     }
     g.putImageData(d, 0, 0);
@@ -239,7 +242,7 @@ export function prewarmPixelArt(ids) {
         const rows = kind === 'icon' ? cols : Math.round(cols * 4 / 3);
         let small = null;
         try {
-          if (typeof createImageBitmap === 'function') {
+          if (typeof createImageBitmap === 'function' && (image.currentSrc || image.src)) {
             const box = portraitGeometry(image.width, image.height, cols, rows, PORTRAIT_FRAMING[id], kind);
             const width = Math.max(1, Math.min(image.width, Math.ceil(box.width)));
             const response = await fetch(image.currentSrc || image.src, { cache: 'force-cache' });
@@ -283,7 +286,12 @@ export function pixelPortrait(c, id, x, y, w, h, flip = false) {
   const cv = pixelated('portrait-' + id, 112);
   if (!cv) return false;
   const smoothing = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false;
-  drawCoverImage(c, cv, x, y, w, h, flip); c.imageSmoothingEnabled = smoothing;
+  // A paired phone preview is narrower than the already framed portrait.
+  if (PORTRAIT_FRAMING['portrait-' + id]?.bust && w * cv.height < h * cv.width) {
+    const height = w * cv.height / cv.width;
+    drawCoverImage(c, cv, x, y + h - height, w, height, flip);
+  } else drawCoverImage(c, cv, x, y, w, h, flip);
+  c.imageSmoothingEnabled = smoothing;
   return true;
 }
 

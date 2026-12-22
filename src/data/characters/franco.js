@@ -2,7 +2,7 @@ import { mv, bx, baseNormals } from '../movekit.js';
 
 /**
  * FRANCO, THE SIR! — equilibrado. Bate com as mãos e usa o flash da câmera.
- * Supers: Libera Tudo! e Obra-Prima (pinta o rival e o joga para dentro de uma tela).
+ * Supers: Explosão de tinta e Obra-Prima (pinta o rival e o joga para dentro de uma tela).
  * Mecânica: COMPASSO. Cada especial diferente que conecta (acerto ou defesa)
  * marca uma nota. Com 2 notas, o próximo especial diferente sai como FINAL:
  * versão turbinada de graça e com dano extra.
@@ -38,7 +38,7 @@ const moves = {
     motion: [{ from: 1, to: 7, vx: -13 }, { from: 9, to: 17, vx: 17 }], inv: [{ from: 1, to: 8, type: 'throw' }, { from: 2, to: 8, type: 'upper' }], tags: ['mid', 'advance'] }),
   c2: mv({ name: 'Voadora Nacional', startup: 12, active: 8, recovery: 14, box: bx(20, 60, 240, 210), dmg: 900, launch: [9, 16], anim: ['prejump', 'jKick'],
     motion: [{ from: 6, to: 20, vx: 14 }, { from: 6, to: 8, vy: 19 }], flags: { landEnds: true, landRecovery: 10 }, tags: ['mid', 'advance'] }),
-  SA1: mv({ name: 'Libera Tudo!', btn: 'X', startup: 9, active: 20, recovery: 38, anim: ['superWind', 'burst'], fx: 'burst', cost: { super: 1000 },
+  SA1: mv({ name: 'Explosão de tinta', btn: 'X', startup: 9, active: 20, recovery: 38, anim: ['superWind', 'burst'], fx: 'burst', cost: { super: 1000 },
     hits: [{ from: 10, to: 12, box: bx(-240, 0, 480, 500), dmg: 700, hitstun: 30, launch: [0, 22] }, { from: 22, to: 26, box: bx(-320, 0, 640, 620), dmg: 1300, launch: [12, 28], kd: 'hard' }],
     inv: [{ from: 1, to: 14, type: 'all' }], tags: ['super'] }),
   // Pinta o adversário com o pincel e joga ele para dentro de uma tela.
